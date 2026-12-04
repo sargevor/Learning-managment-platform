@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   BarChart3, Bell, BookOpen, BookMarked, CheckSquare, ChevronsLeft, ChevronsRight, ClipboardList, FileQuestion, GraduationCap,
   LayoutDashboard, LibraryBig, LogOut, Menu, Settings, TrendingUp, User, Users, FlaskConical, Repeat, ArrowRight, Presentation,
+  ShieldCheck, BookCheck,
 } from 'lucide-react';
 import type { Role } from '../../types';
 import { Brand } from './Brand';
@@ -13,6 +14,8 @@ import { notifications } from '../../data/analytics';
 import { assignments, assignmentStatusFor, pendingTeacherSubmissions, studentSubmission } from '../../data/assignments';
 import { getEnrolledCourses } from '../../data/enrollments';
 import { useDemoSession } from '../../context/DemoSession';
+import { useAdminData } from '../../context/AdminData';
+import { ADMIN_USER, adminNotifications } from '../../data/admin';
 import { useToast } from '../../context/ToastContext';
 import { cx, relativeTime } from '../../lib/format';
 
@@ -24,7 +27,30 @@ interface NavItem {
 }
 
 function useNav(role: Role): { group: string; items: NavItem[] }[] {
+  const { pendingCourses, pendingApplications } = useAdminData();
+  const courseQueue = pendingCourses.length;
+  const applicationQueue = pendingApplications.length;
   return useMemo(() => {
+    if (role === 'admin') {
+      return [
+        {
+          group: "Administration",
+          items: [
+            { to: '/admin/dashboard', label: "Dashboard", icon: LayoutDashboard },
+            { to: '/admin/users', label: "Users", icon: Users, badge: applicationQueue },
+            { to: '/admin/courses', label: "Course approval", icon: BookCheck, badge: courseQueue },
+            { to: '/admin/reports', label: "Reports", icon: BarChart3 },
+          ],
+        },
+        {
+          group: "Platform",
+          items: [
+            { to: '/admin/settings', label: "Settings", icon: Settings },
+            { to: '/courses', label: "Course catalog", icon: LibraryBig },
+          ],
+        },
+      ];
+    }
     if (role === 'student') {
       const enrolledIds = getEnrolledCourses().map((e) => e.course.id);
       const open = assignments.filter((a) => enrolledIds.includes(a.courseId)).filter((a) => ['not-started', 'draft'].includes(assignmentStatusFor(a, studentSubmission(a.id)))).length;
@@ -82,8 +108,17 @@ function useNav(role: Role): { group: string; items: NavItem[] }[] {
         ],
       },
     ];
-  }, [role]);
+  }, [role, courseQueue, applicationQueue]);
 }
+
+const ROLE_LABEL: Record<Role, string> = { student: "Student", teacher: "Teacher", admin: "Administrator" };
+
+/** Promo card at the bottom of the sidebar that suggests another workspace. */
+const SWITCH_CARD: Record<Role, { tint: string; title: string; text: string; to: string }> = {
+  student: { tint: 't-lilac', title: "Teacher workspace", text: "See how teachers review and grade assignments.", to: '/teacher/dashboard' },
+  teacher: { tint: 't-sky', title: "Student workspace", text: "Explore the platform from a student's perspective.", to: '/student/dashboard' },
+  admin: { tint: 't-lilac', title: "Teacher workspace", text: "See how teachers build courses before they reach the review queue.", to: '/teacher/dashboard' },
+};
 
 export function AppShell({ role }: { role: Role }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -94,10 +129,11 @@ export function AppShell({ role }: { role: Role }) {
   const navigate = useNavigate();
   const toast = useToast();
   const { student, teacher } = useDemoSession();
-  const user = role === 'student' ? student : teacher;
+  const user = role === 'admin' ? ADMIN_USER : role === 'student' ? student : teacher;
   const name = `${user.firstName} ${user.lastName}`;
   const nav = useNav(role);
-  const notes = notifications.filter((n) => n.role === role);
+  const switchCard = SWITCH_CARD[role];
+  const notes = [...notifications, ...adminNotifications].filter((n) => n.role === role);
   const unread = notes.filter((n) => n.unread && !readIds.has(n.id)).length;
 
   useEffect(() => {
@@ -107,7 +143,8 @@ export function AppShell({ role }: { role: Role }) {
 
   const runSearch = () => {
     const q = query.trim();
-    navigate(role === 'student' ? `/student/courses?q=${encodeURIComponent(q)}` : `/teacher/courses?q=${encodeURIComponent(q)}`);
+    const target = role === 'admin' ? '/admin/users' : `/${role}/courses`;
+    navigate(`${target}?q=${encodeURIComponent(q)}`);
   };
 
   return (
@@ -131,10 +168,10 @@ export function AppShell({ role }: { role: Role }) {
           ))}
         </nav>
         <div className="sidebar__bottom">
-          <div className={cx('sidebar__switch', role === 'student' ? 't-lilac' : 't-sky')}>
-            <strong>{role === 'student' ? "Teacher workspace" : "Student workspace"}</strong>
-            <span>{role === 'student' ? "See how teachers review and grade assignments." : "Explore the platform from a student's perspective."}</span>
-            <Link to={role === 'student' ? '/teacher/dashboard' : '/student/dashboard'} className="btn btn--primary btn--sm">Switch <ArrowRight aria-hidden="true" />
+          <div className={cx('sidebar__switch', switchCard.tint)}>
+            <strong>{switchCard.title}</strong>
+            <span>{switchCard.text}</span>
+            <Link to={switchCard.to} className="btn btn--primary btn--sm">Switch <ArrowRight aria-hidden="true" />
             </Link>
           </div>
           <button type="button" className="sidebar__link sidebar__collapse" onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
@@ -150,7 +187,7 @@ export function AppShell({ role }: { role: Role }) {
           <button type="button" className="icon-btn topbar__menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
             <Menu />
           </button>
-          <SearchBar className="topbar__search" value={query} onChange={setQuery} onSubmit={runSearch} placeholder={role === 'student' ? "Search my courses…" : "Search courses…"} />
+          <SearchBar className="topbar__search" value={query} onChange={setQuery} onSubmit={runSearch} placeholder={role === 'admin' ? "Search users…" : role === 'student' ? "Search my courses…" : "Search courses…"} />
           <div className="topbar__actions">
             <div className="role-switch" role="group" aria-label="Choose a role">
               <Link to="/student/dashboard" className={cx(role === 'student' && 'active')} aria-label="Student">
@@ -160,6 +197,10 @@ export function AppShell({ role }: { role: Role }) {
               <Link to="/teacher/dashboard" className={cx(role === 'teacher' && 'active')} aria-label="Teacher">
                 <Presentation aria-hidden="true" />
                 <span>Teacher</span>
+              </Link>
+              <Link to="/admin/dashboard" className={cx(role === 'admin' && 'active')} aria-label="Admin">
+                <ShieldCheck aria-hidden="true" />
+                <span>Admin</span>
               </Link>
             </div>
             <Dropdown
@@ -205,7 +246,7 @@ export function AppShell({ role }: { role: Role }) {
             <Dropdown
               trigger={({ toggle, open }) => (
                 <button type="button" className="profile-btn" onClick={toggle} aria-expanded={open} aria-label="User menu">
-                  <Person name={name} sub={role === 'student' ? "Student" : "Teacher"} size={34} />
+                  <Person name={name} sub={ROLE_LABEL[role]} size={34} />
                 </button>
               )}
             >
@@ -219,10 +260,10 @@ export function AppShell({ role }: { role: Role }) {
                     </div>
                   </div>
                   <div className="dropdown__sep" />
-                  <Link className="dropdown__item" to={`/${role}/profile`} onClick={close}><User />My profile</Link>
-                  <Link className="dropdown__item" to={`/${role}/settings`} onClick={close}><Settings />Settings</Link>
-                  <Link className="dropdown__item" to={role === 'student' ? '/teacher/dashboard' : '/student/dashboard'} onClick={close}>
-                    <Repeat />Switch to {role === 'student' ? "teacher" : "student"} view</Link>
+                  {role !== 'admin' && <Link className="dropdown__item" to={`/${role}/profile`} onClick={close}><User />My profile</Link>}
+                  <Link className="dropdown__item" to={`/${role}/settings`} onClick={close}><Settings />{role === 'admin' ? "Platform settings" : "Settings"}</Link>
+                  <Link className="dropdown__item" to={role === 'teacher' ? '/student/dashboard' : '/teacher/dashboard'} onClick={close}>
+                    <Repeat />Switch to {role === 'teacher' ? "student" : "teacher"} view</Link>
                   <div className="dropdown__sep" />
                   <button
                     type="button"

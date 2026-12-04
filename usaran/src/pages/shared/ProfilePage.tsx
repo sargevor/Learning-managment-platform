@@ -14,7 +14,7 @@ import { formatDate } from '../../lib/format';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function ProfilePage({ role }: { role: Role }) {
+export function ProfilePage({ role }: { role: Exclude<Role, 'admin'> }) {
   const session = useDemoSession();
   const toast = useToast();
   const user = role === 'student' ? session.student : session.teacher;

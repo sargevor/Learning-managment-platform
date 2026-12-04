@@ -1,6 +1,6 @@
 # Ուսուցարան — Online Learning Management Platform (frontend)
 
-A complete, frontend-only interface for an online learning platform with separate **student** and **teacher** environments. The interface language is Armenian; code and identifiers are in English.
+A complete, frontend-only interface for an online learning platform with separate **student**, **teacher** and **admin** environments. The interface language is Armenian; code and identifiers are in English.
 
 > This is a demonstration UI. There is no backend, database, API, or authentication. All data is mock data defined in `src/data`, and every change (submissions, grades, profile edits, course edits) lives only in component state and resets on page reload.
 
@@ -44,7 +44,9 @@ src/
   data/                   mock data + derived read-only views
     courses.ts users.ts enrollments.ts assignments.ts quizzes.ts analytics.ts lessonContent.ts
     studentView.ts teacherView.ts
-  context/                ToastContext, DemoSession (in-memory demo state)
+    admin.ts              admin user directory, course review queue, platform totals, report series
+  context/                ToastContext, DemoSession (in-memory demo state),
+                          AdminData (users, review queue, categories and activity log for the admin pages)
   lib/format.ts           Armenian date/number formatting, fixed demo "today" (15 Oct 2026)
   components/
     ui/                   Button, Field (Input/Select/Textarea/Checkbox/Toggle), SearchBar, Badge/StatusBadge,
@@ -54,6 +56,7 @@ src/
     charts/Charts.tsx     BarChart, LineChart, HBarChart, DonutChart, ChartCard
     course/               CourseCard, LessonItem, AssignmentCard, QuizCard, GradingPanel
     layout/               PublicLayout, AppShell (collapsible sidebar + top bar), Brand
+    admin/AdminBits.tsx   role/status badges, share bars, activity log row
   pages/
     public/               Home, Catalog, CourseDetails, About, Login/Register, NotFound
     student/              Dashboard, MyCourses, Learn, Assignments, AssignmentDetail, Quizzes,
@@ -61,9 +64,11 @@ src/
     teacher/              Dashboard, Courses, CourseForm (create/edit), CourseDetail, CourseContent,
                           Assignments, AssignmentSubmissions, Quizzes, QuizEditor, Students,
                           StudentDetail, GradingCenter, Reports
-    shared/               Profile, Settings (used by both roles)
+    admin/                Dashboard, Users, Courses (course approval), Reports, Settings
+    shared/               Profile, Settings (used by students and teachers)
   lib/visual.ts           category tints and icons, demo portraits, home page photos
-  styles/                 base.css (tokens), components.css, layout.css, pages.css, landing.css (home page, `lp-` classes)
+  styles/                 base.css (tokens), components.css, layout.css, pages.css, landing.css (home page, `lp-` classes),
+                          admin.css (admin pages, `adm-` classes)
 ```
 
 ## Routes
@@ -74,12 +79,15 @@ Student: `/student/dashboard`, `/student/courses`, `/student/courses/:id/learn`,
 
 Teacher: `/teacher/dashboard`, `/teacher/courses`, `/teacher/courses/create`, `/teacher/courses/:id`, `/teacher/courses/:id/edit`, `/teacher/courses/:id/content`, `/teacher/assignments`, `/teacher/assignments/:id/submissions`, `/teacher/quizzes`, `/teacher/quizzes/:id/edit` (use `new` as the id for a new quiz), `/teacher/students`, `/teacher/students/:id`, `/teacher/grading`, `/teacher/reports`, `/teacher/profile`, `/teacher/settings`
 
+Admin: `/admin/dashboard`, `/admin/users` (accepts `?q=`, `?user=<id>`, `?new=1`), `/admin/courses` (accepts `?review=<id>`), `/admin/reports`, `/admin/settings` (accepts `?section=<name>`, `?category=new`)
+
 Unknown URLs show a not-found page inside the matching environment.
 
 ## Demo roles
 
 - On `/login`, pick **Ուսանող** (student) or **Դասավանդող** (teacher); any well-formed email and a 6+ character password work, or use "Լրացնել օրինակային տվյալներով".
-- Inside the app, the switch in the top bar moves between the two environments at any time.
+- Inside the app, the switch in the top bar moves between the student, teacher and admin environments at any time. Sign-up offers only student and teacher, because admins add other admins from the Users page.
+- Demo admin: Mariam Avetisyan. The admin pages share one in-memory store, so approving a course, deciding a teacher application or blocking a user updates the sidebar badges, the dashboard queue and the activity log until the page is reloaded.
 - Demo student: Անի Հակոբյան. Demo teacher: Արմեն Սարգսյան (teaches React, JavaScript, Python, SQL, Algorithms).
 
 ## Notes

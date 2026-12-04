@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpenCheck, Eye, EyeOff, GraduationCap, Presentation, CheckCircle2 } from 'lucide-react';
+import { BookOpenCheck, Eye, EyeOff, GraduationCap, Presentation, CheckCircle2, ShieldCheck } from 'lucide-react';
 import type { Role } from '../../types';
 import { Button } from '../../components/ui/Button';
 import { Checkbox, Input } from '../../components/ui/Field';
@@ -11,16 +11,21 @@ import { SCENES } from '../../lib/visual';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function RolePicker({ value, onChange }: { value: Role; onChange: (r: Role) => void }) {
+const ROLE_OPTIONS = [
+  ['student', "Student", "Courses, assignments, and results", GraduationCap, 't-sky'],
+  ['teacher', "Teacher", "Course management, grading, and analytics", Presentation, 't-lilac'],
+  ['admin', "Admin", "Users, course approval, and platform settings", ShieldCheck, 't-mint'],
+] as const;
+
+/** Admin accounts are created by other admins, so sign-up offers only student and teacher. */
+function RolePicker({ value, onChange, withAdmin }: { value: Role; onChange: (r: Role) => void; withAdmin?: boolean }) {
+  const options = ROLE_OPTIONS.filter(([r]) => withAdmin || r !== 'admin');
   return (
     <fieldset className="role-picker">
       <legend className="field__label" style={{ marginBottom: 8 }}>How would you like to use LearnSpace?</legend>
-      <div className="grid grid-2" style={{ ['--gap' as string]: '10px' }}>
-        {([
-          ['student', "Student", "Courses, assignments, and results", GraduationCap],
-          ['teacher', "Teacher", "Course management, grading, and analytics", Presentation],
-        ] as const).map(([r, label, desc, Icon]) => (
-          <label key={r} className={cx('role-option', value === r && 'is-selected', r === 'student' ? 't-sky' : 't-lilac')}>
+      <div className={cx('grid', options.length === 3 ? 'grid-3' : 'grid-2')} style={{ ['--gap' as string]: '10px' }}>
+        {options.map(([r, label, desc, Icon, tint]) => (
+          <label key={r} className={cx('role-option', value === r && 'is-selected', tint)}>
             <input type="radio" name="role" value={r} checked={value === r} onChange={() => onChange(r)} className="sr-only" />
             <span className="tint-box"><Icon aria-hidden="true" /></span>
             <span className="strong small">{label}</span>
@@ -68,7 +73,7 @@ export function LoginPage() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
   const fillDemo = () => {
-    setEmail(role === 'student' ? 'ani.hakobyan@learnspace.example' : 'armen.sargsyan@learnspace.example');
+    setEmail({ student: 'ani.hakobyan@learnspace.example', teacher: 'armen.sargsyan@learnspace.example', admin: 'mariam.avetisyan@learnspace.example' }[role]);
     setPassword('demo-password');
     setErrors({});
   };
@@ -92,10 +97,10 @@ export function LoginPage() {
         <form className="auth__form" onSubmit={submit} noValidate>
           <div>
             <h1>Welcome <span className="hl">back</span></h1>
-            <p className="secondary small" style={{ marginTop: 6 }}>Choose Student or Instructor, then fill in your sign-in details.</p>
+            <p className="secondary small" style={{ marginTop: 6 }}>Choose Student, Teacher or Admin, then fill in your sign-in details.</p>
           </div>
           <Notice tone="neutral">This is a demo sign-in. No authentication takes place, and no information is sent to a server.</Notice>
-          <RolePicker value={role} onChange={setRole} />
+          <RolePicker value={role} onChange={setRole} withAdmin />
           <Input label="Email" type="email" autoComplete="email" placeholder="name@example.am" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} required />
           <div className="field">
             <div className="row row--between">

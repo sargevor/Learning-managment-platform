@@ -4,6 +4,7 @@ import { PublicLayout } from './components/layout/PublicLayout';
 import { AppShell } from './components/layout/AppShell';
 import { ToastProvider } from './context/ToastContext';
 import { DemoSessionProvider } from './context/DemoSession';
+import { AdminDataProvider } from './context/AdminData';
 
 import { HomePage } from './pages/public/HomePage';
 import { CatalogPage } from './pages/public/CatalogPage';
@@ -40,6 +41,12 @@ import { TeacherStudentDetailPage } from './pages/teacher/TeacherStudentDetailPa
 import { GradingCenterPage } from './pages/teacher/GradingCenterPage';
 import { ReportsPage } from './pages/teacher/ReportsPage';
 
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminCoursesPage } from './pages/admin/AdminCoursesPage';
+import { AdminReportsPage } from './pages/admin/AdminReportsPage';
+import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+
 /* A hash router lets the static preview build work on any host; the regular build uses clean URLs. */
 const Router = import.meta.env.VITE_HASH_ROUTER === 'true' ? HashRouter : BrowserRouter;
 
@@ -47,60 +54,72 @@ export default function App() {
   return (
     <ToastProvider>
       <DemoSessionProvider>
-        <Router>
-          <Routes>
-            <Route element={<PublicLayout />}>
-              <Route index element={<HomePage />} />
-              <Route path="courses" element={<CatalogPage />} />
-              <Route path="courses/:id" element={<CourseDetailsPage />} />
-              <Route path="about" element={<AboutPage />} />
-              <Route path="login" element={<LoginPage />} />
-              <Route path="register" element={<RegisterPage />} />
-            </Route>
+        <AdminDataProvider>
+          <Router>
+            <Routes>
+              <Route element={<PublicLayout />}>
+                <Route index element={<HomePage />} />
+                <Route path="courses" element={<CatalogPage />} />
+                <Route path="courses/:id" element={<CourseDetailsPage />} />
+                <Route path="about" element={<AboutPage />} />
+                <Route path="login" element={<LoginPage />} />
+                <Route path="register" element={<RegisterPage />} />
+              </Route>
 
-            <Route path="student/courses/:id/learn" element={<LearnPage />} />
-            <Route path="student" element={<AppShell role="student" />}>
-              <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<StudentDashboard />} />
-              <Route path="courses" element={<MyCoursesPage />} />
-              <Route path="assignments" element={<StudentAssignmentsPage />} />
-              <Route path="assignments/:id" element={<AssignmentDetailPage />} />
-              <Route path="quizzes" element={<StudentQuizzesPage />} />
-              <Route path="quizzes/:id" element={<QuizPage />} />
-              <Route path="quizzes/:id/results" element={<QuizResultsPage />} />
-              <Route path="grades" element={<GradesPage />} />
-              <Route path="progress" element={<ProgressPage />} />
-              <Route path="profile" element={<ProfilePage role="student" />} />
-              <Route path="settings" element={<SettingsPage role="student" />} />
-              <Route path="*" element={<NotFoundPage inApp />} />
-            </Route>
+              <Route path="student/courses/:id/learn" element={<LearnPage />} />
+              <Route path="student" element={<AppShell role="student" />}>
+                <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="dashboard" element={<StudentDashboard />} />
+                <Route path="courses" element={<MyCoursesPage />} />
+                <Route path="assignments" element={<StudentAssignmentsPage />} />
+                <Route path="assignments/:id" element={<AssignmentDetailPage />} />
+                <Route path="quizzes" element={<StudentQuizzesPage />} />
+                <Route path="quizzes/:id" element={<QuizPage />} />
+                <Route path="quizzes/:id/results" element={<QuizResultsPage />} />
+                <Route path="grades" element={<GradesPage />} />
+                <Route path="progress" element={<ProgressPage />} />
+                <Route path="profile" element={<ProfilePage role="student" />} />
+                <Route path="settings" element={<SettingsPage role="student" />} />
+                <Route path="*" element={<NotFoundPage inApp />} />
+              </Route>
 
-            <Route path="teacher" element={<AppShell role="teacher" />}>
-              <Route index element={<Navigate to="dashboard" replace />} />
-              <Route path="dashboard" element={<TeacherDashboard />} />
-              <Route path="courses" element={<TeacherCoursesPage />} />
-              <Route path="courses/create" element={<CourseFormPage />} />
-              <Route path="courses/:id" element={<TeacherCourseDetailPage />} />
-              <Route path="courses/:id/edit" element={<CourseFormPage />} />
-              <Route path="courses/:id/content" element={<CourseContentPage />} />
-              <Route path="assignments" element={<TeacherAssignmentsPage />} />
-              <Route path="assignments/:id/submissions" element={<AssignmentSubmissionsPage />} />
-              <Route path="quizzes" element={<TeacherQuizzesPage />} />
-              <Route path="quizzes/:id/edit" element={<QuizEditorPage />} />
-              <Route path="students" element={<TeacherStudentsPage />} />
-              <Route path="students/:id" element={<TeacherStudentDetailPage />} />
-              <Route path="grading" element={<GradingCenterPage />} />
-              <Route path="reports" element={<ReportsPage />} />
-              <Route path="profile" element={<ProfilePage role="teacher" />} />
-              <Route path="settings" element={<SettingsPage role="teacher" />} />
-              <Route path="*" element={<NotFoundPage inApp />} />
-            </Route>
+              <Route path="teacher" element={<AppShell role="teacher" />}>
+                <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="dashboard" element={<TeacherDashboard />} />
+                <Route path="courses" element={<TeacherCoursesPage />} />
+                <Route path="courses/create" element={<CourseFormPage />} />
+                <Route path="courses/:id" element={<TeacherCourseDetailPage />} />
+                <Route path="courses/:id/edit" element={<CourseFormPage />} />
+                <Route path="courses/:id/content" element={<CourseContentPage />} />
+                <Route path="assignments" element={<TeacherAssignmentsPage />} />
+                <Route path="assignments/:id/submissions" element={<AssignmentSubmissionsPage />} />
+                <Route path="quizzes" element={<TeacherQuizzesPage />} />
+                <Route path="quizzes/:id/edit" element={<QuizEditorPage />} />
+                <Route path="students" element={<TeacherStudentsPage />} />
+                <Route path="students/:id" element={<TeacherStudentDetailPage />} />
+                <Route path="grading" element={<GradingCenterPage />} />
+                <Route path="reports" element={<ReportsPage />} />
+                <Route path="profile" element={<ProfilePage role="teacher" />} />
+                <Route path="settings" element={<SettingsPage role="teacher" />} />
+                <Route path="*" element={<NotFoundPage inApp />} />
+              </Route>
 
-            <Route element={<PublicLayout />}>
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-          </Routes>
-        </Router>
+              <Route path="admin" element={<AppShell role="admin" />}>
+                <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="dashboard" element={<AdminDashboard />} />
+                <Route path="users" element={<AdminUsersPage />} />
+                <Route path="courses" element={<AdminCoursesPage />} />
+                <Route path="reports" element={<AdminReportsPage />} />
+                <Route path="settings" element={<AdminSettingsPage />} />
+                <Route path="*" element={<NotFoundPage inApp />} />
+              </Route>
+
+              <Route element={<PublicLayout />}>
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </Router>
+        </AdminDataProvider>
       </DemoSessionProvider>
     </ToastProvider>
   );

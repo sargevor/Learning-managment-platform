@@ -5,7 +5,8 @@ import { EmptyState } from '../../components/ui/Misc';
 
 export function NotFoundPage({ inApp }: { inApp?: boolean }) {
   const { pathname } = useLocation();
-  const home = pathname.startsWith('/teacher') ? '/teacher/dashboard' : pathname.startsWith('/student') ? '/student/dashboard' : '/';
+  const area = ['student', 'teacher', 'admin'].find((r) => pathname.startsWith(`/${r}`));
+  const home = area ? `/${area}/dashboard` : '/';
   return (
     <div className={inApp ? '' : 'container page-pad'}>
       <div className="empty-panel">

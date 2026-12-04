@@ -1,4 +1,4 @@
-export type Role = 'student' | 'teacher';
+export type Role = 'student' | 'teacher' | 'admin';
 
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
@@ -199,3 +199,68 @@ export interface CoursePerformance {
 }
 
 export type QuizState = 'available' | 'passed' | 'failed' | 'locked';
+
+/* ---------- Administration ---------- */
+
+export type AccountStatus = 'active' | 'pending' | 'blocked';
+
+/** A platform account as the admin sees it (the directory is a sample, not every account). */
+export interface PlatformUser {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  status: AccountStatus;
+  /** Courses enrolled in (students) or taught (teachers); null when it does not apply. */
+  courses: number | null;
+  joinedAt: string;
+  lastSeen?: string;
+  twoFactor: boolean;
+  language: string;
+  metrics: { label: string; value: string }[];
+  activity: { text: string; time: string }[];
+  /** Pending teacher applications only. */
+  application?: { subject: string; appliedAt: string };
+}
+
+export type ReviewStatus = 'pending' | 'published' | 'returned' | 'rejected';
+
+export interface ReviewCheck {
+  label: string;
+  detail: string;
+  ok: boolean;
+}
+
+/** A course (or course update) a teacher sent for review before it goes live. */
+export interface CourseReview {
+  id: string;
+  title: string;
+  teacher: string;
+  category: CategoryId;
+  kind: 'new' | 'update';
+  lessons: number;
+  modules: string[];
+  quizzes: number;
+  submittedAt: string;
+  description: string;
+  checklist: ReviewCheck[];
+  status: ReviewStatus;
+  decidedAt?: string;
+  comment?: string;
+}
+
+export interface AdminEvent {
+  id: string;
+  actor: string;
+  text: string;
+  time: string;
+  system?: boolean;
+}
+
+export interface PlatformCategory {
+  id: string;
+  name: string;
+  description: string;
+  courseCount: number;
+  students: number;
+}

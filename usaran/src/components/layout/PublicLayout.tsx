@@ -104,6 +104,7 @@ function SiteFooter() {
             <ul>
               <li><Link to="/student/dashboard">Student dashboard</Link></li>
               <li><Link to="/teacher/dashboard">Teacher dashboard</Link></li>
+              <li><Link to="/admin/dashboard">Admin dashboard</Link></li>
               <li><Link to="/login">Sign in</Link></li>
               <li><Link to="/register">Sign up</Link></li>
             </ul>
