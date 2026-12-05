@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card, DemoFlag } from '../ui/Misc';
 
-/* Chart palette — brand navy first, then hues far enough apart to tell series apart. */
-export const CHART_COLORS = ['#0f1e3d', '#e2742c', '#0e8754', '#6a4ee0', '#0f7aae', '#966900'];
+/* Chart palette: navy first, then blues only (calm palette). */
+export const CHART_COLORS = ['#0f1e3d', '#4a5bd0', '#aeb8ee', '#24365f', '#8c99ec', '#cdd3f3'];
 
-function useWidth  () {
+function useWidth() {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -15,10 +15,10 @@ function useWidth  () {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return [ref, width];
+  return [ref, width] ;
 }
 
-function niceMax(v)  {
+function niceMax(v) {
   if (v <= 0) return 10;
   const exp = Math.pow(10, Math.floor(Math.log10(v)));
   const n = v / exp;
@@ -26,15 +26,9 @@ function niceMax(v)  {
   return step * exp;
 }
 
-;
-
-/* ---------- Bar chart (single or grouped series) ---------- */
-
-;
-
 export function BarChart({ labels, series, height = 220, max, suffix = '', highlightLast = false, ariaLabel }) {
   const [ref, width] = useWidth();
-  const [tip, setTip] = useState  (null);
+  const [tip, setTip] = useState(null);
   const pad = { t: 12, r: 8, b: 26, l: 36 };
   const innerW = Math.max(0, width - pad.l - pad.r);
   const innerH = height - pad.t - pad.b;
@@ -67,7 +61,7 @@ export function BarChart({ labels, series, height = 220, max, suffix = '', highl
                   const x = gx + si * (barW + barGap);
                   const y = pad.t + innerH - h;
                   const base = s.color ?? CHART_COLORS[si % CHART_COLORS.length];
-                  const fill = highlightLast && series.length === 1 && i !== labels.length - 1 ? '#dce0f2' : base;
+                  const fill = highlightLast && series.length === 1 && i !== labels.length - 1 ? '#cdd3f3' : base;
                   return (
                     <rect
                       key={s.name}
@@ -77,7 +71,7 @@ export function BarChart({ labels, series, height = 220, max, suffix = '', highl
                       height={Math.max(h, v > 0 ? 2 : 0)}
                       rx={Math.min(8, barW / 2.5)}
                       fill={fill}
-                      onMouseEnter={() => setTip({ x: x + barW / 2, y, text: `${series.length > 1 ? s.name + '՝ ' : label + '՝ '}${v}${suffix}` })}
+                      onMouseEnter={() => setTip({ x: x + barW / 2, y, text: `${series.length > 1 ? s.name + ': ' : label + ': '}${v}${suffix}` })}
                       onMouseLeave={() => setTip(null)}
                     />
                   );
@@ -101,7 +95,7 @@ export function BarChart({ labels, series, height = 220, max, suffix = '', highl
 
 export function LineChart({ labels, series, height = 240, max, min = 0, suffix = '', area = true, ariaLabel }) {
   const [ref, width] = useWidth();
-  const [hover, setHover] = useState  (null);
+  const [hover, setHover] = useState(null);
   const pad = { t: 14, r: 12, b: 26, l: 38 };
   const innerW = Math.max(0, width - pad.l - pad.r);
   const innerH = height - pad.t - pad.b;
@@ -122,7 +116,7 @@ export function LineChart({ labels, series, height = 240, max, min = 0, suffix =
           role="img"
           aria-label={ariaLabel}
           onMouseMove={(e) => {
-            const rect = (e.currentTarget).getBoundingClientRect();
+            const rect = (e.currentTarget ).getBoundingClientRect();
             const i = Math.round((e.clientX - rect.left - pad.l) / (step || 1));
             setHover(Math.max(0, Math.min(labels.length - 1, i)));
           }}
@@ -169,7 +163,7 @@ export function LineChart({ labels, series, height = 240, max, min = 0, suffix =
           <strong>{labels[hover]}</strong>
           {series.map((s) => (
             <div key={s.name}>
-              {series.length > 1 ? `${s.name}՝ ` : ''}
+              {series.length > 1 ? `${s.name}: ` : ''}
               {s.values[hover]}
               {suffix}
             </div>
@@ -184,7 +178,7 @@ export function LineChart({ labels, series, height = 240, max, min = 0, suffix =
 
 export function HBarChart({ items, max = 100, suffix = '%', color = CHART_COLORS[0] }) {
   return (
-    <div className="stack" style={{ ['--gap']: '14px' }}>
+    <div className="stack" style={{ ['--gap' ]: '14px' }}>
       {items.map((it) => (
         <div key={it.label}>
           <div className="row row--between" style={{ marginBottom: 6 }}>
@@ -212,10 +206,10 @@ export function DonutChart({ segments, size = 160, thickness = 22, center }) {
   const c = 2 * Math.PI * r;
   let offset = 0;
   return (
-    <div className="row" style={{ ['--gap']: '24px', flexWrap: 'wrap' }}>
+    <div className="row" style={{ ['--gap' ]: '24px', flexWrap: 'wrap' }}>
       <div className="ring" style={{ width: size, height: size }}>
-        <svg width={size} height={size} role="img" aria-label={segments.map((s) => `${s.label}՝ ${s.value}`).join(', ')}>
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eceef3" strokeWidth={thickness} />
+        <svg width={size} height={size} role="img" aria-label={segments.map((s) => `${s.label}: ${s.value}`).join(', ')}>
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eef0f4" strokeWidth={thickness} />
           {segments.map((s) => {
             const len = (s.value / total) * c;
             const el = <circle key={s.label} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={s.color} strokeWidth={thickness} strokeDasharray={`${Math.max(0, len - 2)} ${c}`} strokeDashoffset={-offset} />;
@@ -225,9 +219,9 @@ export function DonutChart({ segments, size = 160, thickness = 22, center }) {
         </svg>
         {center && <div className="ring__label">{center}</div>}
       </div>
-      <div className="stack" style={{ ['--gap']: '10px' }}>
+      <div className="stack" style={{ ['--gap' ]: '10px' }}>
         {segments.map((s) => (
-          <div key={s.label} className="row small" style={{ ['--gap']: '8px' }}>
+          <div key={s.label} className="row small" style={{ ['--gap' ]: '8px' }}>
             <i style={{ width: 10, height: 10, borderRadius: 3, background: s.color, display: 'inline-block' }} aria-hidden="true" />
             <span className="secondary">{s.label}</span>
             <strong className="tabular" style={{ marginLeft: 'auto', paddingLeft: 12 }}>{s.value}</strong>

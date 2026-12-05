@@ -1,4 +1,4 @@
-const specific   = {
+const specific = {
   'react-m2-l4': {
     intro: "Real applications often display data as lists: courses, assignments, or messages. In this lesson, we explore how React renders lists and why the key attribute matters.",
     sections: [
@@ -29,7 +29,7 @@ const specific   = {
   },
 };
 
-export function getLessonContent(course, module, lesson)  {
+export function getLessonContent(course, module, lesson) {
   const custom = specific[lesson.id] ?? {};
   return {
     intro:

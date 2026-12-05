@@ -1,6 +1,6 @@
 const img = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=70`;
 
-function mods(courseId, list)  {
+function mods(courseId, list) {
   return list.map(([title, lessons], mi) => ({
     id: `${courseId}-m${mi + 1}`,
     title,
@@ -14,7 +14,7 @@ function mods(courseId, list)  {
   }));
 }
 
-export const categories  = [
+export const categories = [
   { id: 'programming', name: "Programming", description: "Web development, apps, and algorithms", courseCount: 48 },
   { id: 'design', name: "Design", description: "UX research and interfaces", courseCount: 21 },
   { id: 'math', name: "Mathematics", description: "Calculus, algebra, and statistics", courseCount: 26 },
@@ -29,13 +29,13 @@ export const difficultyLabel = {
   beginner: "Beginner",
   intermediate: "Intermediate",
   advanced: "Advanced",
-};
+} ;
 
-export function categoryName(id)  {
+export function categoryName(id) {
   return categories.find((c) => c.id === id)?.name ?? "Other";
 }
 
-export const courses  = [
+export const courses = [
   {
     id: 'react',
     title: "React: Building Modern Interfaces",
@@ -497,13 +497,13 @@ export const courses  = [
   },
 ];
 
-export function getCourse(id)    {
+export function getCourse(id) {
   return courses.find((c) => c.id === id);
 }
 
 export const publishedCourses = courses.filter((c) => c.status === 'published');
 
-export function lessonCount(course)  {
+export function lessonCount(course) {
   return course.modules.reduce((n, m) => n + m.lessons.length, 0);
 }
 

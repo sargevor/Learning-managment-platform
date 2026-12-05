@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Bell, Lock, Pencil, Plus, Save, Settings2, ShieldCheck, Tag } from 'lucide-react';
+
 import { useAdminData } from '../../context/AdminData';
 import { useToast } from '../../context/ToastContext';
 import { PLATFORM } from '../../data/admin';
@@ -12,7 +13,7 @@ import { Modal } from '../../components/ui/Overlay';
 import { CATEGORY_ICONS, CATEGORY_TINT } from '../../lib/visual';
 import { formatNumber } from '../../lib/format';
 
-const SECTIONS          = [
+const SECTIONS = [
   { key: 'roles', label: 'Roles and permissions', icon: ShieldCheck },
   { key: 'general', label: 'General', icon: Settings2 },
   { key: 'security', label: 'Sign-up and security', icon: Lock },
@@ -30,7 +31,7 @@ const PERMISSIONS = [
   { key: 'users', label: 'Manage users and roles', student: false, teacher: false },
 ];
 
-const initialPerms  = Object.fromEntries(PERMISSIONS.map((p) => [p.key, { student: p.student, teacher: p.teacher }]));
+const initialPerms = Object.fromEntries(PERMISSIONS.map((p) => [p.key, { student: p.student, teacher: p.teacher }]));
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function AdminSettingsPage() {
@@ -38,18 +39,18 @@ export function AdminSettingsPage() {
   const { log } = useAdminData();
   const [params, setParams] = useSearchParams();
   const [active, setActive] = useState('roles');
-  const refs = useRef   ({});
+  const refs = useRef({});
 
   const [savedPerms, setSavedPerms] = useState(initialPerms);
   const [perms, setPerms] = useState(initialPerms);
   const permsDirty = JSON.stringify(perms) !== JSON.stringify(savedPerms);
 
   const [general, setGeneral] = useState({ name: 'LearnSpace', email: 'support@learnspace.example', language: 'en', timezone: 'Asia/Yerevan', year: '2026-fall' });
-  const [generalErr, setGeneralErr] = useState     ({});
+  const [generalErr, setGeneralErr] = useState({});
 
   const [security, setSecurity] = useState({ selfSignup: true, teacherReview: true, courseReview: true, adminTwoFactor: false });
   const [alerts, setAlerts] = useState({ courses: true, applications: true, reports: true, weekly: false });
-  const [editing, setEditing] = useState       (null);
+  const [editing, setEditing] = useState(null);
 
   const goTo = (key) => {
     setActive(key);
@@ -58,7 +59,7 @@ export function AdminSettingsPage() {
 
   // "New category" on the dashboard and "Manage" on the categories card link here.
   useEffect(() => {
-    const section = params.get('section');
+    const section = params.get('section') ;
     const wantsNew = params.get('category') === 'new';
     if (wantsNew) setEditing({ category: { id: '', name: '', description: '', courseCount: 0, students: 0 }, isNew: true });
     const target = wantsNew ? 'categories' : section;
@@ -76,7 +77,7 @@ export function AdminSettingsPage() {
   };
 
   const saveGeneral = () => {
-    const next   = {};
+    const next = {};
     if (!general.name.trim()) next.name = 'Enter the platform name';
     if (!EMAIL_RE.test(general.email)) next.email = 'Enter a valid email address';
     setGeneralErr(next);
@@ -140,7 +141,7 @@ export function AdminSettingsPage() {
                   {PERMISSIONS.map((p) => (
                     <tr key={p.key}>
                       <td className="cell-title" style={{ fontWeight: 600 }}>{p.label}</td>
-                      {(['student', 'teacher']).map((role) => (
+                      {(['student', 'teacher'] ).map((role) => (
                         <td key={role}>
                           <input
                             type="checkbox"
@@ -171,7 +172,7 @@ export function AdminSettingsPage() {
 
         <div {...section('general')}>
           <Card title="General" footer={<Button variant="primary" onClick={saveGeneral}>Save</Button>}>
-            <div className="stack" style={{ ['--gap']: '16px' }}>
+            <div className="stack" style={{ ['--gap' ]: '16px' }}>
               <Input label="Platform name" value={general.name} onChange={(e) => setGeneral({ ...general, name: e.target.value })} error={generalErr.name} />
               <Input label="Support email" type="email" value={general.email} onChange={(e) => setGeneral({ ...general, email: e.target.value })} error={generalErr.email} />
               <div className="field">
@@ -227,10 +228,10 @@ function CategoriesCard({ onEdit }) {
       subtitle={`${categories.length} categories · ${courses} courses`}
       actions={<Button variant="secondary" size="sm" icon={<Plus />} onClick={() => onEdit({ id: '', name: '', description: '', courseCount: 0, students: 0 }, true)}>Add</Button>}
     >
-      <div className="grid grid-2" style={{ ['--gap']: '10px' }}>
+      <div className="grid grid-2" style={{ ['--gap' ]: '10px' }}>
         {categories.map((c) => {
-          const Icon = CATEGORY_ICONS[c.id] ?? Tag;
-          const tint = CATEGORY_TINT[c.id] ?? 't-accent';
+          const Icon = CATEGORY_ICONS[c.id ] ?? Tag;
+          const tint = CATEGORY_TINT[c.id ] ?? 't-accent';
           return (
             <div key={c.id} className="list-row" style={{ margin: 0, border: '1px solid var(--border)', borderRadius: 18 }}>
               <span className={`list-row__icon ${tint}`}><Icon /></span>
@@ -291,7 +292,7 @@ function CategoryModal({ editing, onClose }) {
         </>
       }
     >
-      <div className="stack" style={{ ['--gap']: '16px' }}>
+      <div className="stack" style={{ ['--gap' ]: '16px' }}>
         <Input label="Name" value={name} onChange={(e) => { setName(e.target.value); setError(undefined); }} error={error} required />
         <Textarea label="Description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} hint="Shown under the category name in the catalog" />
       </div>

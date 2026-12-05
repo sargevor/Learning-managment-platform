@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, FlaskConical, Info, XCircle, BookOpen } from 'lucide-react';
 import { cx } from '../../lib/format';
 import { avatarTint, photoFor } from '../../lib/visual';
+import { InShell, ShellTitle } from '../layout/AppShell';
 
 /* ---------- Card ---------- */
 
@@ -15,7 +16,7 @@ export function Card({ title, subtitle, actions, children, footer, padded = true
             {title && <h2>{title}</h2>}
             {subtitle && <div className="sub">{subtitle}</div>}
           </div>
-          {actions && <div className="row row--wrap" style={{ ['--gap']: '8px' }}>{actions}</div>}
+          {actions && <div className="row row--wrap" style={{ ['--gap' ]: '8px' }}>{actions}</div>}
         </header>
       )}
       {padded ? <div className="card__body">{children}</div> : children}
@@ -27,6 +28,21 @@ export function Card({ title, subtitle, actions, children, footer, padded = true
 /* ---------- Page header ---------- */
 
 export function PageHeader({ title, description, actions, breadcrumbs }) {
+  /* Inside the app shell the title and subtitle sit in the top bar, like on the other app pages. */
+  const inShell = useContext(InShell);
+  if (inShell) {
+    return (
+      <>
+        <ShellTitle title={title} meta={description} />
+        {(breadcrumbs || actions) && (
+          <div className="page-header">
+            <div className="page-header__text">{breadcrumbs && <Breadcrumbs items={breadcrumbs} />}</div>
+            {actions && <div className="page-header__actions">{actions}</div>}
+          </div>
+        )}
+      </>
+    );
+  }
   return (
     <div className="page-header">
       <div className="page-header__text">
@@ -41,13 +57,11 @@ export function PageHeader({ title, description, actions, breadcrumbs }) {
 
 /* ---------- Breadcrumbs ---------- */
 
-;
-
 export function Breadcrumbs({ items }) {
   return (
     <nav aria-label="Breadcrumbs" className="breadcrumbs">
       {items.map((c, i) => (
-        <span key={i} className="row" style={{ ['--gap']: '4px' }}>
+        <span key={i} className="row" style={{ ['--gap' ]: '4px' }}>
           {i > 0 && <ChevronRight aria-hidden="true" />}
           {c.to && i < items.length - 1 ? <Link to={c.to}>{c.label}</Link> : <span aria-current={i === items.length - 1 ? 'page' : undefined}>{c.label}</span>}
         </span>
@@ -58,13 +72,12 @@ export function Breadcrumbs({ items }) {
 
 /* ---------- Tabs ---------- */
 
-;
-
-export function Tabs  ({ items, value, onChange, label = "Sections" }) {
+export function Tabs({ items, value, onChange, label = "Sections" }) {
   return (
     <div className="tabs" role="tablist" aria-label={label}>
       {items.map((t) => (
         <button key={t.key} type="button" role="tab" className="tabs__tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}>
+          {t.icon && <span className="tabs__icon" aria-hidden="true">{t.icon}</span>}
           {t.label}
           {t.count !== undefined && <span className="tabs__count">{t.count}</span>}
         </button>
@@ -75,7 +88,7 @@ export function Tabs  ({ items, value, onChange, label = "Sections" }) {
 
 /* ---------- Segmented ---------- */
 
-export function Segmented  ({ items, value, onChange, label }) {
+export function Segmented({ items, value, onChange, label }) {
   return (
     <div className="segmented" role="group" aria-label={label}>
       {items.map((t) => (
@@ -147,7 +160,7 @@ export function Avatar({ name, size = 36 }) {
   const initials = ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase();
   const photo = photoFor(name);
   return (
-    <span className={cx('avatar', !photo && avatarTint(name))} style={{ ['--size']: `${size}px` }} aria-hidden="true">
+    <span className={cx('avatar', !photo && avatarTint(name))} style={{ ['--size' ]: `${size}px` }} aria-hidden="true">
       {photo ? <img src={photo} alt="" loading="lazy" /> : initials}
     </span>
   );
@@ -193,7 +206,7 @@ export function CardSkeleton() {
   return (
     <div className="card" aria-hidden="true">
       <Skeleton height={150} radius={0} />
-      <div className="stack" style={{ padding: 18, ['--gap']: '10px' }}>
+      <div className="stack" style={{ padding: 18, ['--gap' ]: '10px' }}>
         <Skeleton width="40%" height={12} />
         <Skeleton width="85%" height={18} />
         <Skeleton width="100%" height={12} />

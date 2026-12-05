@@ -5,40 +5,40 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const WEEKDAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-function toDate(v)  {
+function toDate(v) {
   return typeof v === 'string' ? new Date(v) : v;
 }
 
 const pad = (n) => String(n).padStart(2, '0');
 
-export function formatDate(v, withYear = true)  {
+export function formatDate(v, withYear = true) {
   const d = toDate(v);
   if (Number.isNaN(d.getTime())) return '—';
   const base = `${MONTHS[d.getMonth()]} ${d.getDate()}`;
   return withYear && d.getFullYear() !== TODAY.getFullYear() ? `${base}, ${d.getFullYear()}` : base;
 }
 
-export function formatShortDate(v)  {
+export function formatShortDate(v) {
   const d = toDate(v);
   if (Number.isNaN(d.getTime())) return '—';
   return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
 }
 
-export function formatDateTime(v)  {
+export function formatDateTime(v) {
   const d = toDate(v);
   if (Number.isNaN(d.getTime())) return '—';
   return `${formatDate(d)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /** Whole days between today and the given date (negative = in the past). */
-export function daysUntil(v)  {
+export function daysUntil(v) {
   const d = toDate(v);
   const a = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
   const b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   return Math.round((b.getTime() - a.getTime()) / 86400000);
 }
 
-export function relativeDue(v)  {
+export function relativeDue(v) {
   const n = daysUntil(v);
   if (n === 0) return "today";
   if (n === 1) return "tomorrow";
@@ -47,7 +47,7 @@ export function relativeDue(v)  {
   return `${Math.abs(n)} days ago`;
 }
 
-export function relativeTime(v)  {
+export function relativeTime(v) {
   const d = toDate(v);
   const diffMin = Math.round((TODAY.getTime() - d.getTime()) / 60000);
   if (diffMin < 1) return "just now";
@@ -60,34 +60,34 @@ export function relativeTime(v)  {
   return formatDate(d);
 }
 
-export function formatNumber(n)  {
+export function formatNumber(n) {
   return n.toLocaleString('en-US').replace(/,/g, ' ');
 }
 
-export function formatMinutes(min)  {
+export function formatMinutes(min) {
   if (min < 60) return `${min} min`;
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? `${h} hr ${m} min` : `${h} hr`;
 }
 
-export function percent(part, whole)  {
+export function percent(part, whole) {
   return whole === 0 ? 0 : Math.round((part / whole) * 100);
 }
 
-export function average(values)  {
+export function average(values) {
   return values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
 }
 
-export function cx(...classes)  {
+export function cx(...classes) {
   return classes.filter(Boolean).join(' ');
 }
 
-export function formatFileSize(kb)  {
+export function formatFileSize(kb) {
   return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
 }
 
-export function letterGrade(p)  {
+export function letterGrade(p) {
   if (p >= 93) return 'A';
   if (p >= 85) return 'B+';
   if (p >= 77) return 'B';

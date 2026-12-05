@@ -13,7 +13,7 @@ import { Modal } from '../../components/ui/Overlay';
 import { StatCard } from '../../components/ui/StatCard';
 import { TODAY, formatNumber } from '../../lib/format';
 
-function greeting()  {
+function greeting() {
   const h = TODAY.getHours();
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
@@ -23,7 +23,7 @@ const TODAY_LABEL = TODAY.toLocaleDateString('en-US', { weekday: 'long', month: 
 export function AdminDashboard() {
   const toast = useToast();
   const { pendingCourses, pendingApplications, events, categories, reviews } = useAdminData();
-  const [range, setRange] = useState  ('weeks');
+  const [range, setRange] = useState('weeks');
   const [announcing, setAnnouncing] = useState(false);
   const [showLog, setShowLog] = useState(false);
 
@@ -112,7 +112,7 @@ export function AdminDashboard() {
           )}
         </section>
 
-        <div className="grid grid-2" style={{ ['--gap']: '16px' }}>
+        <div className="grid grid-2" style={{ ['--gap' ]: '16px' }}>
           <StatCard label="Users" value={formatNumber(PLATFORM.users)} icon={<Users />} tone="navy" meta={<><span className="up">+{PLATFORM.usersThisMonth}</span> this month</>} />
           <StatCard label="Courses" value={totalCourses} icon={<BookOpen />} meta={<><span className="up">+{PLATFORM.coursesThisMonth + publishedNow}</span> this month</>} />
           <StatCard label="Active today" value={formatNumber(PLATFORM.activeToday)} icon={<Activity />} tone="success" meta={`${Math.round((PLATFORM.activeToday / PLATFORM.users) * 100)}% of all users`} />
@@ -182,7 +182,7 @@ export function AdminDashboard() {
   );
 }
 
-const AUDIENCE   = { everyone: 'all users', students: 'students', teachers: 'teachers' };
+const AUDIENCE = { everyone: 'all users', students: 'students', teachers: 'teachers' };
 
 function Announcement({ open, onClose }) {
   const toast = useToast();
@@ -190,10 +190,10 @@ function Announcement({ open, onClose }) {
   const [audience, setAudience] = useState('everyone');
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
-  const [errors, setErrors] = useState     ({});
+  const [errors, setErrors] = useState({});
 
   const send = () => {
-    const next   = {};
+    const next = {};
     if (!title.trim()) next.title = 'Add a title';
     if (message.trim().length < 10) next.message = 'Write at least 10 characters';
     setErrors(next);
@@ -218,7 +218,7 @@ function Announcement({ open, onClose }) {
         </>
       }
     >
-      <div className="stack" style={{ ['--gap']: '16px' }}>
+      <div className="stack" style={{ ['--gap' ]: '16px' }}>
         <Select label="Audience" value={audience} onChange={(e) => setAudience(e.target.value)} options={[{ value: 'everyone', label: 'Everyone' }, { value: 'students', label: 'Students only' }, { value: 'teachers', label: 'Teachers only' }]} />
         <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} placeholder="e.g. Planned maintenance on Saturday" required />
         <Textarea label="Message" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} error={errors.message} required />

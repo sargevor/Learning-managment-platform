@@ -4,7 +4,7 @@ import { Atom, Brain, Briefcase, Code2, Database, Languages, Palette, Sigma } fr
 const asset = (path) => `${import.meta.env.BASE_URL}${path}`;
 
 /** Pastel tint class per category (see `.t-*` in base.css). */
-export const CATEGORY_TINT   = {
+export const CATEGORY_TINT = {
   programming: 't-sky',
   design: 't-rose',
   ai: 't-lilac',
@@ -15,7 +15,7 @@ export const CATEGORY_TINT   = {
   business: 't-mint',
 };
 
-export const CATEGORY_ICONS    = {
+export const CATEGORY_ICONS = {
   programming: Code2,
   design: Palette,
   math: Sigma,
@@ -29,7 +29,7 @@ export const CATEGORY_ICONS    = {
 /** Photo shown for each category on the home page explorer. */
 export const categoryImage = (id) => asset(`images/categories/${id}.jpg`);
 
-export const LESSON_TINT   = {
+export const LESSON_TINT = {
   video: 't-sky',
   text: 't-lilac',
   resource: 't-mint',
@@ -38,7 +38,7 @@ export const LESSON_TINT   = {
 };
 
 /** Portraits for the demo people; everyone else gets tinted initials. */
-const PHOTOS   = {
+const PHOTOS = {
   "Armen Sargsyan": 'p4',
   "Lilit Grigoryan": 'p1',
   "Davit Petrosyan": 'p6',
@@ -49,14 +49,14 @@ const PHOTOS   = {
   "Sona Mikayelyan": 'p7',
 };
 
-export function photoFor(name)    {
+export function photoFor(name) {
   const p = PHOTOS[name.trim()];
   return p ? asset(`images/people/${p}.jpg`) : undefined;
 }
 
 const AVATAR_TINTS = ['t-sky', 't-rose', 't-lilac', 't-mint', 't-sun', 't-peach'];
 
-export function avatarTint(name)  {
+export function avatarTint(name) {
   let hash = 0;
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   return AVATAR_TINTS[hash % AVATAR_TINTS.length];

@@ -1,12 +1,8 @@
-/**
- * Mock data for the admin workspace. Platform-wide totals are illustrative;
- * the user directory and review queue are small samples the pages can act on.
- */
 import { categories, courses } from './courses';
 import { coursePerformance } from './analytics';
 import { TODAY, formatShortDate } from '../lib/format';
 
-export const ADMIN_USER  = {
+export const ADMIN_USER = {
   id: 'a1',
   firstName: 'Mariam',
   lastName: 'Avetisyan',
@@ -49,7 +45,7 @@ const teacherMetrics = (courses, students, rating) => [
   { label: 'Rating', value: rating },
 ];
 
-export const platformUsers  = [
+export const platformUsers = [
   {
     id: 's1', name: 'Ani Hakobyan', email: 'ani.hakobyan@learnspace.example', role: 'student', status: 'active', courses: 4,
     joinedAt: '2025-09-01', lastSeen: '2026-10-15T10:24', twoFactor: true, language: 'English',
@@ -172,7 +168,7 @@ export const platformUsers  = [
 
 /* ---------- Course review queue ---------- */
 
-function checklist(o)  {
+function checklist(o) {
   return [
     { label: 'Description and objectives', detail: 'Complete', ok: true },
     { label: 'Course outline', detail: `${o.lessons} lessons, ${o.modules} modules`, ok: o.lessons >= 3 },
@@ -182,7 +178,7 @@ function checklist(o)  {
   ];
 }
 
-export const courseReviews  = [
+export const courseReviews = [
   {
     id: 'r1', title: 'Docker and Containers', teacher: 'Armen Sargsyan', category: 'programming', kind: 'new', lessons: 12, quizzes: 3,
     modules: ['Why containers', 'Images and Dockerfiles', 'Networking and volumes', 'Compose and deployment'],
@@ -283,7 +279,7 @@ export const courseReviews  = [
 
 /* ---------- Activity log ---------- */
 
-export const adminEvents  = [
+export const adminEvents = [
   { id: 'ev1', actor: 'Armen Sargsyan', text: 'sent "Docker and Containers" for review', time: '2026-10-15T10:00' },
   { id: 'ev2', actor: 'Anush Harutyunyan', text: 'applied for the teacher role', time: '2026-10-15T07:00' },
   { id: 'ev3', actor: ADMIN_NAME, text: 'approved an update to "React: Building Modern Interfaces"', time: '2026-10-15T06:00' },
@@ -294,7 +290,7 @@ export const adminEvents  = [
   { id: 'ev8', actor: 'Aram Davtyan', text: 'published an update to "Introduction to Machine Learning"', time: '2026-10-12T14:00' },
 ];
 
-export const adminNotifications  = [
+export const adminNotifications = [
   { id: 'an1', role: 'admin', title: 'New course for review', text: 'Armen Sargsyan sent "Docker and Containers" for review.', time: '2026-10-15T10:00', unread: true, to: '/admin/courses?review=r1' },
   { id: 'an2', role: 'admin', title: 'Teacher application', text: 'Anush Harutyunyan applied to teach Flutter.', time: '2026-10-15T07:00', unread: true, to: '/admin/users?user=p1' },
   { id: 'an3', role: 'admin', title: 'Weekly report ready', text: 'The semester summary for Oct 13 is ready to download.', time: '2026-10-13T08:00', unread: false, to: '/admin/reports' },
@@ -302,7 +298,7 @@ export const adminNotifications  = [
 
 /* ---------- Categories ---------- */
 
-export const platformCategories  = categories.map((c) => ({
+export const platformCategories = categories.map((c) => ({
   id: c.id,
   name: c.name,
   description: c.description,
@@ -315,30 +311,30 @@ export const platformCategories  = categories.map((c) => ({
 /** Weekly sign-ups for the last 12 weeks; the last bar is the current week. */
 const WEEKLY_SIGNUPS = [180, 210, 195, 240, 262, 230, 281, 310, 296, 341, 322, 312];
 
-export const weeklySignups  = WEEKLY_SIGNUPS.map((value, i) => {
+export const weeklySignups = WEEKLY_SIGNUPS.map((value, i) => {
   const monday = new Date('2026-10-12T12:00');
   monday.setDate(monday.getDate() - 7 * (WEEKLY_SIGNUPS.length - 1 - i));
   return { label: formatShortDate(monday), value };
 });
 
-export const monthlySignups  = [
+export const monthlySignups = [
   ['Nov', 640], ['Dec', 520], ['Jan', 1180], ['Feb', 940], ['Mar', 780], ['Apr', 700],
   ['May', 690], ['Jun', 610], ['Jul', 820], ['Aug', 1090], ['Sep', 1320], ['Oct', 650],
 ].map(([label, value]) => ({ label: String(label), value: Number(value) }));
 
 /** Illustrative completion rates; the four teacher courses reuse the teacher analytics. */
-const COMPLETION   = {
+const COMPLETION = {
   ...Object.fromEntries(coursePerformance.map((p) => [p.courseId, p.completionRate])),
   ux: 70, figma: 63, ml: 41, 'deep-learning': 33, 'ai-tools': 64, 'linear-algebra': 44, calculus: 39,
   statistics: 42, 'academic-english': 38, physics: 36, 'project-management': 55,
 };
 
-export function courseCompletion(courseId)  {
+export function courseCompletion(courseId) {
   return COMPLETION[courseId] ?? 0;
 }
 
 /** Published catalog courses with their completion rate, most students first. */
-export function rankedCourses(category    = 'all') {
+export function rankedCourses(category = 'all') {
   return courses
     .filter((c) => c.status === 'published' && (category === 'all' || c.category === category))
     .map((c) => ({ course: c, completion: courseCompletion(c.id) }))
@@ -358,7 +354,7 @@ export function completionByCategory() {
     .sort((a, b) => b.completion - a.completion);
 }
 
-export const TEACHER_NAMES   = {
+export const TEACHER_NAMES = {
   t1: 'Armen Sargsyan',
   t2: 'Lilit Grigoryan',
   t3: 'Davit Petrosyan',
@@ -368,6 +364,8 @@ export const TEACHER_NAMES   = {
 
 /* ---------- Reports ---------- */
 
+ 
+
 function seeded(seed) {
   let s = seed;
   return () => {
@@ -376,13 +374,13 @@ function seeded(seed) {
   };
 }
 
-function daysBack(n)  {
+function daysBack(n) {
   const d = new Date(TODAY);
   d.setDate(d.getDate() - n);
   return d;
 }
 
-function dailyActive(days, seed)  {
+function dailyActive(days, seed) {
   const rand = seeded(seed);
   return Array.from({ length: days }, (_, i) => {
     const d = daysBack(days - 1 - i);
@@ -393,6 +391,7 @@ function dailyActive(days, seed)  {
 }
 
 export const REPORTS
+
  = {
   '7d': {
     label: '7 days', range: 'Oct 9 – Oct 15', signups: 612, signupsDelta: 5, completion: 51, completionDelta: 1, onTime: 84, onTimeDelta: 2, quizAvg: 79, attempts: 4310,
@@ -416,7 +415,7 @@ export const REPORTS
 
 /** Activity by weekday (rows, Mon–Sun) and two-hour slot (columns, 9:00–23:00), 0 = quiet, 4 = busiest. */
 export const ACTIVITY_HOURS = [9, 11, 13, 15, 17, 19, 21, 23];
-export const ACTIVITY_HEAT  = [
+export const ACTIVITY_HEAT = [
   [1, 2, 2, 1, 2, 3, 3, 2],
   [1, 2, 2, 2, 2, 3, 3, 2],
   [1, 2, 3, 2, 3, 4, 4, 3],

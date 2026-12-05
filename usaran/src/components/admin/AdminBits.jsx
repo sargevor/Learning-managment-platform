@@ -1,4 +1,5 @@
 import { Server, ShieldCheck } from 'lucide-react';
+
 import { Badge } from '../ui/Badge';
 import { Avatar } from '../ui/Misc';
 import { TODAY, formatNumber, relativeTime } from '../../lib/format';
@@ -13,14 +14,14 @@ export function AdminMeta({ children }) {
   );
 }
 
-export const ROLE_NAME   = { student: 'Student', teacher: 'Teacher', admin: 'Admin' };
-const ROLE_TONE   = { student: 'info', teacher: 'accent', admin: 'neutral' };
+export const ROLE_NAME = { student: 'Student', teacher: 'Teacher', admin: 'Admin' };
+const ROLE_TONE = { student: 'info', teacher: 'accent', admin: 'neutral' };
 
 export function RoleBadge({ role }) {
   return <Badge tone={ROLE_TONE[role]}>{ROLE_NAME[role]}</Badge>;
 }
 
-const ACCOUNT        = {
+const ACCOUNT = {
   active: { label: 'Active', tone: 'success' },
   pending: { label: 'Pending', tone: 'warning' },
   blocked: { label: 'Blocked', tone: 'danger' },
@@ -34,13 +35,13 @@ export function AccountBadge({ status }) {
   );
 }
 
-export const REVIEW_LABEL   = {
+export const REVIEW_LABEL = {
   pending: 'Awaiting review',
   published: 'Published',
   returned: 'Returned for changes',
   rejected: 'Rejected',
 };
-const REVIEW_TONE   = { pending: 'warning', published: 'success', returned: 'info', rejected: 'danger' };
+const REVIEW_TONE = { pending: 'warning', published: 'success', returned: 'info', rejected: 'danger' };
 
 export function ReviewBadge({ status }) {
   return (
@@ -51,7 +52,7 @@ export function ReviewBadge({ status }) {
 }
 
 /** Compact age for pills: "35 min", "2 h", "3 d". */
-export function shortAgo(iso)  {
+export function shortAgo(iso) {
   const min = Math.max(0, Math.round((TODAY.getTime() - new Date(iso).getTime()) / 60000));
   if (min < 1) return 'now';
   if (min < 60) return `${min} min`;

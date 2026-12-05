@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useRef, useState } from 'react';
+
 import { ADMIN_NAME, adminEvents, courseReviews, platformCategories, platformUsers } from '../data/admin';
 import { TODAY } from '../lib/format';
 
@@ -7,11 +8,11 @@ import { TODAY } from '../lib/format';
  * the activity log. Like the rest of the demo it resets on page reload.
  */
 
-const Ctx = createContext  (null);
+const Ctx = createContext(null);
 
 export const NOW = TODAY.toISOString();
 
-const VERB    = {
+const VERB = {
   published: 'approved and published',
   returned: 'returned for changes',
   rejected: 'rejected',
@@ -62,7 +63,7 @@ export function AdminDataProvider({ children }) {
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 
-export function useAdminData()  {
+export function useAdminData() {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error('useAdminData must be used inside AdminDataProvider');
   return ctx;

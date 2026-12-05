@@ -1,7 +1,7 @@
 import { DEMO_STUDENT_ID, students } from './users';
 import { TODAY } from '../lib/format';
 
-export const assignments  = [
+export const assignments = [
   {
     id: 'a-react-components',
     courseId: 'react',
@@ -157,13 +157,13 @@ export const assignments  = [
   },
 ];
 
-export function getAssignment(id)    {
+export function getAssignment(id) {
   return assignments.find((a) => a.id === id);
 }
 
 /* ---------- Submissions ---------- */
 
-const demoStudentSubmissions  = [
+const demoStudentSubmissions = [
   {
     id: 'sub-s1-react-components',
     assignmentId: 'a-react-components',
@@ -261,9 +261,9 @@ const answerSamples = [
 
 const teacherAssignmentIds = ['a-react-components', 'a-react-forms', 'a-js-dom', 'a-js-async', 'a-py-cleaning', 'a-py-viz', 'a-sql-queries'];
 
-function generateClassSubmissions()  {
+function generateClassSubmissions() {
   const rand = seeded(17);
-  const list  = [];
+  const list = [];
   for (const aid of teacherAssignmentIds) {
     const a = getAssignment(aid);
     const isPast = new Date(a.dueDate) < TODAY;
@@ -295,17 +295,17 @@ function generateClassSubmissions()  {
   return list;
 }
 
-export const submissions  = [...demoStudentSubmissions, ...generateClassSubmissions()];
+export const submissions = [...demoStudentSubmissions, ...generateClassSubmissions()];
 
-export function submissionsFor(assignmentId)  {
+export function submissionsFor(assignmentId) {
   return submissions.filter((s) => s.assignmentId === assignmentId);
 }
 
-export function studentSubmission(assignmentId, studentId = DEMO_STUDENT_ID)    {
+export function studentSubmission(assignmentId, studentId = DEMO_STUDENT_ID) {
   return submissions.find((s) => s.assignmentId === assignmentId && s.studentId === studentId);
 }
 
-export function assignmentStatusFor(a, sub)  {
+export function assignmentStatusFor(a, sub) {
   if (sub?.status === 'graded' || sub?.status === 'returned') return 'graded';
   if (sub?.status === 'submitted') return 'submitted';
   if (new Date(a.dueDate) < TODAY) return 'overdue';
@@ -319,7 +319,7 @@ export const TEACHER_COURSE_IDS = ['react', 'js', 'python-data', 'sql', 'algorit
 
 export const teacherAssignments = assignments.filter((a) => TEACHER_COURSE_IDS.includes(a.courseId));
 
-export function pendingTeacherSubmissions()  {
+export function pendingTeacherSubmissions() {
   const ids = new Set(teacherAssignments.map((a) => a.id));
   return submissions.filter((s) => ids.has(s.assignmentId) && s.status === 'submitted');
 }

@@ -1,22 +1,33 @@
+import { Link } from 'react-router-dom';
+import { TrendingUp } from 'lucide-react';
 import { cx } from '../../lib/format';
 
-/** KPI tile: tinted icon, large number, label, optional context line. */
-export function StatCard({ label, value, unit, icon, tone = 'accent', meta }) {
-  return (
-    <div className="stat">
-      {icon && (
-        <div className="stat__top">
-          <span className={cx('stat__icon', tone !== 'accent' && `stat__icon--${tone}`)} aria-hidden="true">{icon}</span>
-        </div>
-      )}
-      <div>
-        <div className="stat__value">
+/** KPI tile: grey icon box, big number, short label, optional trend chip. One row of these replaces summary blocks. */
+export function StatCard({ label, value, unit, icon, tone, trend, meta, to }) {
+  const body = (
+    <>
+      {icon && <span className={cx('stat__icon', tone === 'danger' && 'stat__icon--danger')} aria-hidden="true">{icon}</span>}
+      <span className="stat__main">
+        <span className="stat__value">
           {value}
           {unit && <small>{unit}</small>}
-        </div>
-        <div className="stat__label">{label}</div>
-      </div>
-      {meta && <div className="stat__meta">{meta}</div>}
-    </div>
+        </span>
+        <span className="stat__label">{label}</span>
+        {meta && <span className="stat__meta">{meta}</span>}
+      </span>
+      {trend && (
+        <span className="stat__trend">
+          <TrendingUp aria-hidden="true" />
+          {trend}
+        </span>
+      )}
+    </>
+  );
+  return to ? (
+    <Link to={to} className="stat stat--link">
+      {body}
+    </Link>
+  ) : (
+    <div className="stat">{body}</div>
   );
 }

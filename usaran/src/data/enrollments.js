@@ -1,6 +1,6 @@
 import { allLessons, getCourse, lessonCount } from './courses';
 
-function lessonsUpTo(courseId, count)  {
+function lessonsUpTo(courseId, count) {
   const course = getCourse(courseId);
   if (!course) return [];
   return allLessons(course)
@@ -8,13 +8,13 @@ function lessonsUpTo(courseId, count)  {
     .map((l) => l.id);
 }
 
-function allOf(courseId)  {
+function allOf(courseId) {
   const course = getCourse(courseId);
   return course ? allLessons(course).map((l) => l.id) : [];
 }
 
 /** Demo student's enrollments (illustrative data, not persisted). */
-export const studentEnrollments  = [
+export const studentEnrollments = [
   { courseId: 'react', completedLessonIds: lessonsUpTo('react', 9), lastLessonId: 'react-m2-l5', lastAccessed: '2026-10-15T09:40', enrolledAt: '2026-09-02' },
   { courseId: 'ux', completedLessonIds: lessonsUpTo('ux', 7), lastLessonId: 'ux-m3-l3', lastAccessed: '2026-10-14T19:15', enrolledAt: '2026-08-20' },
   { courseId: 'ml', completedLessonIds: lessonsUpTo('ml', 4), lastLessonId: 'ml-m2-l2', lastAccessed: '2026-10-13T21:05', enrolledAt: '2026-09-15' },
@@ -23,20 +23,18 @@ export const studentEnrollments  = [
   { courseId: 'python-data', completedLessonIds: allOf('python-data'), lastLessonId: 'python-data-m3-l3', lastAccessed: '2026-08-29T16:10', enrolledAt: '2026-05-12' },
 ];
 
-export function enrollmentProgress(e, course)  {
+export function enrollmentProgress(e, course) {
   const total = lessonCount(course);
   return total === 0 ? 0 : Math.round((e.completedLessonIds.length / total) * 100);
 }
 
-export function enrollmentState(progress)  {
+export function enrollmentState(progress) {
   if (progress >= 100) return 'completed';
   if (progress <= 0) return 'not-started';
   return 'in-progress';
 }
 
-;
-
-export function getEnrolledCourses()  {
+export function getEnrolledCourses() {
   return studentEnrollments
     .map((enrollment) => {
       const course = getCourse(enrollment.courseId);
@@ -44,9 +42,9 @@ export function getEnrolledCourses()  {
       const progress = enrollmentProgress(enrollment, course);
       return { course, enrollment, progress, state: enrollmentState(progress) };
     })
-    .filter((x)    => Boolean(x));
+    .filter((x) => Boolean(x));
 }
 
-export function isEnrolled(courseId)  {
+export function isEnrolled(courseId) {
   return studentEnrollments.some((e) => e.courseId === courseId);
 }

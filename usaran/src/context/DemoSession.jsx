@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react';
+
 import { students, teachers, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from '../data/users';
 
 /**
@@ -6,7 +7,7 @@ import { students, teachers, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from '../data/us
  * a page reload restores the original mock data.
  */
 
-const Ctx = createContext  (null);
+const Ctx = createContext(null);
 
 export function DemoSessionProvider({ children }) {
   const [student, setStudent] = useState(() => students.find((s) => s.id === DEMO_STUDENT_ID));
@@ -37,7 +38,7 @@ export function DemoSessionProvider({ children }) {
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }
 
-export function useDemoSession()  {
+export function useDemoSession() {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error('useDemoSession must be used inside DemoSessionProvider');
   return ctx;

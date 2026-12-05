@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Ban, Download, Ellipsis, KeyRound, Repeat, UserCheck, UserPlus, Users, UserX, X } from 'lucide-react';
+
 import { NOW, useAdminData } from '../../context/AdminData';
 import { useToast } from '../../context/ToastContext';
 import { ADMIN_USER, PLATFORM } from '../../data/admin';
@@ -14,10 +15,10 @@ import { TODAY, formatDate, formatNumber, formatShortDate, relativeTime } from '
 
 const PAGE = 10;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ROLES  = ['student', 'teacher', 'admin'];
-const STATUSES  = ['active', 'pending', 'blocked'];
+const ROLES = ['student', 'teacher', 'admin'];
+const STATUSES = ['active', 'pending', 'blocked'];
 
-function shortDate(iso)  {
+function shortDate(iso) {
   const y = new Date(iso).getFullYear();
   return `${formatShortDate(iso)}${y !== TODAY.getFullYear() ? `, ${y}` : ''}`;
 }
@@ -34,12 +35,12 @@ export function AdminUsersPage() {
   const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState(params.get('q') ?? '');
-  const [status, setStatus] = useState  ('all');
+  const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
   const [checked, setChecked] = useState(new Set());
-  const [openId, setOpenId] = useState  (params.get('user') ?? 's1');
+  const [openId, setOpenId] = useState(params.get('user') ?? 's1');
   const [creating, setCreating] = useState(params.get('new') === '1');
-  const [blocking, setBlocking] = useState  (null);
+  const [blocking, setBlocking] = useState(null);
 
   // Links from the dashboard, notifications and the top search bar land here with query params.
   useEffect(() => {
@@ -52,11 +53,11 @@ export function AdminUsersPage() {
     const user = params.get('user');
     if (user) setOpenId(user);
     const st = params.get('status');
-    if (st && (STATUSES).includes(st)) setStatus(st);
+    if (st && (STATUSES ).includes(st)) setStatus(st );
     if (params.get('new') === '1') setCreating(true);
   }, [params]);
 
-  const counts   = {
+  const counts = {
     all: users.length,
     student: users.filter((u) => u.role === 'student').length,
     teacher: users.filter((u) => u.role === 'teacher').length,
@@ -179,7 +180,7 @@ export function AdminUsersPage() {
               aria-label="Status"
               value={status}
               onChange={(e) => {
-                setStatus(e.target.value);
+                setStatus(e.target.value );
                 setPage(1);
               }}
               options={[{ value: 'all', label: 'All statuses' }, { value: 'active', label: 'Active' }, { value: 'pending', label: 'Pending' }, { value: 'blocked', label: 'Blocked' }]}
@@ -349,13 +350,13 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
 
   return (
     <aside className="card adm-aside" aria-label={`${user.name}: account details`}>
-      <div className="card__body stack" style={{ ['--gap']: '18px', paddingTop: 20 }}>
+      <div className="card__body stack" style={{ ['--gap' ]: '18px', paddingTop: 20 }}>
         <div className="adm-user-head">
           <Avatar name={user.name} size={52} />
           <div className="grow">
             <h2>{user.name}</h2>
             <div className="xs muted" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={user.email}>{user.email}</div>
-            <div className="row row--wrap" style={{ ['--gap']: '6px', marginTop: 8 }}>
+            <div className="row row--wrap" style={{ ['--gap' ]: '6px', marginTop: 8 }}>
               <RoleBadge role={user.role} />
               <AccountBadge status={user.status} />
             </div>
@@ -389,7 +390,7 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
           <dd>{user.twoFactor ? 'On' : 'Off'}</dd>
         </dl>
 
-        <div className="stack" style={{ ['--gap']: '10px' }}>
+        <div className="stack" style={{ ['--gap' ]: '10px' }}>
           <span className="adm-subhead">Recent activity</span>
           {user.activity.length === 0 ? (
             <span className="small muted">No activity in the last 30 days.</span>
@@ -407,7 +408,7 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
         </div>
 
         {user.status === 'pending' ? (
-          <div className="stack" style={{ ['--gap']: '8px' }}>
+          <div className="stack" style={{ ['--gap' ]: '8px' }}>
             <Button variant="primary" block icon={<UserCheck />} onClick={approve}>Approve application</Button>
             <Button variant="secondary" block icon={<UserX />} onClick={decline}>Decline</Button>
           </div>
@@ -418,10 +419,10 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
               value={role}
               disabled={isSelf}
               hint={isSelf ? 'You cannot change your own role.' : undefined}
-              onChange={(e) => setRole(e.target.value)}
+              onChange={(e) => setRole(e.target.value )}
               options={ROLES.map((r) => ({ value: r, label: ROLE_NAME[r] }))}
             />
-            <div className="stack" style={{ ['--gap']: '8px' }}>
+            <div className="stack" style={{ ['--gap' ]: '8px' }}>
               <Button variant="primary" block disabled={role === user.role} onClick={() => onChangeRole(role)}>Save changes</Button>
               <Button variant="secondary" block icon={<KeyRound />} onClick={() => toast.info('Password reset link sent', `In this demo no email reaches ${user.email}.`)}>Reset password</Button>
               {!isSelf &&
@@ -441,11 +442,11 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
 function NewUserModal({ open, onClose, onCreated }) {
   const toast = useToast();
   const { users, addUser } = useAdminData();
-  const [form, setForm] = useState({ name: '', email: '', role: 'student', invite: true });
-  const [errors, setErrors] = useState     ({});
+  const [form, setForm] = useState({ name: '', email: '', role: 'student' , invite: true });
+  const [errors, setErrors] = useState({});
 
   const submit = () => {
-    const next   = {};
+    const next = {};
     const name = form.name.trim().replace(/\s+/g, ' ');
     const email = form.email.trim().toLowerCase();
     if (name.split(' ').length < 2) next.name = 'Enter a first and last name';
@@ -487,10 +488,10 @@ function NewUserModal({ open, onClose, onCreated }) {
         </>
       }
     >
-      <div className="stack" style={{ ['--gap']: '16px' }}>
+      <div className="stack" style={{ ['--gap' ]: '16px' }}>
         <Input label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} autoComplete="off" required />
         <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errors.email} placeholder="name@learnspace.example" autoComplete="off" required />
-        <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} options={ROLES.map((r) => ({ value: r, label: ROLE_NAME[r] }))} />
+        <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value  })} options={ROLES.map((r) => ({ value: r, label: ROLE_NAME[r] }))} />
         <Checkbox label="Send an invitation email" checked={form.invite} onChange={(e) => setForm({ ...form, invite: e.target.checked })} />
       </div>
     </Modal>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Check, CheckCircle2, Clock, Eye, Hourglass, Inbox, Undo2, X, XCircle } from 'lucide-react';
+
 import { useAdminData } from '../../context/AdminData';
 import { useToast } from '../../context/ToastContext';
 import { PLATFORM } from '../../data/admin';
@@ -23,11 +24,11 @@ export function AdminCoursesPage() {
   const { reviews, decideReview, session } = useAdminData();
   const [params] = useSearchParams();
   const [tab, setTab] = useState('pending');
-  const [category, setCategory] = useState  ('all');
-  const [selectedId, setSelectedId] = useState  (params.get('review'));
-  const [previewing, setPreviewing] = useState  (null);
-  const [rejecting, setRejecting] = useState  (null);
-  const [confirming, setConfirming] = useState       (null);
+  const [category, setCategory] = useState('all');
+  const [selectedId, setSelectedId] = useState(params.get('review'));
+  const [previewing, setPreviewing] = useState(null);
+  const [rejecting, setRejecting] = useState(null);
+  const [confirming, setConfirming] = useState(null);
 
   useEffect(() => {
     const id = params.get('review');
@@ -80,13 +81,13 @@ export function AdminCoursesPage() {
         <Select
           aria-label="Category"
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => setCategory(e.target.value )}
           options={[{ value: 'all', label: 'All categories' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
         />
       </div>
 
       <div className={selected ? 'grid grid-main-aside' : undefined}>
-        <div className="stack" style={{ ['--gap']: '14px', minWidth: 0 }}>
+        <div className="stack" style={{ ['--gap' ]: '14px', minWidth: 0 }}>
           <div className="adm-mini-stats">
             <div className="adm-mini-stat">
               <span className="list-row__icon t-sky"><Hourglass /></span>
@@ -126,7 +127,7 @@ export function AdminCoursesPage() {
                   <div className="grow">
                     <h3>{r.title}</h3>
                     <div className="adm-review__meta">{r.teacher} · {r.lessons} lessons · {quizText(r.quizzes)}</div>
-                    <div className="row row--wrap" style={{ ['--gap']: '8px', marginTop: 8 }}>
+                    <div className="row row--wrap" style={{ ['--gap' ]: '8px', marginTop: 8 }}>
                       <Badge outline>{categoryName(r.category)}</Badge>
                       {r.kind === 'update' && <Badge tone="info">Update</Badge>}
                       <span className="tag"><Clock aria-hidden="true" />{relativeTime(r.status === 'pending' ? r.submittedAt : r.decidedAt ?? r.submittedAt)}</span>
@@ -211,7 +212,7 @@ function ReviewPanel({ review, onPublish, onReturn }) {
 
   return (
     <aside className="card adm-aside" aria-label="Course review">
-      <div className="card__body stack" style={{ ['--gap']: '18px', paddingTop: 20 }}>
+      <div className="card__body stack" style={{ ['--gap' ]: '18px', paddingTop: 20 }}>
         <div className="adm-panel-hero">
           <small>{pending ? 'Reviewing' : REVIEW_LABEL[review.status]}</small>
           <strong>{review.title}</strong>
@@ -223,7 +224,7 @@ function ReviewPanel({ review, onPublish, onReturn }) {
           <ProgressBar value={(done / review.checklist.length) * 100} showValue={false} autoTone={false} label="Readiness" />
         </div>
 
-        <div className="stack" style={{ ['--gap']: '12px' }}>
+        <div className="stack" style={{ ['--gap' ]: '12px' }}>
           <h2 style={{ fontSize: 'var(--fs-md)' }}>Checklist</h2>
           <ul className="adm-checklist">
             {review.checklist.map((c) => (
@@ -251,7 +252,7 @@ function ReviewPanel({ review, onPublish, onReturn }) {
               error={error}
               placeholder="For example: add a cover image and send the course again"
             />
-            <div className="row" style={{ ['--gap']: '8px' }}>
+            <div className="row" style={{ ['--gap' ]: '8px' }}>
               <Button
                 variant="secondary"
                 icon={<Undo2 />}
@@ -270,7 +271,7 @@ function ReviewPanel({ review, onPublish, onReturn }) {
             </div>
           </>
         ) : (
-          <div className="stack" style={{ ['--gap']: '10px' }}>
+          <div className="stack" style={{ ['--gap' ]: '10px' }}>
             <div className="row row--between small">
               <ReviewBadge status={review.status} />
               <span className="muted">{review.decidedAt ? formatDate(review.decidedAt) : ''}</span>
@@ -299,7 +300,7 @@ function PreviewModal({ review, onClose, onApprove }) {
         </>
       }
     >
-      <div className="stack" style={{ ['--gap']: '18px' }}>
+      <div className="stack" style={{ ['--gap' ]: '18px' }}>
         <p className="secondary" style={{ margin: 0 }}>{review.description}</p>
         <dl className="kv" style={{ margin: 0 }}>
           <dt>Category</dt>
@@ -311,7 +312,7 @@ function PreviewModal({ review, onClose, onApprove }) {
           <dt>Status</dt>
           <dd><ReviewBadge status={review.status} /></dd>
         </dl>
-        <div className="stack" style={{ ['--gap']: '8px' }}>
+        <div className="stack" style={{ ['--gap' ]: '8px' }}>
           <span className="adm-subhead">Modules</span>
           <ol className="small" style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
             {review.modules.map((m) => <li key={m}>{m}</li>)}

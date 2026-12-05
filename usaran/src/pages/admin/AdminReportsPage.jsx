@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Download, FilePlus2, FileSpreadsheet, FileText, Printer, Star, Target, UserPlus } from 'lucide-react';
+
 import { useToast } from '../../context/ToastContext';
 import { ACTIVITY_HEAT, ACTIVITY_HOURS, REPORTS, TEACHER_NAMES, completionByCategory, rankedCourses, savedReports } from '../../data/admin';
 import { categories } from '../../data/courses';
@@ -17,7 +18,7 @@ const HEAT_COLORS = ['#f0f1f6', '#dce0f7', '#b7bfee', '#8c99ec', '#0f1e3d'];
 const HEAT_LABELS = ['very quiet', 'quiet', 'average', 'busy', 'busiest'];
 const WEEKDAYS_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-function busiestSlot()  {
+function busiestSlot() {
   let best = { day: 0, hour: 0, level: -1 };
   ACTIVITY_HEAT.forEach((row, day) => row.forEach((level, hour) => level > best.level && (best = { day, hour, level })));
   const run = ACTIVITY_HEAT[best.day].slice(best.hour).findIndex((l) => l < best.level);
@@ -30,7 +31,7 @@ const up = (n) => <><span className={n >= 0 ? 'up' : 'down'}>{n >= 0 ? '+' : ''}
 export function AdminReportsPage() {
   const toast = useToast();
   const [period, setPeriod] = useState('30d');
-  const [category, setCategory] = useState  ('all');
+  const [category, setCategory] = useState('all');
   const report = REPORTS[period];
 
   const byCategory = completionByCategory();
@@ -71,7 +72,7 @@ export function AdminReportsPage() {
         <Select
           aria-label="Category"
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => setCategory(e.target.value )}
           options={[{ value: 'all', label: 'All categories' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
         />
       </div>
@@ -120,12 +121,12 @@ export function AdminReportsPage() {
               { key: 'c', header: 'Course', sortValue: (r) => r.course.title, render: (r) => <><div className="cell-title">{r.course.title}</div><div className="cell-sub">{TEACHER_NAMES[r.course.teacherId]}</div></> },
               { key: 's', header: 'Students', align: 'right', sortValue: (r) => r.course.enrolled, render: (r) => formatNumber(r.course.enrolled) },
               { key: 'p', header: 'Completion', sortValue: (r) => r.completion, render: (r) => <div style={{ minWidth: 130 }}><ProgressBar value={r.completion} autoTone={false} label={`${r.course.title} completion`} /></div> },
-              { key: 'r', header: 'Rating', align: 'right', sortValue: (r) => r.course.rating, render: (r) => <span className="row" style={{ ['--gap']: '4px', justifyContent: 'flex-end' }}><Star size={14} fill="var(--star)" color="var(--star)" aria-hidden="true" />{r.course.rating.toFixed(1)}</span> },
+              { key: 'r', header: 'Rating', align: 'right', sortValue: (r) => r.course.rating, render: (r) => <span className="row" style={{ ['--gap' ]: '4px', justifyContent: 'flex-end' }}><Star size={14} fill="var(--star)" color="var(--star)" aria-hidden="true" />{r.course.rating.toFixed(1)}</span> },
             ]}
           />
         </Card>
         <Card title="Completion by category" subtitle="Share of students who finished">
-          <div className="stack" style={{ ['--gap']: '18px' }}>
+          <div className="stack" style={{ ['--gap' ]: '18px' }}>
             <ShareBars
               dense
               max={100}

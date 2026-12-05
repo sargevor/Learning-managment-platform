@@ -23,8 +23,6 @@ export function Field({ label, hint, error, required, className, children }) {
   );
 }
 
-;
-
 export function Input({ label, hint, error, required, fieldClassName, className, ...rest }) {
   return (
     <Field label={label} hint={hint} error={error} required={required} className={fieldClassName}>
@@ -40,8 +38,6 @@ export function Textarea({ label, hint, error, required, fieldClassName, classNa
     </Field>
   );
 }
-
-;
 
 export function Select({ label, hint, error, required, fieldClassName, className, options, ...rest }) {
   return (

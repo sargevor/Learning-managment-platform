@@ -2,36 +2,36 @@ import { WEEKDAYS_SHORT } from '../lib/format';
 
 /* ---------- Demo student activity ---------- */
 
-export const studentWeeklyMinutes  = [45, 80, 30, 95, 60, 25, 0].map((value, i) => ({ label: WEEKDAYS_SHORT[i], value }));
+export const studentWeeklyMinutes = [45, 80, 30, 95, 60, 25, 0].map((value, i) => ({ label: WEEKDAYS_SHORT[i], value }));
 
-export const studentWeeklyTrend  = [
-  ['28 հլս', 180], ['4 օգս', 240], ['11 օգս', 210], ['18 օգս', 300], ['25 օգս', 150], ['1 սեպ', 120],
-  ['8 սեպ', 260], ['15 սեպ', 310], ['22 սեպ', 280], ['29 սեպ', 345], ['6 հոկ', 290], ['13 հոկ', 335],
+export const studentWeeklyTrend = [
+  ['Jul 28', 180], ['Aug 4', 240], ['Aug 11', 210], ['Aug 18', 300], ['Aug 25', 150], ['Sep 1', 120],
+  ['Sep 8', 260], ['Sep 15', 310], ['Sep 22', 280], ['Sep 29', 345], ['Oct 6', 290], ['Oct 13', 335],
 ].map(([label, value]) => ({ label: String(label), value: Number(value) }));
 
-export const studentScoreTrend  = [
-  ['Հլս', 84], ['Օգս', 90], ['Սեպ', 86], ['Հոկ', 88],
+export const studentScoreTrend = [
+  ['Jul', 84], ['Aug', 90], ['Sep', 86], ['Oct', 88],
 ].map(([label, value]) => ({ label: String(label), value: Number(value) }));
 
 /* ---------- Teacher analytics (illustrative) ---------- */
 
-export const coursePerformance  = [
+export const coursePerformance = [
   { courseId: 'react', enrolled: 1284, completionRate: 46, avgAssignment: 84, avgQuiz: 79, activeLast7: 412 },
   { courseId: 'js', enrolled: 3410, completionRate: 71, avgAssignment: 88, avgQuiz: 85, activeLast7: 690 },
   { courseId: 'python-data', enrolled: 1976, completionRate: 58, avgAssignment: 81, avgQuiz: 77, activeLast7: 388 },
   { courseId: 'sql', enrolled: 842, completionRate: 34, avgAssignment: 76, avgQuiz: 72, activeLast7: 205 },
 ];
 
-export const enrollmentTrend   = {
+export const enrollmentTrend = {
   react: [62, 78, 91, 104, 118, 133, 150, 171, 160, 182, 196, 214],
   js: [210, 228, 240, 236, 262, 280, 301, 318, 296, 330, 352, 371],
   'python-data': [120, 131, 140, 152, 149, 163, 177, 180, 192, 201, 210, 224],
   sql: [30, 38, 41, 55, 60, 64, 71, 80, 86, 92, 101, 118],
 };
 
-export const trendLabels = ['նոյ', 'դեկ', 'հնվ', 'փտր', 'մրտ', 'ապր', 'մյս', 'հնս', 'հլս', 'օգս', 'սեպ', 'հոկ'];
+export const trendLabels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
 
-export const teacherWeeklyActivity  = [312, 405, 388, 451, 397, 210, 164].map((value, i) => ({ label: WEEKDAYS_SHORT[i], value }));
+export const teacherWeeklyActivity = [312, 405, 388, 451, 397, 210, 164].map((value, i) => ({ label: WEEKDAYS_SHORT[i], value }));
 
 function seeded(seed) {
   let s = seed;
@@ -43,9 +43,9 @@ function seeded(seed) {
 
 const teacherCourseIds = ['react', 'js', 'python-data', 'sql'];
 
-function buildRecords()  {
+function buildRecords() {
   const rand = seeded(42);
-  const fixed  = {
+  const fixed = {
     userId: 's1',
     courseIds: ['react', 'js', 'python-data'],
     progress: 82,
@@ -57,7 +57,7 @@ function buildRecords()  {
     status: 'active',
     weeklyMinutes: [45, 80, 30, 95, 60, 25, 0],
   };
-  const list  = [fixed];
+  const list = [fixed];
   for (let i = 2; i <= 14; i++) {
     const nCourses = 1 + Math.floor(rand() * 3);
     const courseIds = [...teacherCourseIds].sort(() => rand() - 0.5).slice(0, nCourses);
@@ -66,7 +66,7 @@ function buildRecords()  {
     const total = 2 + nCourses * 2;
     const done = Math.min(total, Math.round(total * (progress / 100) + rand()));
     const daysAgo = Math.floor(rand() * 20);
-    const status  = daysAgo > 12 ? 'inactive' : avgScore < 68 || progress < 20 ? 'at-risk' : 'active';
+    const status = daysAgo > 12 ? 'inactive' : avgScore < 68 || progress < 20 ? 'at-risk' : 'active';
     const last = new Date('2026-10-15T12:00');
     last.setDate(last.getDate() - daysAgo);
     last.setHours(8 + Math.floor(rand() * 13));
@@ -86,30 +86,28 @@ function buildRecords()  {
   return list;
 }
 
-export const studentRecords  = buildRecords();
+export const studentRecords = buildRecords();
 
-export function getStudentRecord(id)    {
+export function getStudentRecord(id) {
   return studentRecords.find((r) => r.userId === id);
 }
 
-;
-
-export const recentActivity  = [
-  { id: 'e1', studentId: 's4', kind: 'submission', text: 'հանձնեց «Կոմպոնենտների գրադարան» առաջադրանքը', courseId: 'react', time: '2026-10-15T10:42' },
-  { id: 'e2', studentId: 's1', kind: 'lesson', text: 'ավարտեց «Ցուցակներ և key հատկանիշ» դասը', courseId: 'react', time: '2026-10-15T09:40' },
-  { id: 'e3', studentId: 's11', kind: 'quiz', text: 'անցավ «Pandas հիմունքներ» թեստը՝ 92%', courseId: 'python-data', time: '2026-10-15T08:15' },
-  { id: 'e4', studentId: 's7', kind: 'enroll', text: 'գրանցվեց դասընթացին', courseId: 'sql', time: '2026-10-14T21:03' },
-  { id: 'e5', studentId: 's2', kind: 'submission', text: 'հանձնեց «Հարցումների հավաքածու» առաջադրանքը', courseId: 'sql', time: '2026-10-14T18:27' },
-  { id: 'e6', studentId: 's12', kind: 'quiz', text: 'անցավ «React-ի հիմնական գաղափարներ» թեստը՝ 75%', courseId: 'react', time: '2026-10-14T16:50' },
+export const recentActivity = [
+  { id: 'e1', studentId: 's4', kind: 'submission', text: 'submitted “Component Library”', courseId: 'react', time: '2026-10-15T10:42' },
+  { id: 'e2', studentId: 's1', kind: 'lesson', text: 'finished “Lists and the key Attribute”', courseId: 'react', time: '2026-10-15T09:40' },
+  { id: 'e3', studentId: 's11', kind: 'quiz', text: 'took “pandas Fundamentals”: 92%', courseId: 'python-data', time: '2026-10-15T08:15' },
+  { id: 'e4', studentId: 's7', kind: 'enroll', text: 'enrolled', courseId: 'sql', time: '2026-10-14T21:03' },
+  { id: 'e5', studentId: 's2', kind: 'submission', text: 'submitted “Query Collection”', courseId: 'sql', time: '2026-10-14T18:27' },
+  { id: 'e6', studentId: 's12', kind: 'quiz', text: 'took “React Core Concepts”: 75%', courseId: 'react', time: '2026-10-14T16:50' },
 ];
 
 /* ---------- Notifications ---------- */
 
-export const notifications  = [
-  { id: 'n1', role: 'student', title: 'Մոտենում է վերջնաժամկետը', text: '«Գծային ռեգրեսիայի մոդել» առաջադրանքը պետք է հանձնել վաղը չէ մյուս օրը։', time: '2026-10-15T08:00', unread: true, to: '/student/assignments/a-ml-regression' },
-  { id: 'n2', role: 'student', title: 'Նոր գնահատական', text: 'Լիլիթ Գրիգորյանը գնահատեց «Հարցազրույցների վերլուծություն» աշխատանքը։', time: '2026-10-03T11:00', unread: true, to: '/student/grades' },
-  { id: 'n3', role: 'student', title: 'Նոր թեստ', text: 'React դասընթացում հասանելի է «React-ի հիմնական գաղափարներ» թեստը։', time: '2026-10-12T10:00', unread: false, to: '/student/quizzes/q-react-basics' },
-  { id: 'n4', role: 'teacher', title: '5 նոր հանձնում', text: '«Կոմպոնենտների գրադարան» առաջադրանքը սպասում է գնահատման։', time: '2026-10-15T10:42', unread: true, to: '/teacher/grading' },
-  { id: 'n5', role: 'teacher', title: 'Ակտիվության անկում', text: '3 ուսանող ավելի քան 12 օր չի մուտք գործել դասընթաց։', time: '2026-10-14T09:00', unread: true, to: '/teacher/students' },
-  { id: 'n6', role: 'teacher', title: 'Սևագիր դասընթաց', text: '«Ալգորիթմներ և տվյալների կառուցվածքներ» դասընթացը դեռ հրապարակված չէ։', time: '2026-10-11T15:20', unread: false, to: '/teacher/courses/algorithms' },
+export const notifications = [
+  { id: 'n1', role: 'student', title: 'Deadline soon', text: '“Linear Regression Model” is due in 2 days.', time: '2026-10-15T08:00', unread: true, to: '/student/assignments/a-ml-regression' },
+  { id: 'n2', role: 'student', title: 'New grade', text: 'Lilit Grigoryan graded “Interview Analysis”.', time: '2026-10-03T11:00', unread: true, to: '/student/grades' },
+  { id: 'n3', role: 'student', title: 'New quiz', text: '“React Core Concepts” is open in React.', time: '2026-10-12T10:00', unread: false, to: '/student/quizzes/q-react-basics' },
+  { id: 'n4', role: 'teacher', title: '5 new submissions', text: '“Component Library” is waiting for grading.', time: '2026-10-15T10:42', unread: true, to: '/teacher/grading' },
+  { id: 'n5', role: 'teacher', title: 'Activity drop', text: '3 students inactive for 12+ days.', time: '2026-10-14T09:00', unread: true, to: '/teacher/students' },
+  { id: 'n6', role: 'teacher', title: 'Draft course', text: '“Algorithms and Data Structures” is not published yet.', time: '2026-10-11T15:20', unread: false, to: '/teacher/courses/algorithms' },
 ];

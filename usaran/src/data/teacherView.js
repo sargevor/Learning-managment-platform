@@ -1,4 +1,3 @@
-/** Derived views of mock data for the demo teacher. */
 import { courses, getCourse } from './courses';
 import { getAssignment, submissions, teacherAssignments, TEACHER_COURSE_IDS } from './assignments';
 import { quizzes } from './quizzes';
@@ -7,10 +6,10 @@ import { studentRecords } from './analytics';
 
 export { TEACHER_COURSE_IDS };
 
-export const teacherCourses  = courses.filter((c) => c.teacherId === DEMO_TEACHER_ID);
+export const teacherCourses = courses.filter((c) => c.teacherId === DEMO_TEACHER_ID);
 export const teacherQuizzes = quizzes.filter((q) => TEACHER_COURSE_IDS.includes(q.courseId));
 
-export function teacherSubmissionRows()  {
+export function teacherSubmissionRows() {
   const ids = new Set(teacherAssignments.map((a) => a.id));
   return submissions
     .filter((s) => ids.has(s.assignmentId) && s.status !== 'draft')
@@ -26,10 +25,10 @@ export function studentsInCourse(courseId) {
   return studentRecords.filter((r) => r.courseIds.includes(courseId));
 }
 
-const SHORT_TITLES   = { react: 'React', js: 'JavaScript', 'python-data': 'Python', sql: 'SQL', algorithms: 'Ալգորիթմներ' };
+const SHORT_TITLES = { react: 'React', js: 'JavaScript', 'python-data': 'Python', sql: 'SQL', algorithms: 'Algorithms' };
 
 /** Compact course label for chart axes and legends. */
-export function shortTitle(courseId)  {
+export function shortTitle(courseId) {
   return SHORT_TITLES[courseId] ?? getCourse(courseId)?.title ?? courseId;
 }
 

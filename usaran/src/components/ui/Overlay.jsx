@@ -46,8 +46,6 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 
 /* ---------- Confirm dialog ---------- */
 
-;
-
 export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLabel, tone = 'danger' }) {
   if (!open) return null;
   return createPortal(
@@ -78,8 +76,6 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, text, confirmLa
 
 /* ---------- Dropdown ---------- */
 
-;
-
 export function Dropdown({ trigger, children, align = 'right', width }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -87,7 +83,7 @@ export function Dropdown({ trigger, children, align = 'right', width }) {
   useEffect(() => {
     if (!open) return;
     const onDown = (e) => {
-      if (!ref.current?.contains(e.target)) setOpen(false);
+      if (!ref.current?.contains(e.target )) setOpen(false);
     };
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('mousedown', onDown);

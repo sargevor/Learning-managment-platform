@@ -1,6 +1,6 @@
 import { DEMO_STUDENT_ID } from './users';
 
-function qs(prefix, list)  {
+function qs(prefix, list) {
   return list.map(([kind, text, options, correct, points = 1, explanation], i) => ({
     id: `${prefix}-q${i + 1}`,
     kind,
@@ -19,7 +19,7 @@ const standardInstructions = [
   "Before submitting, you will see a summary highlighting any unanswered questions.",
 ];
 
-export const quizzes  = [
+export const quizzes = [
   {
     id: 'q-react-basics',
     courseId: 'react',
@@ -169,15 +169,15 @@ export const quizzes  = [
   },
 ];
 
-export function getQuiz(id)    {
+export function getQuiz(id) {
   return quizzes.find((q) => q.id === id);
 }
 
-export function quizMaxScore(q)  {
+export function quizMaxScore(q) {
   return q.questions.reduce((n, x) => n + x.points, 0);
 }
 
-export function scoreAnswers(q, answers)  {
+export function scoreAnswers(q, answers) {
   return q.questions.reduce((sum, question) => {
     const given = [...(answers[question.id] ?? [])].sort().join('|');
     const correct = [...question.correct].sort().join('|');
@@ -185,9 +185,9 @@ export function scoreAnswers(q, answers)  {
   }, 0);
 }
 
-function attempt(id, quizId, pickWrong, completedAt, durationMin)  {
+function attempt(id, quizId, pickWrong, completedAt, durationMin) {
   const q = getQuiz(quizId);
-  const answers   = {};
+  const answers = {};
   q.questions.forEach((question) => {
     answers[question.id] = pickWrong.includes(question.id)
       ? [question.options.find((o) => !question.correct.includes(o.id)).id]
@@ -197,13 +197,13 @@ function attempt(id, quizId, pickWrong, completedAt, durationMin)  {
 }
 
 /** Previous attempts of the demo student (illustrative). */
-export const quizAttempts  = [
+export const quizAttempts = [
   attempt('att-1', 'q-js-types', ['jst-q4'], '2026-07-12T19:20', 11),
   attempt('att-2', 'q-js-async', [], '2026-09-03T20:05', 9),
   attempt('att-3', 'q-ux-usability', ['uxu-q3'], '2026-10-06T18:40', 8),
   attempt('att-4', 'q-pandas', ['pd-q2'], '2026-07-02T16:30', 12),
 ];
 
-export function attemptsFor(quizId)  {
+export function attemptsFor(quizId) {
   return quizAttempts.filter((a) => a.quizId === quizId);
 }
