@@ -26,6 +26,8 @@ function niceMax(v) {
   return step * exp;
 }
 
+/* ---------- Bar chart (single or grouped series) ---------- */
+
 export function BarChart({ labels, series, height = 220, max, suffix = '', highlightLast = false, ariaLabel }) {
   const [ref, width] = useWidth();
   const [tip, setTip] = useState(null);

@@ -1,3 +1,7 @@
+/**
+ * Mock data for the admin workspace. Platform-wide totals are illustrative;
+ * the user directory and review queue are small samples the pages can act on.
+ */
 import { categories, courses } from './courses';
 import { coursePerformance } from './analytics';
 import { TODAY, formatShortDate } from '../lib/format';

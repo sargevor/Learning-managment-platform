@@ -1,3 +1,4 @@
+/** Derived, read-only views of mock data for the demo student. */
 import { assignments, assignmentStatusFor, studentSubmission } from './assignments';
 import { getCourse } from './courses';
 import { getEnrolledCourses } from './enrollments';

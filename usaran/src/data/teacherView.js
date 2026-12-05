@@ -1,3 +1,4 @@
+/** Derived views of mock data for the demo teacher. */
 import { courses, getCourse } from './courses';
 import { getAssignment, submissions, teacherAssignments, TEACHER_COURSE_IDS } from './assignments';
 import { quizzes } from './quizzes';
