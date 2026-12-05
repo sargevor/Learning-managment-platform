@@ -21,7 +21,7 @@ VITE_HASH_ROUTER=true npx vite build --base ./
 
 ## Tech
 
-- React 18 + TypeScript + Vite
+- React 18 + JavaScript (JSX) + Vite
 - React Router 6 for routing
 - Plain CSS with design tokens (`src/styles`); see Design below
 - Lucide icons, self-hosted Noto Sans / Noto Serif Armenian fonts
@@ -38,25 +38,24 @@ VITE_HASH_ROUTER=true npx vite build --base ./
 
 ```
 src/
-  App.tsx                 route table
-  main.tsx                entry, fonts, global styles
-  types/                  domain types (Course, Lesson, Assignment, Quiz, Submission, User, reports…)
+  App.jsx                 route table
+  main.jsx                entry, fonts, global styles
   data/                   mock data + derived read-only views
-    courses.ts users.ts enrollments.ts assignments.ts quizzes.ts analytics.ts lessonContent.ts
-    studentView.ts teacherView.ts
-    admin.ts              admin user directory, course review queue, platform totals, report series
+    courses.js users.js enrollments.js assignments.js quizzes.js analytics.js lessonContent.js
+    studentView.js teacherView.js
+    admin.js              admin user directory, course review queue, platform totals, report series
   context/                ToastContext, DemoSession (in-memory demo state),
                           AdminData (users, review queue, categories and activity log for the admin pages)
-  lib/format.ts           Armenian date/number formatting, fixed demo "today" (15 Oct 2026)
+  lib/format.js           Armenian date/number formatting, fixed demo "today" (15 Oct 2026)
   components/
     ui/                   Button, Field (Input/Select/Textarea/Checkbox/Toggle), SearchBar, Badge/StatusBadge,
                           Progress (bar/ring), StatCard, DataTable, Overlay (Modal/ConfirmDialog/Dropdown),
                           Misc (Card, PageHeader, Breadcrumbs, Tabs, Segmented, Pagination, Notice,
                           DemoFlag, Avatar, Person, Thumb, Skeleton), EmptyState
-    charts/Charts.tsx     BarChart, LineChart, HBarChart, DonutChart, ChartCard
+    charts/Charts.jsx     BarChart, LineChart, HBarChart, DonutChart, ChartCard
     course/               CourseCard, LessonItem, AssignmentCard, QuizCard, GradingPanel
     layout/               PublicLayout, AppShell (collapsible sidebar + top bar), Brand
-    admin/AdminBits.tsx   role/status badges, share bars, activity log row
+    admin/AdminBits.jsx   role/status badges, share bars, activity log row
   pages/
     public/               Home, Catalog, CourseDetails, About, Login/Register, NotFound
     student/              Dashboard, MyCourses, Learn, Assignments, AssignmentDetail, Quizzes,
@@ -66,7 +65,7 @@ src/
                           StudentDetail, GradingCenter, Reports
     admin/                Dashboard, Users, Courses (course approval), Reports, Settings
     shared/               Profile, Settings (used by students and teachers)
-  lib/visual.ts           category tints and icons, demo portraits, home page photos
+  lib/visual.js           category tints and icons, demo portraits, home page photos
   styles/                 base.css (tokens), components.css, layout.css, pages.css, landing.css (home page, `lp-` classes),
                           admin.css (admin pages, `adm-` classes)
 ```
