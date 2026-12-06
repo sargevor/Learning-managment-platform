@@ -1,8 +1,10 @@
 import { useId } from 'react';
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { cx } from '../../lib/format';
 
 /** Wraps a control with label, hint and validation message. */
 export function Field({ label, hint, error, required, className, children }) {
+  const { t: translate } = useLanguage();
   const id = useId();
   const descId = error || hint ? `${id}-desc` : undefined;
   return (
@@ -15,7 +17,7 @@ export function Field({ label, hint, error, required, className, children }) {
       )}
       {children(id, descId)}
       {error ? (
-        <span id={descId} className="field__error" role="alert">{error}</span>
+        <span id={descId} className="field__error" role="alert">{translate(error)}</span>
       ) : hint ? (
         <span id={descId} className="field__hint">{hint}</span>
       ) : null}

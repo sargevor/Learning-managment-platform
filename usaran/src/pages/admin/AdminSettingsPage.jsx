@@ -1,13 +1,15 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Bell, Lock, Pencil, Plus, Save, Settings2, ShieldCheck, Tag } from 'lucide-react';
 
+import { LanguageSelect } from '../../i18n/LanguageSelect';
 import { useAdminData } from '../../context/AdminData';
 import { useToast } from '../../context/ToastContext';
 import { PLATFORM } from '../../data/admin';
 import { AdminMeta } from '../../components/admin/AdminBits';
 import { Button } from '../../components/ui/Button';
-import { Card, PageHeader, Segmented } from '../../components/ui/Misc';
+import { Card, PageHeader } from '../../components/ui/Misc';
 import { Input, Select, Textarea, Toggle } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Overlay';
 import { CATEGORY_ICONS, CATEGORY_TINT } from '../../lib/visual';
@@ -35,6 +37,7 @@ const initialPerms = Object.fromEntries(PERMISSIONS.map((p) => [p.key, { student
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function AdminSettingsPage() {
+  const { t: translate } = useLanguage();
   const toast = useToast();
   const { log } = useAdminData();
   const [params, setParams] = useSearchParams();
@@ -45,7 +48,7 @@ export function AdminSettingsPage() {
   const [perms, setPerms] = useState(initialPerms);
   const permsDirty = JSON.stringify(perms) !== JSON.stringify(savedPerms);
 
-  const [general, setGeneral] = useState({ name: 'LearnSpace', email: 'support@learnspace.example', language: 'en', timezone: 'Asia/Yerevan', year: '2026-fall' });
+  const [general, setGeneral] = useState({ name: 'LearnSpace', email: 'support@learnspace.example', timezone: 'Asia/Yerevan', year: '2026-fall' });
   const [generalErr, setGeneralErr] = useState({});
 
   const [security, setSecurity] = useState({ selfSignup: true, teacherReview: true, courseReview: true, adminTwoFactor: false });
@@ -90,13 +93,13 @@ export function AdminSettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description={<AdminMeta>Administrator · Platform settings</AdminMeta>} />
+      <PageHeader title={translate("Settings")} description={<AdminMeta>{translate("Administrator · Platform settings")}</AdminMeta>} />
 
-      <nav className="adm-section-nav" aria-label="Settings sections">
+      <nav className="adm-section-nav" aria-label={translate("Settings sections")}>
         {SECTIONS.map((s) => (
           <button key={s.key} type="button" className="chip" aria-pressed={active === s.key} onClick={() => goTo(s.key)}>
             <s.icon aria-hidden="true" />
-            {s.label}
+            {translate(s.label)}
           </button>
         ))}
       </nav>
@@ -104,11 +107,11 @@ export function AdminSettingsPage() {
       <div className="grid grid-main-aside mb-20">
         <div {...section('roles')}>
           <Card
-            title="Roles and permissions"
-            subtitle="What each role can do on the platform. Admin permissions cannot be changed."
+            title={translate("Roles and permissions")}
+            subtitle={translate("What each role can do on the platform. Admin permissions cannot be changed.")}
             actions={
               <>
-                {permsDirty && <Button variant="ghost" size="sm" onClick={() => setPerms(savedPerms)}>Discard</Button>}
+                {permsDirty && <Button variant="ghost" size="sm" onClick={() => setPerms(savedPerms)}>{translate("Discard")}</Button>}
                 <Button
                   variant="primary"
                   size="sm"
@@ -120,7 +123,7 @@ export function AdminSettingsPage() {
                     toast.success('Permissions saved', 'Saved for this demo session only.');
                   }}
                 >
-                  Save
+                  {translate("Save")}
                 </Button>
               </>
             }
@@ -128,38 +131,38 @@ export function AdminSettingsPage() {
           >
             <div className="table-wrap">
               <table className="table adm-perm">
-                <caption className="sr-only">Permissions by role</caption>
+                <caption className="sr-only">{translate("Permissions by role")}</caption>
                 <thead>
                   <tr>
-                    <th>Permission</th>
-                    <th>Student</th>
-                    <th>Teacher</th>
-                    <th>Admin</th>
+                    <th>{translate("Permission")}</th>
+                    <th>{translate("Student")}</th>
+                    <th>{translate("Teacher")}</th>
+                    <th>{translate("Admin")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {PERMISSIONS.map((p) => (
                     <tr key={p.key}>
-                      <td className="cell-title" style={{ fontWeight: 600 }}>{p.label}</td>
+                      <td className="cell-title" style={{ fontWeight: 600 }}>{translate(p.label)}</td>
                       {(['student', 'teacher'] ).map((role) => (
                         <td key={role}>
                           <input
                             type="checkbox"
-                            aria-label={`${role === 'student' ? 'Students' : 'Teachers'}: ${p.label}`}
+                            aria-label={`${role === 'student' ? 'Students' : 'Teachers'}: ${translate(p.label)}`}
                             checked={perms[p.key][role]}
                             onChange={(e) => setPerms((all) => ({ ...all, [p.key]: { ...all[p.key], [role]: e.target.checked } }))}
                           />
                         </td>
                       ))}
                       <td>
-                        <input type="checkbox" aria-label={`Admins: ${p.label}`} checked disabled />
+                        <input type="checkbox" aria-label={`Admins: ${translate(p.label)}`} checked disabled />
                       </td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td>Accounts with this role</td>
+                    <td>{translate("Accounts with this role")}</td>
                     <td style={{ textAlign: 'center' }}><strong>{formatNumber(PLATFORM.students)}</strong></td>
                     <td style={{ textAlign: 'center' }}><strong>{formatNumber(PLATFORM.teachers)}</strong></td>
                     <td style={{ textAlign: 'center' }}><strong>{PLATFORM.admins}</strong></td>
@@ -171,16 +174,16 @@ export function AdminSettingsPage() {
         </div>
 
         <div {...section('general')}>
-          <Card title="General" footer={<Button variant="primary" onClick={saveGeneral}>Save</Button>}>
+          <Card title={translate("General")} footer={<Button variant="primary" onClick={saveGeneral}>{translate("Save")}</Button>}>
             <div className="stack" style={{ ['--gap' ]: '16px' }}>
-              <Input label="Platform name" value={general.name} onChange={(e) => setGeneral({ ...general, name: e.target.value })} error={generalErr.name} />
-              <Input label="Support email" type="email" value={general.email} onChange={(e) => setGeneral({ ...general, email: e.target.value })} error={generalErr.email} />
+              <Input label={translate("Platform name")} value={general.name} onChange={(e) => setGeneral({ ...general, name: e.target.value })} error={generalErr.name} />
+              <Input label={translate("Support email")} type="email" value={general.email} onChange={(e) => setGeneral({ ...general, email: e.target.value })} error={generalErr.email} />
               <div className="field">
-                <span className="field__label">Default language</span>
-                <Segmented label="Default language" value={general.language} onChange={(v) => setGeneral({ ...general, language: v })} items={[{ key: 'en', label: 'English' }, { key: 'hy', label: 'Armenian' }]} />
+                <span className="field__label">{translate("Interface language")}</span>
+                <LanguageSelect />
               </div>
-              <Select label="Time zone" value={general.timezone} onChange={(e) => setGeneral({ ...general, timezone: e.target.value })} options={[{ value: 'Asia/Yerevan', label: 'Yerevan (UTC+4)' }, { value: 'Europe/Moscow', label: 'Moscow (UTC+3)' }, { value: 'Europe/Paris', label: 'Paris (UTC+1)' }, { value: 'America/Los_Angeles', label: 'Los Angeles (UTC−8)' }]} />
-              <Select label="Academic year" value={general.year} onChange={(e) => setGeneral({ ...general, year: e.target.value })} options={[{ value: '2026-fall', label: '2026–2027, fall semester' }, { value: '2027-spring', label: '2026–2027, spring semester' }]} />
+              <Select label={translate("Time zone")} value={general.timezone} onChange={(e) => setGeneral({ ...general, timezone: e.target.value })} options={[{ value: 'Asia/Yerevan', label: translate("Yerevan (UTC+4)") }, { value: 'Europe/Moscow', label: translate("Moscow (UTC+3)") }, { value: 'Europe/Paris', label: translate("Paris (UTC+1)") }, { value: 'America/Los_Angeles', label: translate("Los Angeles (UTC−8)") }]} />
+              <Select label={translate("Academic year")} value={general.year} onChange={(e) => setGeneral({ ...general, year: e.target.value })} options={[{ value: '2026-fall', label: translate("2026–2027, fall semester") }, { value: '2027-spring', label: translate("2026–2027, spring semester") }]} />
             </div>
           </Card>
         </div>
@@ -188,23 +191,23 @@ export function AdminSettingsPage() {
 
       <div className="grid grid-2 mb-20">
         <div {...section('security')}>
-          <Card title="Sign-up and security">
+          <Card title={translate("Sign-up and security")}>
             <div className="settings-list">
-              <Toggle label="Self sign-up" description="New students can create an account themselves" checked={security.selfSignup} onChange={(v) => setSecurityFlag('selfSignup', 'Self sign-up', v)} />
-              <Toggle label="Review teacher applications" description="The teacher role is granted only after an admin approves it" checked={security.teacherReview} onChange={(v) => setSecurityFlag('teacherReview', 'Review teacher applications', v)} />
-              <Toggle label="Review new courses" description="New courses go live only after an admin approves them" checked={security.courseReview} onChange={(v) => setSecurityFlag('courseReview', 'Review new courses', v)} />
-              <Toggle label="Two-step verification for admins" description="Admins enter a confirmation code when they sign in" checked={security.adminTwoFactor} onChange={(v) => setSecurityFlag('adminTwoFactor', 'Two-step verification for admins', v)} />
+              <Toggle label={translate("Self sign-up")} description={translate("New students can create an account themselves")} checked={security.selfSignup} onChange={(v) => setSecurityFlag('selfSignup', 'Self sign-up', v)} />
+              <Toggle label={translate("Review teacher applications")} description={translate("The teacher role is granted only after an admin approves it")} checked={security.teacherReview} onChange={(v) => setSecurityFlag('teacherReview', 'Review teacher applications', v)} />
+              <Toggle label={translate("Review new courses")} description={translate("New courses go live only after an admin approves them")} checked={security.courseReview} onChange={(v) => setSecurityFlag('courseReview', 'Review new courses', v)} />
+              <Toggle label={translate("Two-step verification for admins")} description={translate("Admins enter a confirmation code when they sign in")} checked={security.adminTwoFactor} onChange={(v) => setSecurityFlag('adminTwoFactor', 'Two-step verification for admins', v)} />
             </div>
           </Card>
         </div>
 
         <div {...section('notifications')}>
-          <Card title="Admin notifications" subtitle="What to tell admins about" footer={<Button variant="primary" onClick={() => toast.success('Notification settings saved', 'Saved for this demo session only.')}>Save</Button>}>
+          <Card title={translate("Admin notifications")} subtitle={translate("What to tell admins about")} footer={<Button variant="primary" onClick={() => toast.success('Notification settings saved', 'Saved for this demo session only.')}>{translate("Save")}</Button>}>
             <div className="settings-list">
-              <Toggle label="Course sent for review" description="When a teacher submits a new course or an update" checked={alerts.courses} onChange={(v) => setAlerts({ ...alerts, courses: v })} />
-              <Toggle label="Teacher application" description="When someone applies for the teacher role" checked={alerts.applications} onChange={(v) => setAlerts({ ...alerts, applications: v })} />
-              <Toggle label="Reported accounts" description="When users report an account or a course" checked={alerts.reports} onChange={(v) => setAlerts({ ...alerts, reports: v })} />
-              <Toggle label="Weekly platform summary" description="Sign-ups, activity and completion every Monday" checked={alerts.weekly} onChange={(v) => setAlerts({ ...alerts, weekly: v })} />
+              <Toggle label={translate("Course sent for review")} description={translate("When a teacher submits a new course or an update")} checked={alerts.courses} onChange={(v) => setAlerts({ ...alerts, courses: v })} />
+              <Toggle label={translate("Teacher application")} description={translate("When someone applies for the teacher role")} checked={alerts.applications} onChange={(v) => setAlerts({ ...alerts, applications: v })} />
+              <Toggle label={translate("Reported accounts")} description={translate("When users report an account or a course")} checked={alerts.reports} onChange={(v) => setAlerts({ ...alerts, reports: v })} />
+              <Toggle label={translate("Weekly platform summary")} description={translate("Sign-ups, activity and completion every Monday")} checked={alerts.weekly} onChange={(v) => setAlerts({ ...alerts, weekly: v })} />
             </div>
           </Card>
         </div>
@@ -220,13 +223,14 @@ export function AdminSettingsPage() {
 }
 
 function CategoriesCard({ onEdit }) {
+  const { t: translate } = useLanguage();
   const { categories } = useAdminData();
   const courses = categories.reduce((n, c) => n + c.courseCount, 0);
   return (
     <Card
-      title="Categories"
-      subtitle={`${categories.length} categories · ${courses} courses`}
-      actions={<Button variant="secondary" size="sm" icon={<Plus />} onClick={() => onEdit({ id: '', name: '', description: '', courseCount: 0, students: 0 }, true)}>Add</Button>}
+      title={translate("Categories")}
+      subtitle={translate("Categories: {categories} · Courses: {courses}", { categories: categories.length, courses })}
+      actions={<Button variant="secondary" size="sm" icon={<Plus />} onClick={() => onEdit({ id: '', name: '', description: '', courseCount: 0, students: 0 }, true)}>{translate("Add")}</Button>}
     >
       <div className="grid grid-2" style={{ ['--gap' ]: '10px' }}>
         {categories.map((c) => {
@@ -237,7 +241,7 @@ function CategoriesCard({ onEdit }) {
               <span className={`list-row__icon ${tint}`}><Icon /></span>
               <div className="grow">
                 <div className="list-row__title">{c.name}</div>
-                <div className="list-row__sub">{c.courseCount} courses · {formatNumber(c.students)} students</div>
+                <div className="list-row__sub">{translate("Courses: {courses} · Students: {students}", { courses: c.courseCount, students: formatNumber(c.students) })}</div>
               </div>
               <Button variant="ghost" iconOnly icon={<Pencil />} aria-label={`Edit ${c.name}`} onClick={() => onEdit(c, false)} />
             </div>
@@ -249,6 +253,7 @@ function CategoriesCard({ onEdit }) {
 }
 
 function CategoryModal({ editing, onClose }) {
+  const { t: translate } = useLanguage();
   const toast = useToast();
   const { categories, saveCategory } = useAdminData();
   const [name, setName] = useState('');
@@ -283,18 +288,18 @@ function CategoryModal({ editing, onClose }) {
     <Modal
       open
       onClose={onClose}
-      title={isNew ? 'New category' : `Edit "${category.name}"`}
-      description="Categories group courses in the catalog and in reports."
+      title={isNew ? translate("New category") : `Edit "${category.name}"`}
+      description={translate("Categories group courses in the catalog and in reports.")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button variant="primary" onClick={save}>{isNew ? 'Add category' : 'Save'}</Button>
+          <Button variant="secondary" onClick={onClose}>{translate("Cancel")}</Button>
+          <Button variant="primary" onClick={save}>{isNew ? translate("Add category") : translate("Save")}</Button>
         </>
       }
     >
       <div className="stack" style={{ ['--gap' ]: '16px' }}>
-        <Input label="Name" value={name} onChange={(e) => { setName(e.target.value); setError(undefined); }} error={error} required />
-        <Textarea label="Description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} hint="Shown under the category name in the catalog" />
+        <Input label={translate("Name")} value={name} onChange={(e) => { setName(e.target.value); setError(undefined); }} error={error} required />
+        <Textarea label={translate("Description")} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} hint={translate("Shown under the category name in the catalog")} />
       </div>
     </Modal>
   );

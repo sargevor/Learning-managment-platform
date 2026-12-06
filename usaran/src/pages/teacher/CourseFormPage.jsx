@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -6,7 +7,6 @@ import {
 } from 'lucide-react';
 
 import { categories, difficultyLabel, getCourse } from '../../data/courses';
-import { DEMO_TEACHER_ID } from '../../data/users';
 import { useToast } from '../../context/ToastContext';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { ButtonLink } from '../../components/ui/Button';
@@ -14,6 +14,7 @@ import { EmptyState, Thumb } from '../../components/ui/Misc';
 import { IconBox } from '../../components/ui/Visual';
 import { CATEGORY_ICONS, categoryImage, SCENES } from '../../lib/visual';
 import { cx } from '../../lib/format';
+import { currentTeacherId } from '../../lib/lms';
 
 /** Suggested covers: local category photos and a study scene. */
 const COVERS = [
@@ -29,7 +30,6 @@ const SHORT_CAT = {
   data: 'Data analysis', languages: 'Languages', science: 'Sciences', business: 'Business',
 };
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const VISIBILITY = [
   { key: 'public', name: 'Public', icon: Globe, hint: 'Catalog', hintIcon: LibraryBig },
@@ -56,6 +56,7 @@ function SectionTitle({ id, icon, children }) {
 }
 
 export function CourseFormPage() {
+  const { t: translate, language } = useLanguage();
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -84,8 +85,8 @@ export function CourseFormPage() {
 
   useEffect(() => () => { if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); }, []);
 
-  if (isEdit && (!existing || existing.teacherId !== DEMO_TEACHER_ID)) {
-    return <div className="tc-card"><EmptyState title="Course not found" action={<ButtonLink to="/teacher/courses">My courses</ButtonLink>} /></div>;
+  if (isEdit && (!existing || existing.teacherId !== currentTeacherId())) {
+    return <div className="tc-card"><EmptyState title={translate("Course not found")} action={<ButtonLink to="/teacher/courses">{translate("My courses")}</ButtonLink>} /></div>;
   }
 
   /** Local preview only: the file is not uploaded in this demo. */
@@ -130,45 +131,45 @@ export function CourseFormPage() {
   return (
     <div className="tc-page">
       <ShellTitle
-        title={isEdit ? 'Edit course' : 'New course'}
+        title={isEdit ? translate("Edit course") : translate("New course")}
         meta={
           existing ? (
-            <><CatIcon aria-hidden="true" /><b>{existing.title}</b><span className="tc-dot" aria-hidden="true" />Updated {updated.getDate()} {MONTHS[updated.getMonth()]}</>
+            <><CatIcon aria-hidden="true" /><b>{existing.title}</b><span className="tc-dot" aria-hidden="true" />{translate("Updated")} {updated.toLocaleDateString(language === "en" ? "en-GB" : language, { day: "numeric", month: "long" })}</>
           ) : (
-            <><FileText aria-hidden="true" /><b>Draft</b></>
+            <><FileText aria-hidden="true" /><b>{translate("Draft")}</b></>
           )
         }
       />
 
-      <form aria-label="Course form" className="tc-form" onSubmit={save(false)} noValidate>
-        <Link to={existing ? `/teacher/courses/${existing.id}` : '/teacher/courses'} className="tc-back"><ArrowLeft aria-hidden="true" />{existing ? 'Course' : 'Courses'}</Link>
+      <form aria-label={translate("Course form")} className="tc-form" onSubmit={save(false)} noValidate>
+        <Link to={existing ? `/teacher/courses/${existing.id}` : '/teacher/courses'} className="tc-back"><ArrowLeft aria-hidden="true" />{existing ? translate("Course") : translate("Courses")}</Link>
 
         <section aria-labelledby="s-basics" className="tc-card tc-form__sec">
-          <SectionTitle id="s-basics" icon={<FileText />}>Basics</SectionTitle>
+          <SectionTitle id="s-basics" icon={<FileText />}>{translate("Basics")}</SectionTitle>
           <label className="tc-field">
-            <span className="tc-field__label">Title<span className="tc-count">{form.title.length}/90</span></span>
-            <input className="input tc-input" type="text" value={form.title} maxLength={90} onChange={(e) => set('title', e.target.value)} aria-invalid={!!errors.title} placeholder="e.g. Web Development Fundamentals" />
+            <span className="tc-field__label">{translate("Title")}<span className="tc-count">{form.title.length}/90</span></span>
+            <input className="input tc-input" type="text" value={form.title} maxLength={90} onChange={(e) => set('title', e.target.value)} aria-invalid={!!errors.title} placeholder={translate("e.g. Web Development Fundamentals")} />
             {errors.title && <span className="field__error">{errors.title}</span>}
           </label>
           <label className="tc-field">
-            <span className="tc-field__label">Short description<span className="tc-count">{form.shortDescription.length}/160</span></span>
+            <span className="tc-field__label">{translate("Short description")}<span className="tc-count">{form.shortDescription.length}/160</span></span>
             <textarea className="textarea tc-textarea" rows={2} maxLength={160} value={form.shortDescription} onChange={(e) => set('shortDescription', e.target.value)} aria-invalid={!!errors.shortDescription} />
             {errors.shortDescription && <span className="field__error">{errors.shortDescription}</span>}
           </label>
           <label className="tc-field">
-            <span className="tc-field__label">Full description</span>
+            <span className="tc-field__label">{translate("Full description")}</span>
             <textarea className="textarea tc-textarea" rows={4} value={form.description} onChange={(e) => set('description', e.target.value)} />
           </label>
           <div role="group" aria-labelledby="l-cat" className="tc-field">
-            <span id="l-cat" className="tc-field__label">Category</span>
+            <span id="l-cat" className="tc-field__label">{translate("Category")}</span>
             <div className="tc-picks">
               {categories.map((c) => {
                 const Icon = CATEGORY_ICONS[c.id];
                 const on = form.category === c.id;
                 return (
-                  <button key={c.id} type="button" className={cx('tc-pick', on && 'is-on')} aria-pressed={on} onClick={() => set('category', c.id)} title={c.name}>
+                  <button key={c.id} type="button" className={cx('tc-pick', on && 'is-on')} aria-pressed={on} onClick={() => set('category', c.id)} title={translate(c.name)}>
                     <span className="tc-pick__icon"><Icon aria-hidden="true" /></span>
-                    <span className="tc-grow tc-pick__name">{SHORT_CAT[c.id]}</span>
+                    <span className="tc-grow tc-pick__name">{translate(SHORT_CAT[c.id])}</span>
                     {on && <CircleCheck aria-hidden="true" className="tc-pick__check" />}
                   </button>
                 );
@@ -176,7 +177,7 @@ export function CourseFormPage() {
             </div>
           </div>
           <div role="group" aria-labelledby="l-level" className="tc-field">
-            <span id="l-level" className="tc-field__label">Level</span>
+            <span id="l-level" className="tc-field__label">{translate("Level")}</span>
             <div className="tc-seg tc-seg--3">
               {(Object.entries(difficultyLabel) ).map(([key, name], i) => {
                 const on = form.difficulty === key;
@@ -185,7 +186,7 @@ export function CourseFormPage() {
                     <span className="tc-lvl" aria-hidden="true">
                       {[6, 11, 16].map((h, j) => <span key={h} className={cx(j <= i && 'is-fill')} style={{ height: h }} />)}
                     </span>
-                    {name}
+                    {translate(name)}
                   </button>
                 );
               })}
@@ -194,22 +195,22 @@ export function CourseFormPage() {
         </section>
 
         <section aria-labelledby="s-goals" className="tc-card tc-form__sec">
-          <SectionTitle id="s-goals" icon={<Target />}>Goals</SectionTitle>
+          <SectionTitle id="s-goals" icon={<Target />}>{translate("Goals")}</SectionTitle>
           <div className="tc-goals">
             {objectives.map((o, i) => (
               <div key={i} className="tc-goal">
                 <span className="tc-goal__n" aria-hidden="true">{i + 1}</span>
-                <input className="input tc-input tc-grow" value={o} aria-label={`Goal ${i + 1}`} placeholder="e.g. Build an interactive page" onChange={(e) => setObjectives((l) => l.map((x, j) => (j === i ? e.target.value : x)))} />
+                <input className="input tc-input tc-grow" value={o} aria-label={`Goal ${i + 1}`} placeholder={translate("e.g. Build an interactive page")} onChange={(e) => setObjectives((l) => l.map((x, j) => (j === i ? e.target.value : x)))} />
                 <button type="button" className="tc-iconbtn" aria-label={`Remove goal ${i + 1}`} disabled={objectives.length === 1} onClick={() => setObjectives((l) => l.filter((_, j) => j !== i))}><Trash2 /></button>
               </div>
             ))}
             {errors.objectives && <span className="field__error">{errors.objectives}</span>}
-            <button type="button" className="tc-dashed-btn tc-dashed-btn--tall" onClick={() => setObjectives((l) => [...l, ''])} disabled={objectives.length >= 8}><Plus aria-hidden="true" />Add goal</button>
+            <button type="button" className="tc-dashed-btn tc-dashed-btn--tall" onClick={() => setObjectives((l) => [...l, ''])} disabled={objectives.length >= 8}><Plus aria-hidden="true" />{translate("Add goal")}</button>
           </div>
         </section>
 
         <section aria-labelledby="s-cover" className="tc-card tc-form__sec">
-          <SectionTitle id="s-cover" icon={<Image />}>Cover image</SectionTitle>
+          <SectionTitle id="s-cover" icon={<Image />}>{translate("Cover image")}</SectionTitle>
           <div
             className={cx('tc-drop', dragOver && 'is-over')}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
@@ -217,24 +218,24 @@ export function CourseFormPage() {
             onDrop={onDrop}
           >
             <div className="tc-drop__img">
-              <Thumb src={form.image} alt="Current cover" className="tc-fill" />
+              <Thumb src={form.image} alt={translate("Current cover")} className="tc-fill" />
               <span className="tc-drop__scrim" />
               <div className="tc-drop__bar">
-                <span className="tc-drop__hint"><CloudUpload aria-hidden="true" />Drop a photo here</span>
+                <span className="tc-drop__hint"><CloudUpload aria-hidden="true" />{translate("Drop a photo here")}</span>
                 <span className="tc-grow" />
                 <span className="tc-glass-chip">16:9</span>
                 <label className="tc-pill tc-pill--white">
-                  <Upload aria-hidden="true" />Change
+                  <Upload aria-hidden="true" />{translate("Change")}
                   <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickFile(e.target.files?.[0])} />
                 </label>
               </div>
             </div>
           </div>
-          <div role="group" aria-label="Suggested covers" className="tc-covers">
+          <div role="group" aria-label={translate("Suggested covers")} className="tc-covers">
             {covers.map((p) => {
               const on = form.image === p.src;
               return (
-                <button key={p.src} type="button" aria-pressed={on} aria-label={p.label} className={cx('tc-cover', on && 'is-on')} onClick={() => set('image', p.src)}>
+                <button key={p.src} type="button" aria-pressed={on} aria-label={translate(p.label)} className={cx('tc-cover', on && 'is-on')} onClick={() => set('image', p.src)}>
                   <img src={p.src} alt="" loading="lazy" />
                   {on && <span className="tc-cover__check"><Check aria-hidden="true" /></span>}
                 </button>
@@ -244,10 +245,10 @@ export function CourseFormPage() {
         </section>
 
         <section aria-labelledby="s-details" className="tc-card tc-form__sec">
-          <SectionTitle id="s-details" icon={<SlidersHorizontal />}>Details</SectionTitle>
+          <SectionTitle id="s-details" icon={<SlidersHorizontal />}>{translate("Details")}</SectionTitle>
           <div className="tc-cols">
             <label className="tc-field">
-              <span className="tc-field__label">Hours</span>
+              <span className="tc-field__label">{translate("Hours")}</span>
               <span className="tc-iconfield">
                 <Clock aria-hidden="true" />
                 <input className="input tc-input" type="number" min={1} max={200} value={form.durationHours} onChange={(e) => set('durationHours', e.target.value)} aria-invalid={!!errors.durationHours} />
@@ -255,17 +256,17 @@ export function CourseFormPage() {
               {errors.durationHours && <span className="field__error">{errors.durationHours}</span>}
             </label>
             <label className="tc-field">
-              <span className="tc-field__label">Language</span>
+              <span className="tc-field__label">{translate("Language")}</span>
               <span className="tc-iconfield">
                 <Languages aria-hidden="true" />
                 <select className="input tc-input tc-nativeselect" value={form.language} onChange={(e) => set('language', e.target.value)}>
-                  <option value="English">English</option>
+                  <option value="English">{translate("English")}</option>
                 </select>
                 <ChevronDown aria-hidden="true" className="tc-iconfield__chev" />
               </span>
             </label>
             <label className="tc-field">
-              <span className="tc-field__label">Start date</span>
+              <span className="tc-field__label">{translate("Start date")}</span>
               <span className="tc-iconfield">
                 <Calendar aria-hidden="true" />
                 <input className="input tc-input" type="date" value={form.startDate} onChange={(e) => set('startDate', e.target.value)} />
@@ -275,15 +276,15 @@ export function CourseFormPage() {
         </section>
 
         <section aria-labelledby="s-publish" className="tc-card tc-form__sec">
-          <SectionTitle id="s-publish" icon={<Send />}>Publish</SectionTitle>
-          <div role="group" aria-label="Visibility" className="tc-vis">
+          <SectionTitle id="s-publish" icon={<Send />}>{translate("Publish")}</SectionTitle>
+          <div role="group" aria-label={translate("Visibility")} className="tc-vis">
             {VISIBILITY.map((v) => {
               const on = visibility === v.key;
               return (
                 <button key={v.key} type="button" aria-pressed={on} className={cx('tc-pick tc-pick--tall', on && 'is-on')} onClick={() => setVisibility(v.key)}>
                   <span className="tc-pick__icon tc-pick__icon--lg"><v.icon aria-hidden="true" /></span>
-                  <b>{v.name}</b>
-                  <span className="tc-pick__hint"><v.hintIcon aria-hidden="true" />{v.hint}</span>
+                  <b>{translate(v.name)}</b>
+                  <span className="tc-pick__hint"><v.hintIcon aria-hidden="true" />{translate(v.hint)}</span>
                 </button>
               );
             })}
@@ -291,12 +292,12 @@ export function CourseFormPage() {
           <div className="tc-switches">
             <div className="tc-switchrow">
               <IconBox icon={<UserPlus />} size="sm" />
-              <span id="sw-enrol" className="tc-grow">Open enrolment</span>
+              <span id="sw-enrol" className="tc-grow">{translate("Open enrolment")}</span>
               <Switch id="sw-enrol" checked={openEnroll} onChange={setOpenEnroll} />
             </div>
             <div className="tc-switchrow">
               <IconBox icon={<Award />} size="sm" />
-              <span id="sw-cert" className="tc-grow">Certificate</span>
+              <span id="sw-cert" className="tc-grow">{translate("Certificate")}</span>
               <Switch id="sw-cert" checked={certificate} onChange={setCertificate} />
             </div>
           </div>
@@ -306,12 +307,12 @@ export function CourseFormPage() {
           <img src={form.image} alt="" className="tc-actionbar__thumb" />
           <span className={live ? 'tc-status tc-status--live tc-status--static' : 'tc-status tc-status--static'}>
             {live ? <Eye aria-hidden="true" /> : <FileText aria-hidden="true" />}
-            {live ? 'Published' : 'Draft'}
+            {live ? translate("Published") : translate("Draft")}
           </span>
           <span className="tc-grow" />
-          <button type="button" className="tc-textbtn" onClick={() => navigate(-1)}><X aria-hidden="true" />Cancel</button>
-          <button type="submit" className="btn btn--secondary"><Save aria-hidden="true" />Save draft</button>
-          <button type="button" className="btn btn--primary" onClick={() => save(true)()}><Send aria-hidden="true" />Publish</button>
+          <button type="button" className="tc-textbtn" onClick={() => navigate(-1)}><X aria-hidden="true" />{translate("Cancel")}</button>
+          <button type="submit" className="btn btn--secondary"><Save aria-hidden="true" />{translate("Save draft")}</button>
+          <button type="button" className="btn btn--primary" onClick={() => save(true)()}><Send aria-hidden="true" />{translate("Publish")}</button>
         </div>
       </form>
     </div>

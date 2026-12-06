@@ -1,12 +1,12 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Briefcase, Calendar, Check, ChevronRight, Eye, FileText, GraduationCap, Image, LibraryBig, Mail, MapPin, Pencil, Phone, Save, Settings, Star, Target, Trophy, User as UserIcon, Users, X } from 'lucide-react';
 
 import { useDemoSession } from '../../context/DemoSession';
 import { useToast } from '../../context/ToastContext';
-import { getEnrolledCourses } from '../../data/enrollments';
+import { enrolledCourses, studentRecords, useLms } from '../../lib/lms';
 import { courses } from '../../data/courses';
-import { studentRecords } from '../../data/analytics';
 import { getGradeRows } from '../../data/studentView';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { Avatar } from '../../components/ui/Misc';
@@ -18,6 +18,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function ProfilePage({ role }) {
+  const { t: translate } = useLanguage();
+  useLms();
   const session = useDemoSession();
   const toast = useToast();
   const user = role === 'student' ? session.student : session.teacher;
@@ -54,7 +56,7 @@ export function ProfilePage({ role }) {
     toast.success('Profile updated', 'Saved on this page only.');
   };
 
-  const enrolled = role === 'student' ? getEnrolledCourses() : [];
+  const enrolled = role === 'student' ? enrolledCourses() : [];
   const own = courses.filter((c) => c.teacherId === user.id);
   const rated = own.filter((c) => c.rating > 0);
   const gradeRows = role === 'student' ? getGradeRows().filter((r) => r.percent >= 0) : [];
@@ -68,7 +70,7 @@ export function ProfilePage({ role }) {
         ]
       : [
           { label: 'Courses', value: own.length, icon: <BookOpen />, to: '/teacher/courses' },
-          { label: 'Students', value: studentRecords.length, icon: <Users />, to: '/teacher/students' },
+          { label: 'Students', value: role === 'teacher' ? studentRecords(user.id).length : 0, icon: <Users />, to: '/teacher/students' },
           { label: 'Rating', value: rated.length ? (rated.reduce((a, c) => a + c.rating, 0) / rated.length).toFixed(1) : '—', icon: <Star />, to: '/teacher/courses' },
         ];
 
@@ -93,7 +95,7 @@ export function ProfilePage({ role }) {
   return (
     <>
       <ShellTitle
-        title="My profile"
+        title={translate("My profile")}
         meta={
           <>
             {role === 'student' ? <GraduationCap aria-hidden="true" /> : <Briefcase aria-hidden="true" />}
@@ -111,7 +113,7 @@ export function ProfilePage({ role }) {
         <div className="tp-cover__body">
           <span className="tp-cover__photo">
             {avatar ? <img src={avatar} alt={name} className="tp-cover__img" /> : <Avatar name={name} size={152} />}
-            <button type="button" className="tp-cover__cam" onClick={() => fileRef.current?.click()} aria-label="Change photo">
+            <button type="button" className="tp-cover__cam" onClick={() => fileRef.current?.click()} aria-label={translate("Change photo")}>
               <Image aria-hidden="true" />
             </button>
             <input
@@ -131,35 +133,35 @@ export function ProfilePage({ role }) {
           <div className="tp-cover__text">
             <h2 className="tp-hero__name">{name}</h2>
             <div className="tp-chips">
-              <span className="tp-chip tp-chip--lg tp-chip--blue">{role === 'student' ? <GraduationCap aria-hidden="true" /> : <Briefcase aria-hidden="true" />}{role === 'student' ? 'Student' : 'Teacher'}</span>
+              <span className="tp-chip tp-chip--lg tp-chip--blue">{role === 'student' ? <GraduationCap aria-hidden="true" /> : <Briefcase aria-hidden="true" />}{role === 'student' ? translate("Student") : translate("Teacher")}</span>
               {user.city && <span className="tp-chip tp-chip--lg tp-chip--plain"><MapPin aria-hidden="true" />{user.city}</span>}
-              <span className="tp-chip tp-chip--lg tp-chip--plain"><Calendar aria-hidden="true" />Since {MONTHS[joined.getMonth()]} {joined.getFullYear()}</span>
+              <span className="tp-chip tp-chip--lg tp-chip--plain"><Calendar aria-hidden="true" />{translate("Since")} {MONTHS[joined.getMonth()]} {joined.getFullYear()}</span>
             </div>
           </div>
           <div className="tp-actions">
             {!editing && (
               <button type="button" className="tp-btn tp-btn--primary" onClick={startEdit}>
-                <Pencil aria-hidden="true" />Edit profile
+                <Pencil aria-hidden="true" />{translate("Edit profile")}
               </button>
             )}
-            <Link to={`/${role}/settings`} className="tp-iconbtn" aria-label="Settings">
+            <Link to={`/${role}/settings`} className="tp-iconbtn" aria-label={translate("Settings")}>
               <Settings aria-hidden="true" />
             </Link>
           </div>
         </div>
       </section>
 
-      <section aria-label="Summary" className="tp-tiles">
+      <section aria-label={translate("Summary")} className="tp-tiles">
         {stats.map((s) => (
-          <StatCard key={s.label} label={s.label} value={s.value} unit={s.unit} icon={s.icon} to={s.to} />
+          <StatCard key={s.label} label={translate(s.label)} value={s.value} unit={s.unit} icon={s.icon} to={s.to} />
         ))}
       </section>
 
       <section className="tp-split">
-        <form ref={formRef} onSubmit={save} noValidate aria-label="Personal details" className={cx('tp-card tp-span2 tp-form', !editing && 'tp-form--view')}>
+        <form ref={formRef} onSubmit={save} noValidate aria-label={translate("Personal details")} className={cx('tp-card tp-span2 tp-form', !editing && 'tp-form--view')}>
           <div className="tp-head">
-            <h2 className="tp-h2">Personal details</h2>
-            <span className="tp-count"><Eye aria-hidden="true" />{role === 'student' ? 'Teachers and classmates' : 'Students'}</span>
+            <h2 className="tp-h2">{translate("Personal details")}</h2>
+            <span className="tp-count"><Eye aria-hidden="true" />{role === 'student' ? translate("Teachers and classmates") : translate("Students")}</span>
           </div>
           <div className="tp-fields">
             {fields.map((f) => {
@@ -167,7 +169,7 @@ export function ProfilePage({ role }) {
               const err = errors[f.key];
               return (
                 <div key={f.key} className={cx('tp-field', f.wide && 'tp-field--wide')}>
-                  <label htmlFor={id}>{f.label}{f.required && editing && <span className="tp-req" aria-hidden="true"> *</span>}</label>
+                  <label htmlFor={id}>{translate(f.label)}{f.required && editing && <span className="tp-req" aria-hidden="true"> *</span>}</label>
                   <span className={cx('tp-input', err && 'tp-input--error')}>
                     {f.icon}
                     <input
@@ -190,7 +192,7 @@ export function ProfilePage({ role }) {
           </div>
           <div className="tp-field">
             <div className="tp-field__row">
-              <label htmlFor="pf-bio">About me</label>
+              <label htmlFor="pf-bio">{translate("About me")}</label>
               {editing && <span className="tp-count">{(draft.bio ?? '').length}/400</span>}
             </div>
             <span className="tp-input tp-input--area">
@@ -201,10 +203,10 @@ export function ProfilePage({ role }) {
           {editing && (
             <div className="tp-form__foot">
               <button type="button" className="tp-btn tp-btn--secondary" onClick={() => { setEditing(false); setErrors({}); }}>
-                <X aria-hidden="true" />Cancel
+                <X aria-hidden="true" />{translate("Cancel")}
               </button>
               <button type="submit" className="tp-btn tp-btn--primary">
-                <Save aria-hidden="true" />Save
+                <Save aria-hidden="true" />{translate("Save")}
               </button>
             </div>
           )}
@@ -212,8 +214,8 @@ export function ProfilePage({ role }) {
 
         <div className="tp-card">
           <div className="tp-head">
-            <h2 className="tp-h2">My courses</h2>
-            <Link to={`/${role}/courses`} className="tp-more">All<ChevronRight aria-hidden="true" /></Link>
+            <h2 className="tp-h2">{translate("My courses")}</h2>
+            <Link to={`/${role}/courses`} className="tp-more">{translate("All")}<ChevronRight aria-hidden="true" /></Link>
           </div>
           <div className="tp-pills">
             {role === 'student'
@@ -222,7 +224,7 @@ export function ProfilePage({ role }) {
                     <img src={e.course.image} alt="" />
                     <span className="tp-ellipsis">{shortCourse(e.course.title)}</span>
                     <span className={cx('tp-pill__tag', e.state === 'completed' && 'tp-pill__tag--done')}>
-                      {e.state === 'completed' ? <><Check aria-hidden="true" />Done</> : e.state === 'not-started' ? 'New' : `${e.progress}%`}
+                      {e.state === 'completed' ? <><Check aria-hidden="true" />{translate("Done")}</> : e.state === 'not-started' ? translate("New") : `${e.progress}%`}
                     </span>
                   </Link>
                 ))
@@ -231,7 +233,7 @@ export function ProfilePage({ role }) {
                     <img src={c.image} alt="" />
                     <span className="tp-ellipsis">{shortCourse(c.title)}</span>
                     <span className={cx('tp-pill__tag', c.status === 'published' && 'tp-pill__tag--done')}>
-                      {c.status === 'published' ? <><Check aria-hidden="true" />Live</> : c.status === 'draft' ? 'Draft' : 'Archived'}
+                      {c.status === 'published' ? <><Check aria-hidden="true" />{translate("Live")}</> : c.status === 'draft' ? translate("Draft") : translate("Archived")}
                     </span>
                   </Link>
                 ))}

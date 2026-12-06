@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { cx } from '../../lib/format';
@@ -76,9 +77,10 @@ export function SectionHead({ title, to, linkLabel = 'All', action, as: Tag = 'h
 
 /** Thin horizontal meter (HTML bar). */
 export function Meter({ value, color = 'var(--accent-600)', label, height = 8 }) {
+  const { t: translate } = useLanguage();
   const v = Math.max(0, Math.min(100, value));
   return (
-    <span className="v-meter" style={{ height }} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? 'Progress'}>
+    <span className="v-meter" style={{ height }} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? translate("Progress")}>
       <span style={{ width: `${v}%`, background: color }} />
     </span>
   );
@@ -86,5 +88,6 @@ export function Meter({ value, color = 'var(--accent-600)', label, height = 8 })
 
 /** One line at the bottom of app pages marking sample data. */
 export function DemoNote({ text = 'Demo workspace with sample data' }) {
-  return <p className="v-demo-note">{text}</p>;
+  const { t: translate } = useLanguage();
+  return <p className="v-demo-note">{translate(text)}</p>;
 }

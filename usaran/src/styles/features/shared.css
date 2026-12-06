@@ -1,0 +1,76 @@
+/* Shared pieces for the agreed teacher/student changes (ft- prefix). */
+
+.ft-convo { display: flex; flex-direction: column; gap: 12px; }
+.ft-convo__title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-base); color: var(--navy-900); }
+.ft-convo__title svg { width: 18px; height: 18px; color: var(--accent-600); }
+.ft-convo__empty { color: var(--text-muted); font-size: var(--fs-sm); }
+.ft-convo__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
+.ft-msg { display: flex; gap: 10px; align-items: flex-start; }
+.ft-msg__body { flex: 1; min-width: 0; background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--r-md); padding: 8px 12px; }
+.ft-msg--teacher .ft-msg__body { background: var(--accent-50); border-color: var(--accent-100); }
+.ft-msg__meta { display: flex; gap: 8px; align-items: baseline; font-size: var(--fs-xs); color: var(--text-muted); }
+.ft-msg__meta b { color: var(--navy-900); font-size: var(--fs-sm); }
+.ft-msg__body p { margin: 4px 0 0; font-size: var(--fs-sm); color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ft-msg__about { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: var(--r-full); background: var(--surface-sunken); color: var(--text-secondary); font-size: var(--fs-xs); font-weight: 600; }
+.ft-convo__form { display: flex; flex-direction: column; gap: 8px; }
+.ft-convo__actions { display: flex; justify-content: flex-end; }
+.ft-convo--compact .ft-convo__list { max-height: 240px; }
+
+/* Print: only the certificate is printed. */
+@media print {
+  .rail, .topbar2, .v-demo-note, .ft-noprint { display: none !important; }
+  .app__main, .app__content { margin: 0 !important; padding: 0 !important; }
+}
+
+/* S12: lesson results under the student search box. */
+.topbar2__search { position: relative; }
+.ft-search {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 60;
+  min-width: 320px; max-height: 420px; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
+  box-shadow: var(--shadow-md); padding: 6px;
+}
+.ft-search__head { padding: 6px 10px 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.ft-search__empty { padding: 8px 10px; font-size: var(--fs-sm); color: var(--text-muted); }
+.ft-search__item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--r-sm); color: var(--text); text-decoration: none; }
+.ft-search__item:hover, .ft-search__item:focus-visible { background: var(--surface-muted); }
+.ft-search__item svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--accent-600); }
+.ft-search__item span { display: flex; flex-direction: column; min-width: 0; }
+.ft-search__item b { font-size: var(--fs-sm); color: var(--navy-900); }
+.ft-search__item span span { font-size: var(--fs-xs); color: var(--text-muted); }
+.ft-search__all { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 0; border-top: 1px solid var(--border); background: none; text-align: left; font: inherit; font-size: var(--fs-sm); color: var(--accent-600); cursor: pointer; border-radius: 0 0 var(--r-sm) var(--r-sm); }
+.ft-search__all:hover { background: var(--surface-muted); }
+
+/* T10: notification text and a scrollable list. */
+.dropdown__menu { max-height: min(70vh, 560px); overflow-y: auto; }
+.ft-note-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--fs-xs); color: var(--text-secondary); margin: 2px 0; }
+
+/* User menu: switch the signed-in teacher (demo). */
+.ft-teacher-switch__label {
+  padding: 6px 12px 2px;
+}
+
+.language-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--navy-900);
+}
+
+.language-select select {
+  max-width: 106px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.auth-language {
+  position: absolute;
+  z-index: 2;
+  inset: 16px 16px auto auto;
+}

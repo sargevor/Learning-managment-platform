@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
-import { students, teachers, DEMO_STUDENT_ID, DEMO_TEACHER_ID } from '../data/users';
+import { students, teachers, DEMO_STUDENT_ID } from '../data/users';
+import { currentTeacherId, useLms } from '../lib/lms';
 
 /**
  * In-memory demo session. Nothing here is persisted or verified —
@@ -11,7 +12,11 @@ const Ctx = createContext(null);
 
 export function DemoSessionProvider({ children }) {
   const [student, setStudent] = useState(() => students.find((s) => s.id === DEMO_STUDENT_ID));
-  const [teacher, setTeacher] = useState(() => teachers.find((t) => t.id === DEMO_TEACHER_ID));
+  // The teacher follows the one signed in (lib/lms); profile edits are kept per teacher.
+  useLms();
+  const teacherId = currentTeacherId();
+  const [teacherEdits, setTeacherEdits] = useState({});
+  const teacher = useMemo(() => ({ ...teachers.find((t) => t.id === teacherId), ...teacherEdits[teacherId] }), [teacherId, teacherEdits]);
   const [lastAttempt, setLastAttempt] = useState();
   const [completedLessons, setCompleted] = useState(new Set());
 
@@ -19,7 +24,7 @@ export function DemoSessionProvider({ children }) {
     () => ({
       student,
       teacher,
-      updateUser: (role, patch) => (role === 'student' ? setStudent((u) => ({ ...u, ...patch })) : setTeacher((u) => ({ ...u, ...patch }))),
+      updateUser: (role, patch) => (role === 'student' ? setStudent((u) => ({ ...u, ...patch })) : setTeacherEdits((m) => ({ ...m, [teacherId]: { ...m[teacherId], ...patch } }))),
       lastAttempt,
       setLastAttempt,
       completedLessons,
@@ -32,7 +37,7 @@ export function DemoSessionProvider({ children }) {
           return next;
         }),
     }),
-    [student, teacher, lastAttempt, completedLessons],
+    [student, teacher, teacherId, lastAttempt, completedLessons],
   );
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

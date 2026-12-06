@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { Fragment, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Download, FilePlus2, FileSpreadsheet, FileText, Printer, Star, Target, UserPlus } from 'lucide-react';
 
@@ -29,6 +30,7 @@ function busiestSlot() {
 const up = (n) => <><span className={n >= 0 ? 'up' : 'down'}>{n >= 0 ? '+' : ''}{n}%</span> vs previous period</>;
 
 export function AdminReportsPage() {
+  const { language, t: translate } = useLanguage();
   const toast = useToast();
   const [period, setPeriod] = useState('30d');
   const [category, setCategory] = useState('all');
@@ -47,50 +49,50 @@ export function AdminReportsPage() {
   return (
     <>
       <PageHeader
-        title="Reports"
-        description={<AdminMeta>Administrator · Whole platform · {report.range}</AdminMeta>}
+        title={translate("Reports")}
+        description={<AdminMeta>{translate("Administrator · Whole platform ·")} {report.range}</AdminMeta>}
         actions={
           <>
             <Button variant="secondary" icon={<Download />} onClick={() => toast.info('Export started', 'This is a demo, so no CSV file is created.')}>CSV</Button>
-            <Button variant="primary" icon={<Printer />} onClick={() => window.print()}>Print or save as PDF</Button>
+            <Button variant="primary" icon={<Printer />} onClick={() => window.print()}>{translate("Print or save as PDF")}</Button>
           </>
         }
       />
 
       <div className="adm-toolbar no-print">
         <Tabs
-          label="Period"
+          label={translate("Period")}
           value={period}
           onChange={setPeriod}
           items={[
-            { key: '7d', label: '7 days' },
-            { key: '30d', label: '30 days' },
-            { key: 'semester', label: 'Semester' },
-            { key: 'year', label: 'Year' },
+            { key: '7d', label: translate("7 days") },
+            { key: '30d', label: translate("30 days") },
+            { key: 'semester', label: translate("Semester") },
+            { key: 'year', label: translate("Year") },
           ]}
         />
         <Select
-          aria-label="Category"
+          aria-label={translate("Category")}
           value={category}
           onChange={(e) => setCategory(e.target.value )}
-          options={[{ value: 'all', label: 'All categories' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+          options={[{ value: 'all', label: translate("All categories") }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
         />
       </div>
 
-      <div className="report-print-only small muted mb-20">LearnSpace platform report · {report.range} · {categoryLabel}</div>
+      <div className="report-print-only small muted mb-20">{translate("LearnSpace platform report ·")} {report.range} · {categoryLabel}</div>
 
       <div className="grid grid-4 mb-20">
-        <StatCard label="New sign-ups" value={formatNumber(report.signups)} icon={<UserPlus />} tone="navy" meta={up(report.signupsDelta)} />
-        <StatCard label="Course completion" value={report.completion} unit="%" icon={<CheckCircle2 />} tone="success" meta={up(report.completionDelta)} />
-        <StatCard label="On-time submissions" value={report.onTime} unit="%" icon={<ClipboardCheck />} tone="warning" meta={up(report.onTimeDelta)} />
-        <StatCard label="Average quiz score" value={report.quizAvg} unit="%" icon={<Target />} meta={`${formatNumber(report.attempts)} attempts`} />
+        <StatCard label={translate("New sign-ups")} value={formatNumber(report.signups)} icon={<UserPlus />} tone="navy" meta={up(report.signupsDelta)} />
+        <StatCard label={translate("Course completion")} value={report.completion} unit="%" icon={<CheckCircle2 />} tone="success" meta={up(report.completionDelta)} />
+        <StatCard label={translate("On-time submissions")} value={report.onTime} unit="%" icon={<ClipboardCheck />} tone="warning" meta={up(report.onTimeDelta)} />
+        <StatCard label={translate("Average quiz score")} value={report.quizAvg} unit="%" icon={<Target />} meta={`${formatNumber(report.attempts)} attempts`} />
       </div>
 
       <div className="grid grid-main-aside mb-20">
-        <ChartCard title="Active users" subtitle={`${report.activeCaption} · ${formatNumber(activeAvg)} on average`}>
+        <ChartCard title={translate("Active users")} subtitle={`${report.activeCaption} · ${formatNumber(activeAvg)} on average`}>
           <LineChart labels={report.active.map((p) => p.label)} series={[{ name: 'Active users', values: report.active.map((p) => p.value) }]} min={600} max={1400} height={260} ariaLabel={`Active users, ${report.activeCaption.toLowerCase()}`} />
         </ChartCard>
-        <Card title="Activity by hour" subtitle={`Busiest: ${busiest}`}>
+        <Card title={translate("Activity by hour")} subtitle={`Busiest: ${busiest}`}>
           <div className="adm-heat" role="img" aria-label={`Activity by weekday and time of day. Busiest: ${busiest}.`}>
             {WEEKDAYS_SHORT.map((d, di) => (
               <Fragment key={d}>
@@ -104,17 +106,17 @@ export function AdminReportsPage() {
             {ACTIVITY_HOURS.map((h) => <span key={h} className="adm-heat__hour">{h}</span>)}
           </div>
           <div className="adm-heat-legend" aria-hidden="true">
-            Less
+            {translate("Less")}
             {HEAT_COLORS.map((c) => <i key={c} style={{ background: c }} />)}
-            More
+            {translate("More")}
           </div>
         </Card>
       </div>
 
       <div className="grid grid-main-aside mb-20">
-        <Card title="Courses by results" subtitle={category === 'all' ? 'The six courses with the most students' : `${categoryLabel}: courses with the most students`} padded={false}>
+        <Card title={translate("Courses by results")} subtitle={category === 'all' ? translate("The six courses with the most students") : `${categoryLabel}: courses with the most students`} padded={false}>
           <DataTable
-            caption="Courses by results"
+            caption={translate("Courses by results")}
             rows={courseRows}
             rowKey={(r) => r.course.id}
             columns={[
@@ -125,7 +127,7 @@ export function AdminReportsPage() {
             ]}
           />
         </Card>
-        <Card title="Completion by category" subtitle="Share of students who finished">
+        <Card title={translate("Completion by category")} subtitle={translate("Share of students who finished")}>
           <div className="stack" style={{ ['--gap' ]: '18px' }}>
             <ShareBars
               dense
@@ -138,10 +140,10 @@ export function AdminReportsPage() {
                 color: c.id === lowest.id ? 'var(--periwinkle)' : i === 0 ? 'var(--navy-900)' : 'var(--accent-600)',
               }))}
             />
-            {category !== 'all' && <span className="xs muted">Platform average: {average}%</span>}
+            {category !== 'all' && <span className="xs muted">{translate("Platform average:")} {average}%</span>}
             {category === 'all' && lowest && average - lowest.completion > 0 && (
               <Notice tone="warning">
-                {lowest.name} completion is {average - lowest.completion} points below the platform average of {average}%.
+                {translate("{category} completion is {points} points below the platform average of {average}%.", { category: translate(lowest.name), points: average - lowest.completion, average })}
               </Notice>
             )}
           </div>
@@ -149,9 +151,9 @@ export function AdminReportsPage() {
       </div>
 
       <Card
-        title="Saved reports"
+        title={translate("Saved reports")}
         className="no-print"
-        actions={<Button variant="secondary" size="sm" icon={<FilePlus2 />} onClick={() => toast.info('Report builder', 'Building custom reports is not part of this demo.')}>New report</Button>}
+        actions={<Button variant="secondary" size="sm" icon={<FilePlus2 />} onClick={() => toast.info('Report builder', 'Building custom reports is not part of this demo.')}>{translate("New report")}</Button>}
         padded={false}
       >
         <div className="list">
@@ -162,7 +164,7 @@ export function AdminReportsPage() {
                 <span className={`list-row__icon ${r.format === 'PDF' ? 't-rose' : 't-mint'}`}><Icon /></span>
                 <div className="grow">
                   <div className="list-row__title">{r.title}</div>
-                  <div className="list-row__sub">{r.format} · {r.size} · {formatDate(r.created)}</div>
+                  <div className="list-row__sub">{r.format} · {r.size} · {formatDate(r.created, true, language)}</div>
                 </div>
                 <Button variant="ghost" iconOnly icon={<Download />} aria-label={`Download ${r.title}`} onClick={() => toast.info('Download', 'This is a demo, so no file is downloaded.')} />
               </div>

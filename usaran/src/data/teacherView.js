@@ -1,29 +1,32 @@
-/** Derived views of mock data for the demo teacher. */
+/** Teacher views. Thin wrappers over the shared records in lib/lms.js. */
 import { courses, getCourse } from './courses';
-import { getAssignment, submissions, teacherAssignments, TEACHER_COURSE_IDS } from './assignments';
-import { quizzes } from './quizzes';
-import { getUser, DEMO_TEACHER_ID } from './users';
-import { studentRecords } from './analytics';
+import { assignments } from './assignments';
+import { allQuizzes, attemptScore, allAttempts, currentTeacherId, enrolledStudentIds, studentRecord, submissionRows, teacherCourseIds } from '../lib/lms';
 
-export { TEACHER_COURSE_IDS };
+/** Courses of the signed-in teacher (drafts included). */
+export function getTeacherCourses() {
+  const id = currentTeacherId();
+  return courses.filter((c) => c.teacherId === id);
+}
 
-export const teacherCourses = courses.filter((c) => c.teacherId === DEMO_TEACHER_ID);
-export const teacherQuizzes = quizzes.filter((q) => TEACHER_COURSE_IDS.includes(q.courseId));
+/** Assignments in the signed-in teacher's courses. */
+export function getTeacherAssignments() {
+  const mine = teacherCourseIds();
+  return assignments.filter((a) => mine.includes(a.courseId));
+}
+
+/** Live list (includes quizzes created or edited in the browser). */
+export function getTeacherQuizzes() {
+  const mine = teacherCourseIds();
+  return allQuizzes().filter((q) => mine.includes(q.courseId));
+}
 
 export function teacherSubmissionRows() {
-  const ids = new Set(teacherAssignments.map((a) => a.id));
-  return submissions
-    .filter((s) => ids.has(s.assignmentId) && s.status !== 'draft')
-    .map((submission) => {
-      const assignment = getAssignment(submission.assignmentId);
-      return { submission, assignment, course: getCourse(assignment.courseId), student: getUser(submission.studentId) };
-    })
-    .filter((r) => r.student)
-    .sort((a, b) => (b.submission.submittedAt ?? '').localeCompare(a.submission.submittedAt ?? ''));
+  return submissionRows();
 }
 
 export function studentsInCourse(courseId) {
-  return studentRecords.filter((r) => r.courseIds.includes(courseId));
+  return enrolledStudentIds(courseId).map((id) => studentRecord(id)).filter(Boolean);
 }
 
 const SHORT_TITLES = { react: 'React', js: 'JavaScript', 'python-data': 'Python', sql: 'SQL', algorithms: 'Algorithms' };
@@ -33,11 +36,15 @@ export function shortTitle(courseId) {
   return SHORT_TITLES[courseId] ?? getCourse(courseId)?.title ?? courseId;
 }
 
-/** Illustrative per-quiz result summary (no real attempt tracking exists). */
+/** Attempt summary from recorded attempts (best attempt per student). */
 export function quizResultSummary(q) {
-  const seed = q.id.length * 7 + q.questions.length * 3;
-  const attempts = q.status === 'draft' ? 0 : 40 + (seed * 13) % 160;
-  const avg = q.status === 'draft' ? 0 : 68 + (seed % 22);
-  const passRate = q.status === 'draft' ? 0 : Math.min(97, avg + 6);
-  return { attempts, avg, passRate };
+  const list = allAttempts().filter((a) => a.quizId === q.id).map((a) => ({ a, ...attemptScore(a) }));
+  const graded = list.filter((x) => !x.pending);
+  const byStudent = new Map();
+  for (const x of graded) if (!byStudent.has(x.a.studentId) || byStudent.get(x.a.studentId).percent < x.percent) byStudent.set(x.a.studentId, x);
+  const best = [...byStudent.values()];
+  const avg = best.length ? Math.round(best.reduce((n, x) => n + x.percent, 0) / best.length) : 0;
+  const passRate = best.length ? Math.round((best.filter((x) => x.percent >= q.passPercent).length / best.length) * 100) : 0;
+  return { attempts: list.length, students: byStudent.size, avg, passRate, pending: list.filter((x) => x.pending).length };
 }
+

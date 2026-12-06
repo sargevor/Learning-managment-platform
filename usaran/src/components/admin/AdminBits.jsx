@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { Server, ShieldCheck } from 'lucide-react';
 
 import { Badge } from '../ui/Badge';
@@ -18,7 +19,8 @@ export const ROLE_NAME = { student: 'Student', teacher: 'Teacher', admin: 'Admin
 const ROLE_TONE = { student: 'info', teacher: 'accent', admin: 'neutral' };
 
 export function RoleBadge({ role }) {
-  return <Badge tone={ROLE_TONE[role]}>{ROLE_NAME[role]}</Badge>;
+  const { t: translate } = useLanguage();
+  return <Badge tone={ROLE_TONE[role]}>{translate(ROLE_NAME[role])}</Badge>;
 }
 
 const ACCOUNT = {
@@ -28,9 +30,10 @@ const ACCOUNT = {
 };
 
 export function AccountBadge({ status }) {
+  const { t: translate } = useLanguage();
   return (
     <Badge tone={ACCOUNT[status].tone} dot>
-      {ACCOUNT[status].label}
+      {translate(ACCOUNT[status].label)}
     </Badge>
   );
 }
@@ -44,9 +47,10 @@ export const REVIEW_LABEL = {
 const REVIEW_TONE = { pending: 'warning', published: 'success', returned: 'info', rejected: 'danger' };
 
 export function ReviewBadge({ status }) {
+  const { t: translate } = useLanguage();
   return (
     <Badge tone={REVIEW_TONE[status]} dot>
-      {REVIEW_LABEL[status]}
+      {translate(REVIEW_LABEL[status])}
     </Badge>
   );
 }
@@ -63,13 +67,14 @@ export function shortAgo(iso) {
 
 /** Labelled horizontal bars, each scaled against `max`. */
 export function ShareBars({ items, max, dense }) {
+  const { t: translate } = useLanguage();
   return (
     <div className={dense ? 'adm-bars adm-bars--dense' : 'adm-bars'}>
       {items.map((it) => (
-        <div key={it.label}>
+        <div key={translate(it.label)}>
           <div className="adm-bar__head">
             <span>
-              <b>{it.label}</b>
+              <b>{translate(it.label)}</b>
               {it.sub && <small>{it.sub}</small>}
             </span>
             <strong>{it.display ?? formatNumber(it.value)}</strong>

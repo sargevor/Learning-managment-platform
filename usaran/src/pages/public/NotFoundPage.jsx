@@ -1,11 +1,13 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { House, LayoutDashboard, LibraryBig } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { cx } from '../../lib/format';
 
 /** Empty archway with a dotted path: the brand arch, nobody home. */
 function ArchArt() {
+  const { t: translate } = useLanguage();
   return (
-    <svg className="pub-nf__art" viewBox="0 0 360 260" role="img" aria-label="An empty archway">
+    <svg className="pub-nf__art" viewBox="0 0 360 260" role="img" aria-label={translate("An empty archway")}>
       <ellipse className="f-track" cx="180" cy="236" rx="168" ry="14" />
       <path className="s-blue200" d="M54 234V112a126 126 0 0 1 252 0v122" fill="none" strokeWidth="3" strokeLinecap="round" />
       <path className="f-accent100" d="M128 234V124a52 52 0 0 1 104 0v110z" />
@@ -23,6 +25,7 @@ function ArchArt() {
 }
 
 export function NotFoundPage({ inApp }) {
+  const { t: translate } = useLanguage();
   const { pathname } = useLocation();
   const area = ['student', 'teacher', 'admin'].find((r) => pathname.startsWith(`/${r}`));
   const home = area ? `/${area}/dashboard` : '/';
@@ -32,13 +35,13 @@ export function NotFoundPage({ inApp }) {
       <div className="pub-nf__inner">
         <ArchArt />
         <div className="pub-nf__code" aria-hidden="true">404</div>
-        <h1 className="pub-nf__title">Page not found</h1>
+        <h1 className="pub-nf__title">{translate("Page not found")}</h1>
         <div className="pub-actions pub-actions--center">
           <Link to={home} className="pub-btn pub-btn--dark pub-btn--sm">
             {inApp ? <LayoutDashboard aria-hidden="true" /> : <House aria-hidden="true" />}
-            {inApp ? 'Dashboard' : 'Home'}
+            {inApp ? translate("Dashboard") : translate("Home")}
           </Link>
-          <Link to={courses} className="pub-btn pub-btn--light pub-btn--sm pub-btn--bordered"><LibraryBig aria-hidden="true" />Courses</Link>
+          <Link to={courses} className="pub-btn pub-btn--light pub-btn--sm pub-btn--bordered"><LibraryBig aria-hidden="true" />{translate("Courses")}</Link>
         </div>
       </div>
     </div>

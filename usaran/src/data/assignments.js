@@ -312,14 +312,3 @@ export function assignmentStatusFor(a, sub) {
   if (sub?.status === 'draft') return 'draft';
   return 'not-started';
 }
-
-/* ---------- Teacher-side helpers ---------- */
-
-export const TEACHER_COURSE_IDS = ['react', 'js', 'python-data', 'sql', 'algorithms'];
-
-export const teacherAssignments = assignments.filter((a) => TEACHER_COURSE_IDS.includes(a.courseId));
-
-export function pendingTeacherSubmissions() {
-  const ids = new Set(teacherAssignments.map((a) => a.id));
-  return submissions.filter((s) => ids.has(s.assignmentId) && s.status === 'submitted');
-}

@@ -1,0 +1,375 @@
+/* fc- styles for the teacher-courses changes (settings, announcements, discussions, gradebook, risk reasons) */
+
+.fc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.fc-stack--tight {
+  gap: 14px;
+}
+
+.fc-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.fc-note svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.fc-note--foot {
+  margin: 6px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--track);
+}
+
+.fc-linkbtn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent-700);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Settings ---------- */
+.fc-switchtext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* ---------- Risk reasons ---------- */
+.fc-statuscell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.fc-reason {
+  display: block;
+  max-width: 260px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--danger-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fc-reasons {
+  margin-bottom: 20px;
+}
+.fc-reasons ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.fc-reasons li + li {
+  margin-top: 2px;
+}
+
+/* ---------- Gradebook ---------- */
+.fc-weights {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+}
+.fc-weights__text {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fc-weights__text h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+.fc-weight {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy-900);
+}
+.fc-weight__box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.fc-weight__box .input {
+  width: 84px;
+  height: 44px;
+  text-align: right;
+}
+.fc-weights .tc-tag {
+  height: 44px;
+  border-radius: 22px;
+  padding: 0 14px;
+}
+.fc-weights__error {
+  flex-basis: 100%;
+}
+
+.fc-gbhead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--track);
+}
+.fc-gbhead h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+.fc-gbscroll {
+  overflow-x: auto;
+}
+.fc-gbscroll:focus-visible {
+  outline: 2px solid var(--accent-600);
+  outline-offset: -2px;
+}
+.fc-gb {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+.fc-gb th,
+.fc-gb td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--track);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.fc-gb thead th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy-900);
+  background: var(--surface-sunken);
+  vertical-align: bottom;
+}
+.fc-gb tbody tr:hover td,
+.fc-gb tbody tr:hover th {
+  background: var(--accent-50);
+}
+.fc-gb__name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  min-width: 170px;
+  box-shadow: 1px 0 0 var(--track);
+}
+thead .fc-gb__name {
+  z-index: 2;
+}
+.fc-gb tbody .fc-gb__name a {
+  font-weight: 700;
+  color: var(--navy-900);
+  text-decoration: none;
+}
+.fc-gb tbody .fc-gb__name a:hover {
+  color: var(--accent-700);
+  text-decoration: underline;
+}
+.fc-gb__col {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 160px;
+}
+.fc-gb__col svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--text-secondary);
+}
+.fc-gb__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc-gb__max {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.fc-gb__sum {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+thead .fc-gb__sum {
+  background: var(--accent-50);
+}
+.fc-gb td.fc-gb__sum b {
+  font-size: 14px;
+  color: var(--navy-900);
+}
+
+.fc-cell {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.fc-cell--graded {
+  padding: 0;
+  color: var(--text-secondary);
+}
+.fc-cell--graded b {
+  color: var(--navy-900);
+  font-size: 13px;
+}
+.fc-cell--pending {
+  background: var(--accent-50);
+  color: var(--accent-700);
+}
+.fc-cell--missing {
+  color: var(--text-muted);
+}
+.fc-cell--returned {
+  background: var(--danger-100);
+  color: var(--danger-700);
+}
+.fc-prov {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.fc-gbfoot {
+  display: block;
+  margin: 0;
+  padding: 14px 22px;
+}
+
+/* ---------- Discussions ---------- */
+.fc-posts,
+.fc-replies,
+.fc-annlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fc-post {
+  padding: 16px 0;
+  border-top: 1px solid var(--track);
+}
+.fc-post:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.fc-post__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.fc-post__text {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--navy-900);
+  white-space: pre-wrap;
+}
+.fc-replies {
+  margin-top: 10px;
+  padding-left: 16px;
+  border-left: 3px solid var(--accent-100);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fc-reply {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 14px;
+}
+.fc-reply b {
+  color: var(--navy-900);
+}
+.fc-reply p {
+  flex-basis: 100%;
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.fc-replyform {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.fc-replyform .textarea {
+  flex: 1;
+  min-height: 0;
+}
+@media (max-width: 560px) {
+  .fc-replyform {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* ---------- Announcements ---------- */
+.fc-annitem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-top: 1px solid var(--track);
+}
+.fc-annitem:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.fc-annitem__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--navy-900);
+}
+.fc-annitem p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* Activity feed: shown when the signed-in teacher's courses have no activity. */
+.tc-feed__empty {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--text-muted, #6b7280);
+  font-size: 14px;
+}

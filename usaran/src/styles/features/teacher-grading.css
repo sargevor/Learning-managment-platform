@@ -1,0 +1,120 @@
+/* fg- styles for the teacher-grading changes (T4, T8, S5, S8) */
+
+.fg-muted { color: var(--text-muted); font-size: 13px; }
+.fg-mr-auto { margin-right: auto; }
+.fg-h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--navy-900);
+}
+.fg-h3 svg { width: 17px; height: 17px; color: var(--accent-600); }
+.fg-draftnote { margin: -8px 0 0; }
+
+/* ---------- Unread question dot on an avatar (S5) ---------- */
+.fg-avatar { position: relative; display: inline-flex; flex: none; }
+.fg-unread {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-600);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.fg-unread svg { width: 11px; height: 11px; }
+
+/* ---------- Version chip + queue side row ---------- */
+.fg-vchip { background: var(--navy-900); color: #fff; font-weight: 800; }
+.fg-side-row { display: inline-flex; gap: 4px; justify-content: flex-end; }
+.fg-side-row:empty { display: none; }
+
+/* ---------- Versions list (S8) ---------- */
+.fg-versions { display: flex; flex-direction: column; gap: 10px; }
+.fg-versions__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fg-version {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fg-version__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+.fg-version__top b { color: var(--navy-900); }
+.fg-version__text { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); white-space: pre-wrap; }
+.fg-version__text > span { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--navy-900); }
+.fg-version__text--return > span { color: var(--danger-700); }
+.fg-version__text svg { width: 13px; height: 13px; }
+
+/* ---------- Returned state + return form (S8) ---------- */
+.fg-returned {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--danger-100);
+  color: var(--danger-700);
+}
+.fg-returned > svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.fg-returned b { display: block; font-size: 15px; }
+.fg-returned p { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+.fg-returned__note { font-style: italic; }
+
+.fg-return {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+.fg-return .textarea { min-height: 80px; }
+.fg-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+.fg-check input { width: 16px; height: 16px; accent-color: var(--accent-600); }
+.fg-return__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Conversation inside the panel (S5) ---------- */
+.fg-convo { padding-top: 18px; border-top: 1px solid var(--track); }
+
+/* ---------- Extensions (T8) ---------- */
+.fg-is-returned { background: var(--danger-600); }
+.fg-extchip { background: var(--accent-50); color: var(--accent-700); font-weight: 700; }
+.fg-extchip svg { width: 12px; height: 12px; }
+.fg-extbtn { width: 38px; height: 38px; border-radius: 12px; }
+.tw-srow__act.fg-act { flex: 0 0 auto; min-width: 160px; align-items: center; gap: 6px; }
+.fg-extform { display: flex; flex-direction: column; gap: 10px; }
+
+.fg-missing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 8px 0;
+  border-top: 1px solid var(--track);
+}
+.fg-missing__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; }
+.fg-mrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 16px;
+  background: var(--surface-sunken);
+  min-width: 0;
+}
+.fg-mrow .avatar { background: var(--surface); }
+.fg-mrow__name { flex: 1 1 auto; min-width: 0; }
+.fg-mrow__chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+
+@media (max-width: 640px) {
+  .tw-srow__act.fg-act { min-width: 0; }
+}

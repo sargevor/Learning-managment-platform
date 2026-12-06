@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { Link } from 'react-router-dom';
 import { cx } from '../../lib/format';
 
@@ -20,8 +21,9 @@ export function BrandMark({ light, size, className }) {
 
 /** Logo lockup: mark + lowercase "learnspace" wordmark in Outfit. */
 export function Brand({ light, to = '/', compactText }) {
+  const { t: translate } = useLanguage();
   return (
-    <Link to={to} className={cx('brand', light && 'brand--light')} aria-label="LearnSpace home">
+    <Link to={to} className={cx('brand', light && 'brand--light')} aria-label={translate("LearnSpace home")}>
       <BrandMark light={light} />
       <span className={cx('brand__text', compactText && 'label')}>learnspace</span>
     </Link>

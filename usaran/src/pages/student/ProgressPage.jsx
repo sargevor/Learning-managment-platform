@@ -1,8 +1,8 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, BookOpen, Calendar, ChartColumn, ClipboardCheck, Flame, GraduationCap, Lock, Play, Sparkles, Star, Target, Timer, Trophy } from 'lucide-react';
-import { getEnrolledCourses } from '../../data/enrollments';
-import { lessonCount } from '../../data/courses';
+import { enrolledCourses, useLms } from '../../lib/lms';
 import { getGradeRows, getStudentQuizzes } from '../../data/studentView';
 import { studentWeeklyMinutes, studentWeeklyTrend } from '../../data/analytics';
 import { ShellTitle } from '../../components/layout/AppShell';
@@ -48,13 +48,15 @@ function monthLabels() {
 }
 
 export function ProgressPage() {
-  const enrolled = getEnrolledCourses();
+  const { t: translate } = useLanguage();
+  useLms();
+  const enrolled = enrolledCourses();
   const quizzes = getStudentQuizzes();
   const grades = getGradeRows().filter((g) => g.percent >= 0);
   const [range, setRange] = useState('12');
 
-  const totalLessons = enrolled.reduce((n, e) => n + lessonCount(e.course), 0);
-  const doneLessons = enrolled.reduce((n, e) => n + e.enrollment.completedLessonIds.length, 0);
+  const totalLessons = enrolled.reduce((n, e) => n + e.total, 0);
+  const doneLessons = enrolled.reduce((n, e) => n + e.done, 0);
   const quizTaken = quizzes.filter((q) => q.bestPercent !== undefined);
   const totalMinutes = studentWeeklyTrend.reduce((n, p) => n + p.value, 0);
   const totalHours = Math.round(totalMinutes / 60);
@@ -89,13 +91,13 @@ export function ProgressPage() {
   return (
     <>
       <ShellTitle
-        title="My progress"
+        title={translate("My progress")}
         meta={
           <>
             <BookOpen aria-hidden="true" />
-            <b>{doneLessons} of {totalLessons} lessons</b>
+            <b>{translate("Lessons completed: {done}/{total}", { done: doneLessons, total: totalLessons })}</b>
             <span className="sr-dot" aria-hidden="true" />
-            {completedCourses} courses done
+            {completedCourses} {translate("courses done")}
           </>
         }
       />
@@ -103,17 +105,17 @@ export function ProgressPage() {
       <section className="sr-grid-3">
         <div className="sr-card sr-span2 sr-col">
           <div className="sr-card__head sr-card__head--flush">
-            <h2 className="sr-h2">Study activity</h2>
+            <h2 className="sr-h2">{translate("Study activity")}</h2>
             <div className="sr-legend" aria-hidden="true">
-              Less
+              {translate("Less")}
               {SHADES.map((c) => <span key={c} style={{ background: c }} />)}
-              More
+              {translate("More")}
             </div>
           </div>
           <div className="sr-heat-wrap">
             <div className="sr-heat" role="img" aria-label={`Daily study minutes over the last ${daily.length} weeks`}>
               <span />
-              {months.map((m, i) => <span key={`m${i}`} className="sr-heat__label">{m}</span>)}
+              {months.map((m, i) => <span key={`m${i}`} className="sr-heat__label">{translate(m)}</span>)}
               {WEEKDAYS_SHORT.map((d, di) => (
                 <HeatRow key={d} day={d} showLabel={di % 2 === 0 && di < 6} values={daily.map((w) => w[di])} weeks={studentWeeklyTrend.map((p) => p.label)} />
               ))}
@@ -121,15 +123,15 @@ export function ProgressPage() {
             <div className="sr-heat-stats">
               <div className="sr-mini">
                 <span className="sr-mini__icon"><Calendar aria-hidden="true" /></span>
-                <span className="sr-minw"><b>{activeDays}<small>/{flat.length}</small></b><span>Active days</span></span>
+                <span className="sr-minw"><b>{activeDays}<small>/{flat.length}</small></b><span>{translate("Active days")}</span></span>
               </div>
               <div className="sr-mini">
                 <span className="sr-mini__icon"><Flame aria-hidden="true" /></span>
-                <span className="sr-minw"><b>{bestDay}<small> min</small></b><span>Best day</span></span>
+                <span className="sr-minw"><b>{bestDay}<small> {translate("min")}</small></b><span>{translate("Best day")}</span></span>
               </div>
               <div className="sr-mini">
                 <span className="sr-mini__icon"><Timer aria-hidden="true" /></span>
-                <span className="sr-minw"><b>{totalHours}<small> h</small></b><span>Total</span></span>
+                <span className="sr-minw"><b>{totalHours}<small> {translate("h")}</small></b><span>{translate("Total")}</span></span>
               </div>
             </div>
           </div>
@@ -137,15 +139,15 @@ export function ProgressPage() {
 
         <div className="sr-card sr-col">
           <div className="sr-card__head sr-card__head--flush">
-            <h2 className="sr-h2">Weekly minutes</h2>
-            <div className="sr-seg sr-seg--sm" role="group" aria-label="Period">
-              <button type="button" aria-pressed={range === '6'} onClick={() => setRange('6')}>6 w</button>
-              <button type="button" aria-pressed={range === '12'} onClick={() => setRange('12')}>12 w</button>
+            <h2 className="sr-h2">{translate("Weekly minutes")}</h2>
+            <div className="sr-seg sr-seg--sm" role="group" aria-label={translate("Period")}>
+              <button type="button" aria-pressed={range === '6'} onClick={() => setRange('6')}>{translate("6 w")}</button>
+              <button type="button" aria-pressed={range === '12'} onClick={() => setRange('12')}>{translate("12 w")}</button>
             </div>
           </div>
           <div className="sr-week-top">
-            <div className="sr-week-big"><b>{thisWeek}</b><span>min this week</span></div>
-            <span className="sr-week-avg"><ChartColumn aria-hidden="true" />Avg {avgWeek}</span>
+            <div className="sr-week-big"><b>{thisWeek}</b><span>{translate("min this week")}</span></div>
+            <span className="sr-week-avg"><ChartColumn aria-hidden="true" />{translate("Avg")} {avgWeek}</span>
           </div>
           <div className="sr-weekbars" role="img" aria-label={`Minutes per week, last ${weeks.length} weeks: ${weeks.map((w) => w.value).join(', ')}`} style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
             {weeks.map((w, i) => (
@@ -160,11 +162,10 @@ export function ProgressPage() {
 
       <section className="sr-grid-3 sr-grid-3--start">
         <div className="sr-card sr-span2">
-          <h2 className="sr-h2 sr-mb14">By course</h2>
+          <h2 className="sr-h2 sr-mb14">{translate("By course")}</h2>
           <div className="sr-pcourses">
             {enrolled.map((e) => {
-              const done = e.enrollment.completedLessonIds.length;
-              const st = e.state === 'completed' ? { label: 'Done', icon: Trophy } : e.state === 'not-started' ? { label: 'New', icon: Sparkles } : { label: 'Active', icon: Play };
+                            const st = e.state === 'completed' ? { label: 'Done', icon: Trophy } : e.state === 'not-started' ? { label: 'New', icon: Sparkles } : { label: 'Active', icon: Play };
               const StIcon = st.icon;
               return (
                 <Link key={e.course.id} to={`/student/courses/${e.course.id}/learn`} className="sr-pcourse v-lift">
@@ -172,8 +173,8 @@ export function ProgressPage() {
                   <span className="sr-pcourse__main">
                     <span className="sr-ellipsis sr-strong">{e.course.title}</span>
                     <span className="sr-pcourse__meta">
-                      <span><BookOpen aria-hidden="true" />{done}/{lessonCount(e.course)}</span>
-                      <span><StIcon aria-hidden="true" />{st.label}</span>
+                      <span><BookOpen aria-hidden="true" />{e.done}/{e.total}</span>
+                      <span><StIcon aria-hidden="true" />{translate(st.label)}</span>
                     </span>
                   </span>
                   <Ring value={e.progress} size={56} thickness={7} color={e.progress >= 100 ? 'var(--navy-900)' : 'var(--accent-600)'} track="var(--border)" inner="var(--bg)" label={e.course.title} />
@@ -185,7 +186,7 @@ export function ProgressPage() {
 
         <div className="sr-card">
           <div className="sr-card__head sr-card__head--flush sr-mb14">
-            <h2 className="sr-h2">Achievements</h2>
+            <h2 className="sr-h2">{translate("Achievements")}</h2>
             <span className="sr-week-avg"><Award aria-hidden="true" />{earned}/{badges.length}</span>
           </div>
           <ul className="sr-badges">
@@ -195,9 +196,9 @@ export function ProgressPage() {
                 <li key={b.name} className={cx('sr-badge', !b.on && 'is-locked')}>
                   <span className="sr-badge__circle">
                     <Icon aria-hidden="true" />
-                    {!b.on && <span className="sr-badge__lock" aria-label="Locked"><Lock /></span>}
+                    {!b.on && <span className="sr-badge__lock" aria-label={translate("Locked")}><Lock /></span>}
                   </span>
-                  <span className="sr-badge__name">{b.name}</span>
+                  <span className="sr-badge__name">{translate(b.name)}</span>
                 </li>
               );
             })}
@@ -209,9 +210,10 @@ export function ProgressPage() {
 }
 
 function HeatRow({ day, showLabel, values, weeks }) {
+  const { t: translate } = useLanguage();
   return (
     <>
-      <span className="sr-heat__label">{showLabel ? day : ''}</span>
+      <span className="sr-heat__label">{showLabel ? translate(day) : ""}</span>
       {values.map((m, w) => (
         <span key={w} className="sr-heat__cell" title={`${day}, week of ${weeks[w]}: ${m} min`} style={{ background: SHADES[level(m)] }} />
       ))}

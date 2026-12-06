@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -7,8 +8,6 @@ import {
 
 import { getCourse } from '../../data/courses';
 import { assignments } from '../../data/assignments';
-import { quizzes } from '../../data/quizzes';
-import { DEMO_TEACHER_ID } from '../../data/users';
 import { useToast } from '../../context/ToastContext';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { Button, ButtonLink } from '../../components/ui/Button';
@@ -16,6 +15,7 @@ import { Input, Select, Textarea, Checkbox } from '../../components/ui/Field';
 import { EmptyState } from '../../components/ui/Misc';
 import { ConfirmDialog, Modal } from '../../components/ui/Overlay';
 import { cx, formatMinutes } from '../../lib/format';
+import { currentTeacherId, lessonLinkId, setLessonLink, teacherQuizList, useLms } from '../../lib/lms';
 
 const TYPE = {
   video: { name: 'Video', icon: Video },
@@ -38,10 +38,20 @@ function move(list, from, to) {
 const refocus = (key) => requestAnimationFrame(() => document.querySelector(`[data-grip="${key}"]`)?.focus());
 
 export function CourseContentPage() {
+  const { t: translate, language } = useLanguage();
+  useLms();
   const { id } = useParams();
   const course = getCourse(id);
   const toast = useToast();
-  const [modules, setModules] = useState(() => (course ? course.modules.map((m) => ({ ...m, lessons: m.lessons.map((l) => ({ ...l })) })) : []));
+  /* Linked tasks and quizzes come from the shared lesson links (S2), so the student lesson opens the same item. */
+  const [modules, setModules] = useState(() =>
+    course
+      ? course.modules.map((m) => ({
+          ...m,
+          lessons: m.lessons.map((l) => (l.type === 'assignment' || l.type === 'quiz' ? { ...l, refId: lessonLinkId(l.id) || l.refId || '' } : { ...l })),
+        }))
+      : [],
+  );
   const [editor, setEditor] = useState(null);
   const [moduleEditor, setModuleEditor] = useState(null);
   const [confirm, setConfirm] = useState(null);
@@ -51,8 +61,8 @@ export function CourseContentPage() {
   const [drag, setDrag] = useState(null);
   const [over, setOver] = useState(null);
 
-  if (!course || course.teacherId !== DEMO_TEACHER_ID) {
-    return <div className="tc-card"><EmptyState title="Course not found" action={<ButtonLink to="/teacher/courses">My courses</ButtonLink>} /></div>;
+  if (!course || course.teacherId !== currentTeacherId()) {
+    return <div className="tc-card"><EmptyState title={translate("Course not found")} action={<ButtonLink to="/teacher/courses">{translate("My courses")}</ButtonLink>} /></div>;
   }
 
   const update = (fn) => {
@@ -63,7 +73,7 @@ export function CourseContentPage() {
   const totalMin = all.reduce((n, l) => n + l.durationMin, 0);
   const count = (t) => all.filter((l) => l.type === t).length;
   const courseAssignments = assignments.filter((a) => a.courseId === course.id);
-  const courseQuizzes = quizzes.filter((q) => q.courseId === course.id);
+  const courseQuizzes = teacherQuizList().filter((q) => q.courseId === course.id);
 
   const openNew = (moduleId, type = 'video') => {
     setErrors({});
@@ -121,11 +131,15 @@ export function CourseContentPage() {
     if (it.title.trim().length < 3) n.title = 'At least 3 characters';
     if (it.type === 'video' && it.url && !/^https?:\/\//.test(it.url)) n.url = 'Must start with http:// or https://';
     if (it.type === 'resource' && !it.url && !it.fileName) n.url = 'Add a link or a file';
-    if ((it.type === 'assignment' || it.type === 'quiz') && !it.refId) n.refId = 'Pick one';
+    const options = it.type === 'assignment' ? courseAssignments : it.type === 'quiz' ? courseQuizzes : null;
+    if (options && !options.some((x) => x.id === it.refId)) n.refId = 'Pick one';
     if (!it.durationMin || it.durationMin < 1) n.duration = 'Enter minutes';
     setErrors(n);
     if (Object.keys(n).length) return;
     update((ms) => ms.map((m) => (m.id !== editor.moduleId ? m : { ...m, lessons: editor.isNew ? [...m.lessons, it] : m.lessons.map((l) => (l.id === it.id ? it : l)) })));
+    // Shared immediately: the student's lesson opens exactly this item.
+    if (it.type === 'assignment' || it.type === 'quiz') setLessonLink(it.id, it.refId);
+    else if (!editor.isNew && lessonLinkId(it.id)) setLessonLink(it.id, '');
     toast.success(editor.isNew ? 'Content added' : 'Changes applied');
     setEditor(null);
   };
@@ -135,8 +149,8 @@ export function CourseContentPage() {
   return (
     <div className="tc-page">
       <ShellTitle
-        title="Course content"
-        meta={<><Layers aria-hidden="true" /><b>{modules.length} modules, {all.length} lessons</b><span className="tc-dot" aria-hidden="true" /><Clock aria-hidden="true" className="tc-meta-muted" />{formatMinutes(totalMin)}</>}
+        title={translate("Course content")}
+        meta={<><Layers aria-hidden="true" /><b>{translate("Modules: {modules} · Lessons: {lessons}", { modules: modules.length, lessons: all.length })}</b><span className="tc-dot" aria-hidden="true" /><Clock aria-hidden="true" className="tc-meta-muted" />{formatMinutes(totalMin, language)}</>}
       />
 
       <div className="tc-backrow">
@@ -146,9 +160,9 @@ export function CourseContentPage() {
           <span className="tc-ellipsis">{course.title}</span>
         </Link>
         <span className="tc-grow" />
-        {dirty && <span className="tc-tag tc-tag--grey">Unsaved</span>}
-        <ButtonLink to={`/courses/${course.id}`} variant="secondary" icon={<Eye />}>Preview</ButtonLink>
-        <Button variant="primary" icon={<Save />} disabled={!dirty} onClick={() => { setDirty(false); toast.success('Structure saved', 'Demo: kept only on this page.'); }}>Save</Button>
+        {dirty && <span className="tc-tag tc-tag--grey">{translate("Unsaved")}</span>}
+        <ButtonLink to={`/courses/${course.id}`} variant="secondary" icon={<Eye />}>{translate("Preview")}</ButtonLink>
+        <Button variant="primary" icon={<Save />} disabled={!dirty} onClick={() => { setDirty(false); toast.success('Structure saved', 'Demo: kept only on this page.'); }}>{translate("Save")}</Button>
       </div>
 
       <section className="tc-split">
@@ -179,14 +193,14 @@ export function CourseContentPage() {
                     onDragEnd={endDrag}
                     onKeyDown={(e) => gripKeys(e, mi, modules.length, (to) => update((ms) => move(ms, mi, to)), mKey)}
                     aria-label={`Move module ${mi + 1}: drag or use arrow keys`}
-                    title="Drag or use arrow keys"
+                    title={translate("Drag or use arrow keys")}
                   >
                     <GripVertical />
                   </button>
                   <span className="tc-module__n">{mi + 1}</span>
                   <h2 className="tc-module__title">{m.title}</h2>
                   <span className="tc-fact"><Layers aria-hidden="true" />{m.lessons.length}</span>
-                  <span className="tc-fact"><Clock aria-hidden="true" />{formatMinutes(m.lessons.reduce((n, l) => n + l.durationMin, 0))}</span>
+                  <span className="tc-fact"><Clock aria-hidden="true" />{formatMinutes(m.lessons.reduce((n, l) => n + l.durationMin, 0), language)}</span>
                   <span className="tc-module__tools">
                     <button type="button" className="tc-iconbtn" aria-label={`Rename ${m.title}`} onClick={() => setModuleEditor({ id: m.id, title: m.title })}><Pencil /></button>
                     <button
@@ -228,16 +242,16 @@ export function CourseContentPage() {
                             onDragEnd={endDrag}
                             onKeyDown={(e) => gripKeys(e, li, m.lessons.length, (to) => moveLesson(m.id, li, to), lKey)}
                             aria-label={`Move ${l.title}: drag or use arrow keys`}
-                            title="Drag or use arrow keys"
+                            title={translate("Drag or use arrow keys")}
                           >
                             <GripVertical />
                           </button>
-                          <span className="tc-lesson__icon" title={T.name}><T.icon aria-hidden="true" /></span>
+                          <span className="tc-lesson__icon" title={translate(T.name)}><T.icon aria-hidden="true" /></span>
                           <span className="tc-lesson__title">
                             <span className="tc-ellipsis">{l.title}</span>
-                            {l.preview && <span className="tc-tag tc-tag--blue tc-tag--sm"><CirclePlay aria-hidden="true" />Preview</span>}
+                            {l.preview && <span className="tc-tag tc-tag--blue tc-tag--sm"><CirclePlay aria-hidden="true" />{translate("Preview")}</span>}
                           </span>
-                          <span className="tc-tag tc-tag--white"><Clock aria-hidden="true" />{formatMinutes(l.durationMin)}</span>
+                          <span className="tc-tag tc-tag--white"><Clock aria-hidden="true" />{formatMinutes(l.durationMin, language)}</span>
                           <span className="tc-lesson__tools">
                             <button
                               type="button"
@@ -261,7 +275,7 @@ export function CourseContentPage() {
                         </div>
                       );
                     })}
-                    <button type="button" className="tc-dashed-btn tc-dashed-btn--tall" onClick={() => openNew(m.id)}><Plus aria-hidden="true" />Add lesson</button>
+                    <button type="button" className="tc-dashed-btn tc-dashed-btn--tall" onClick={() => openNew(m.id)}><Plus aria-hidden="true" />{translate("Add lesson")}</button>
                   </div>
                 )}
               </section>
@@ -269,19 +283,19 @@ export function CourseContentPage() {
           })}
           <button type="button" className="tc-addmodule" onClick={() => setModuleEditor({ title: '' })}>
             <span className="tc-newtile__icon tc-newtile__icon--sq"><Plus aria-hidden="true" /></span>
-            Add module
+            {translate("Add module")}
           </button>
         </div>
 
         <aside aria-labelledby="add-title" className="tc-card tc-addpanel">
-          <h2 id="add-title">Add content</h2>
+          <h2 id="add-title">{translate("Add content")}</h2>
           <div className="tc-addgrid">
             {(['video', 'text', 'assignment', 'quiz'] ).map((t) => {
               const T = TYPE[t];
               return (
                 <button key={t} type="button" className="tc-addtile v-lift" aria-label={`Add ${T.name.toLowerCase()}, ${count(t)} in course`} onClick={() => addOfType(t)}>
                   <span className="tc-addtile__icon"><T.icon aria-hidden="true" /></span>
-                  <span className="tc-addtile__name">{T.name}</span>
+                  <span className="tc-addtile__name">{translate(T.name)}</span>
                   <span className="tc-addtile__n">{count(t)}</span>
                 </button>
               );
@@ -289,12 +303,12 @@ export function CourseContentPage() {
           </div>
           <div className="tc-resrow">
             <span className="tc-resrow__icon"><Paperclip aria-hidden="true" /></span>
-            <b className="tc-grow">Resource</b>
+            <b className="tc-grow">{translate("Resource")}</b>
             <span className="tc-addtile__n tc-addtile__n--static">{count('resource')}</span>
-            <button type="button" className="tc-iconbtn" aria-label="Add resource" onClick={() => addOfType('resource')}><Plus /></button>
+            <button type="button" className="tc-iconbtn" aria-label={translate("Add resource")} onClick={() => addOfType('resource')}><Plus /></button>
           </div>
           {all.length > 0 && (
-            <div className="tc-mix" aria-label="Lesson mix">
+            <div className="tc-mix" aria-label={translate("Lesson mix")}>
               <div className="tc-mix__bar" role="img" aria-label={TYPES.map((t) => `${TYPE[t].name} ${count(t)}`).join(', ')}>
                 {TYPES.filter((t) => count(t) > 0).map((t) => <span key={t} className={`tc-mix--${t}`} style={{ flexGrow: count(t) }} />)}
               </div>
@@ -310,19 +324,19 @@ export function CourseContentPage() {
         open={!!editor}
         onClose={() => setEditor(null)}
         size="lg"
-        title={editor?.isNew ? 'New content' : 'Edit content'}
+        title={editor?.isNew ? translate("New content") : translate("Edit content")}
         description={modules.find((m) => m.id === editor?.moduleId)?.title}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setEditor(null)}>Cancel</Button>
-            <Button icon={editor?.isNew ? <Plus /> : <Save />} onClick={saveItem}>{editor?.isNew ? 'Add' : 'Save'}</Button>
+            <Button variant="secondary" onClick={() => setEditor(null)}>{translate("Cancel")}</Button>
+            <Button icon={editor?.isNew ? <Plus /> : <Save />} onClick={saveItem}>{editor?.isNew ? translate("Add") : translate("Save")}</Button>
           </>
         }
       >
         {editor && (
           <div className="tc-modal-stack">
             <fieldset className="tc-fieldset">
-              <legend className="field__label">Type</legend>
+              <legend className="field__label">{translate("Type")}</legend>
               <div className="tc-typepicker">
                 {TYPES.map((t) => {
                   const T = TYPE[t];
@@ -331,36 +345,36 @@ export function CourseContentPage() {
                     <label key={t} className={cx('tc-typeopt', on && 'is-on')}>
                       <input type="radio" className="sr-only" name="ctype" checked={on} onChange={() => { setItem({ type: t }); setErrors({}); }} />
                       <T.icon aria-hidden="true" />
-                      {T.name}
+                      {translate(T.name)}
                     </label>
                   );
                 })}
               </div>
             </fieldset>
             <div className="tc-modal-row">
-              <Input label="Title" required value={editor.item.title} onChange={(e) => setItem({ title: e.target.value })} error={errors.title} />
-              <Input label="Minutes" type="number" min={1} value={editor.item.durationMin} onChange={(e) => setItem({ durationMin: Number(e.target.value) })} error={errors.duration} />
+              <Input label={translate("Title")} required value={editor.item.title} onChange={(e) => setItem({ title: e.target.value })} error={errors.title} />
+              <Input label={translate("Minutes")} type="number" min={1} value={editor.item.durationMin} onChange={(e) => setItem({ durationMin: Number(e.target.value) })} error={errors.duration} />
             </div>
 
-            {editor.item.type === 'video' && <Input label="Video link" placeholder="https://video.example.am/lesson-1" value={editor.item.url ?? ''} onChange={(e) => setItem({ url: e.target.value })} error={errors.url} />}
-            {editor.item.type === 'text' && <Textarea label="Text" rows={7} value={editor.item.body ?? ''} onChange={(e) => setItem({ body: e.target.value })} hint="Markdown" />}
+            {editor.item.type === 'video' && <Input label={translate("Video link")} placeholder="https://video.example.am/lesson-1" value={editor.item.url ?? ''} onChange={(e) => setItem({ url: e.target.value })} error={errors.url} />}
+            {editor.item.type === 'text' && <Textarea label={translate("Text")} rows={7} value={editor.item.body ?? ''} onChange={(e) => setItem({ body: e.target.value })} hint="Markdown" />}
             {editor.item.type === 'resource' && (
               <>
-                <Input label="Link" placeholder="https://" value={editor.item.url ?? ''} onChange={(e) => setItem({ url: e.target.value })} error={errors.url} />
+                <Input label={translate("Link")} placeholder="https://" value={editor.item.url ?? ''} onChange={(e) => setItem({ url: e.target.value })} error={errors.url} />
                 <label className="tc-filedrop">
                   <UploadCloud aria-hidden="true" />
-                  <b>{editor.item.fileName ?? 'Attach a file'}</b>
+                  <b>{editor.item.fileName ?? translate("Attach a file")}</b>
                   <input type="file" className="sr-only" onChange={(e) => setItem({ fileName: e.target.files?.[0]?.name })} />
                 </label>
               </>
             )}
             {editor.item.type === 'assignment' && (
-              <Select label="Linked task" value={editor.item.refId ?? ''} onChange={(e) => setItem({ refId: e.target.value })} error={errors.refId} options={[{ value: '', label: 'Select a task' }, ...courseAssignments.map((a) => ({ value: a.id, label: a.title }))]} hint={courseAssignments.length ? undefined : 'No tasks in this course yet'} />
+              <Select label={translate("Linked task")} value={editor.item.refId ?? ''} onChange={(e) => setItem({ refId: e.target.value })} error={errors.refId} options={[{ value: '', label: translate("Select a task") }, ...courseAssignments.map((a) => ({ value: a.id, label: a.title }))]} hint={courseAssignments.length ? undefined : translate("No tasks in this course yet")} />
             )}
             {editor.item.type === 'quiz' && (
-              <Select label="Linked quiz" value={editor.item.refId ?? ''} onChange={(e) => setItem({ refId: e.target.value })} error={errors.refId} options={[{ value: '', label: 'Select a quiz' }, ...courseQuizzes.map((q) => ({ value: q.id, label: q.title }))]} hint={courseQuizzes.length ? undefined : 'Create a quiz first'} />
+              <Select label={translate("Linked quiz")} value={editor.item.refId ?? ''} onChange={(e) => setItem({ refId: e.target.value })} error={errors.refId} options={[{ value: '', label: translate("Select a quiz") }, ...courseQuizzes.map((q) => ({ value: q.id, label: q.title }))]} hint={courseQuizzes.length ? undefined : translate("Create a quiz first")} />
             )}
-            <Checkbox label="Free preview" checked={!!editor.item.preview} onChange={(e) => setItem({ preview: e.target.checked })} />
+            <Checkbox label={translate("Free preview")} checked={!!editor.item.preview} onChange={(e) => setItem({ preview: e.target.checked })} />
           </div>
         )}
       </Modal>
@@ -368,10 +382,10 @@ export function CourseContentPage() {
       <Modal
         open={!!moduleEditor}
         onClose={() => setModuleEditor(null)}
-        title={moduleEditor?.id ? 'Rename module' : 'New module'}
+        title={moduleEditor?.id ? translate("Rename module") : translate("New module")}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setModuleEditor(null)}>Cancel</Button>
+            <Button variant="secondary" onClick={() => setModuleEditor(null)}>{translate("Cancel")}</Button>
             <Button
               icon={<Save />}
               disabled={!moduleEditor?.title.trim()}
@@ -381,14 +395,14 @@ export function CourseContentPage() {
                 else update((ms) => [...ms, { id: `m-${Date.now()}`, title: moduleEditor.title, lessons: [] }]);
                 setModuleEditor(null);
               }}
-            >Save</Button>
+            >{translate("Save")}</Button>
           </>
         }
       >
-        <Input label="Module title" value={moduleEditor?.title ?? ''} onChange={(e) => setModuleEditor((m) => (m ? { ...m, title: e.target.value } : m))} placeholder="e.g. Introduction" />
+        <Input label={translate("Module title")} value={moduleEditor?.title ?? ''} onChange={(e) => setModuleEditor((m) => (m ? { ...m, title: e.target.value } : m))} placeholder={translate("e.g. Introduction")} />
       </Modal>
 
-      <ConfirmDialog open={!!confirm} onClose={() => setConfirm(null)} onConfirm={() => confirm?.run()} title={confirm?.title ?? ''} text={confirm?.text ?? ''} confirmLabel="Delete" />
+      <ConfirmDialog open={!!confirm} onClose={() => setConfirm(null)} onConfirm={() => confirm?.run()} title={confirm?.title ?? ''} text={confirm?.text ?? ''} confirmLabel={translate("Delete")} />
     </div>
   );
 }

@@ -24,6 +24,13 @@ import './styles/pages/teacher-courses.css';
 import './styles/pages/teacher-work.css';
 import './styles/pages/teacher-people.css';
 import './styles/admin.css';
+import './styles/features/shared.css';
+import './styles/features/learning.css';
+import './styles/features/quizzes.css';
+import './styles/features/work.css';
+import './styles/features/teacher-grading.css';
+import './styles/features/teacher-quizzes.css';
+import './styles/features/teacher-courses.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

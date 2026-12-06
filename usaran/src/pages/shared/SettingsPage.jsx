@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { ConfirmDialog } from '../../components/ui/Overlay';
 import { cx } from '../../lib/format';
+import { LANGUAGES, useLanguage } from '../../i18n/LanguageProvider';
 
 const SECTIONS = [
   { key: 'account', label: 'Account', icon: User },
@@ -30,12 +31,6 @@ const TEACHER_PREFS = [
   { key: 'digest', label: 'Weekly report', icon: Calendar, when: 'Mon' },
 ];
 
-const LANGS = [
-  { value: 'en', short: 'En', name: 'English', note: 'Active', enabled: true },
-  { value: 'hy', short: 'Hy', name: 'Armenian', note: 'Soon', enabled: false },
-  { value: 'ru', short: 'Ru', name: 'Russian', note: 'Soon', enabled: false },
-];
-
 /** Accessible on/off switch: a real checkbox with role="switch" over a drawn track. */
 function Switch({ checked, onChange, label }) {
   return (
@@ -47,6 +42,7 @@ function Switch({ checked, onChange, label }) {
 }
 
 function PwField({ id, label, auto, value, onChange, error }) {
+  const { t: translate } = useLanguage();
   const [show, setShow] = useState(false);
   return (
     <div className="tp-field">
@@ -54,11 +50,11 @@ function PwField({ id, label, auto, value, onChange, error }) {
       <span className={cx('tp-input tp-input--pw', error && 'tp-input--error')}>
         <Lock />
         <input id={id} type={show ? 'text' : 'password'} autoComplete={auto} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : undefined} />
-        <button type="button" className="tp-input__eye" aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`} aria-pressed={show} onClick={() => setShow((s) => !s)}>
+        <button type="button" className="tp-input__eye" aria-label={translate(show ? "Hide {field}" : "Show {field}", { field: label })} aria-pressed={show} onClick={() => setShow((s) => !s)}>
           {show ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         </button>
       </span>
-      {error && <span id={`${id}-err`} className="tp-error" role="alert">{error}</span>}
+      {error && <span id={`${id}-err`} className="tp-error" role="alert">{translate(error)}</span>}
     </div>
   );
 }
@@ -77,7 +73,7 @@ export function SettingsPage({ role }) {
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
   const [pwErr, setPwErr] = useState({});
   const [twoFa, setTwoFa] = useState(false);
-  const [lang, setLang] = useState('en');
+  const { t: translate, language, changeLanguage } = useLanguage();
   const [tz, setTz] = useState('Asia/Yerevan');
   const [visible, setVisible] = useState(true);
   const [analytics, setAnalytics] = useState(true);
@@ -106,7 +102,7 @@ export function SettingsPage({ role }) {
     return (
       <h2 id={`set-${s}-h`} className="tp-h2">
         <meta.icon aria-hidden="true" />
-        {meta.label}
+        {translate(meta.label)}
         {extra}
       </h2>
     );
@@ -115,23 +111,23 @@ export function SettingsPage({ role }) {
   return (
     <>
       <ShellTitle
-        title="Settings"
+        title={translate("Settings")}
         meta={
           <>
             <User aria-hidden="true" />
             <b>{user.firstName} {user.lastName}</b>
             <span className="tp-dot" aria-hidden="true" />
-            {role === 'student' ? 'Student account' : 'Teacher account'}
+            {role === 'student' ? translate("Student account") : translate("Teacher account")}
           </>
         }
       />
 
       <div className="tp-settings">
-        <nav aria-label="Settings sections" className="tp-subnav">
+        <nav aria-label={translate("Settings sections")} className="tp-subnav">
           {SECTIONS.map((s) => (
             <button key={s.key} type="button" className={cx('tp-subnav__link', active === s.key && 'tp-subnav__link--on')} aria-current={active === s.key ? 'true' : undefined} onClick={() => go(s.key)}>
               <span className="tp-subnav__box"><s.icon aria-hidden="true" /></span>
-              <span className="tp-ellipsis">{s.label}</span>
+              <span className="tp-ellipsis">{translate(s.label)}</span>
               <ChevronRight aria-hidden="true" className="tp-subnav__chev" />
             </button>
           ))}
@@ -141,31 +137,31 @@ export function SettingsPage({ role }) {
           {/* Account */}
           <section id="set-account" aria-labelledby="h-password" className="tp-card tp-panel tp-panel--account">
             <form onSubmit={changePassword} noValidate className="tp-panel__col">
-              <h2 id="h-password" className="tp-h2"><Lock aria-hidden="true" />Password</h2>
-              <PwField id="s-pw-current" label="Current password" auto="current-password" value={pw.current} onChange={(v) => setPw({ ...pw, current: v })} error={pwErr.current} />
-              <PwField id="s-pw-new" label="New password" auto="new-password" value={pw.next} onChange={(v) => setPw({ ...pw, next: v })} error={pwErr.next} />
-              <PwField id="s-pw-confirm" label="Repeat new password" auto="new-password" value={pw.confirm} onChange={(v) => setPw({ ...pw, confirm: v })} error={pwErr.confirm} />
+              <h2 id="h-password" className="tp-h2"><Lock aria-hidden="true" />{translate("Password")}</h2>
+              <PwField id="s-pw-current" label={translate("Current password")} auto="current-password" value={pw.current} onChange={(v) => setPw({ ...pw, current: v })} error={pwErr.current} />
+              <PwField id="s-pw-new" label={translate("New password")} auto="new-password" value={pw.next} onChange={(v) => setPw({ ...pw, next: v })} error={pwErr.next} />
+              <PwField id="s-pw-confirm" label={translate("Repeat new password")} auto="new-password" value={pw.confirm} onChange={(v) => setPw({ ...pw, confirm: v })} error={pwErr.confirm} />
               <div className="tp-form__foot tp-form__foot--split">
-                <span className="tp-chip tp-chip--lg tp-chip--soft"><Info aria-hidden="true" />8+ characters</span>
-                <button type="submit" className="tp-btn tp-btn--primary"><ShieldCheck aria-hidden="true" />Update</button>
+                <span className="tp-chip tp-chip--lg tp-chip--soft"><Info aria-hidden="true" />{translate("8+ characters")}</span>
+                <button type="submit" className="tp-btn tp-btn--primary"><ShieldCheck aria-hidden="true" />{translate("Update")}</button>
               </div>
             </form>
 
             <div className="tp-panel__col">
-              <h2 className="tp-h2"><ShieldCheck aria-hidden="true" />Security</h2>
+              <h2 className="tp-h2"><ShieldCheck aria-hidden="true" />{translate("Security")}</h2>
               <div className="tp-setrow tp-setrow--boxed">
                 <span className="tp-box tp-box--white" aria-hidden="true"><Lock /></span>
-                <span className="tp-setrow__label">Two-step login</span>
+                <span className="tp-setrow__label">{translate("Two-step login")}</span>
                 <Switch
                   checked={twoFa}
-                  label="Two-step login"
+                  label={translate("Two-step login")}
                   onChange={(v) => {
                     setTwoFa(v);
                     toast.info(v ? 'Two-step login on' : 'Two-step login off', 'Demo setting only.');
                   }}
                 />
               </div>
-              <div className="tp-sublabel">Devices</div>
+              <div className="tp-sublabel">{translate("Devices")}</div>
               {[
                 { icon: Monitor, name: 'Chrome, Windows', when: 'Now', current: true },
                 { icon: Smartphone, name: 'Safari, iPhone', when: '2 d', current: false },
@@ -174,12 +170,12 @@ export function SettingsPage({ role }) {
                   <span className="tp-box" aria-hidden="true"><d.icon /></span>
                   <span className="tp-setrow__label">
                     <span className="tp-ellipsis">{d.name}</span>
-                    <span className="tp-setrow__sub"><Clock aria-hidden="true" />{d.when}</span>
+                    <span className="tp-setrow__sub"><Clock aria-hidden="true" />{translate(d.when)}</span>
                   </span>
                   {d.current ? (
-                    <span className="tp-chip tp-chip--blue"><Check aria-hidden="true" />This device</span>
+                    <span className="tp-chip tp-chip--blue"><Check aria-hidden="true" />{translate("This device")}</span>
                   ) : (
-                    <button type="button" className="tp-iconbtn" aria-label={`Log out ${d.name}`} onClick={() => toast.info('Session closed', 'Demo mode.')}>
+                    <button type="button" className="tp-iconbtn" aria-label={translate("Log out {device}", { device: d.name })} onClick={() => toast.info('Session closed', 'Demo mode.')}>
                       <LogOut aria-hidden="true" />
                     </button>
                   )}
@@ -192,23 +188,23 @@ export function SettingsPage({ role }) {
           <section id="set-notifications" aria-labelledby="set-notifications-h" className="tp-card tp-panel">
             <div className="tp-notif tp-notif--head">
               {sectionHead('notifications')}
-              <span className="tp-notif__col"><Mail aria-hidden="true" />Email</span>
-              <span className="tp-notif__col"><LayoutDashboard aria-hidden="true" />In app</span>
+              <span className="tp-notif__col"><Mail aria-hidden="true" />{translate("Email")}</span>
+              <span className="tp-notif__col"><LayoutDashboard aria-hidden="true" />{translate("In app")}</span>
             </div>
             {prefs.map((p) => (
               <div key={p.key} className="tp-notif">
                 <span className="tp-notif__name">
                   <span className="tp-box" aria-hidden="true"><p.icon /></span>
-                  <span className="tp-ellipsis">{p.label}</span>
-                  {p.when && <span className="tp-chip tp-chip--soft"><Clock aria-hidden="true" />{p.when}</span>}
+                  <span className="tp-ellipsis">{translate(p.label)}</span>
+                  {p.when && <span className="tp-chip tp-chip--soft"><Clock aria-hidden="true" />{translate(p.when)}</span>}
                 </span>
-                <Switch checked={email[p.key]} label={`${p.label} by email`} onChange={(v) => setEmail((s) => ({ ...s, [p.key]: v }))} />
-                <Switch checked={push[p.key]} label={`${p.label} in app`} onChange={(v) => setPush((s) => ({ ...s, [p.key]: v }))} />
+                <Switch checked={email[p.key]} label={translate("{label} by email", { label: translate(p.label) })} onChange={(v) => setEmail((s) => ({ ...s, [p.key]: v }))} />
+                <Switch checked={push[p.key]} label={translate("{label} in app", { label: translate(p.label) })} onChange={(v) => setPush((s) => ({ ...s, [p.key]: v }))} />
               </div>
             ))}
             <div className="tp-form__foot">
               <button type="button" className="tp-btn tp-btn--primary" onClick={() => toast.success('Preferences saved', 'This page only, demo mode.')}>
-                <Save aria-hidden="true" />Save
+                <Save aria-hidden="true" />{translate("Save")}
               </button>
             </div>
           </section>
@@ -222,8 +218,8 @@ export function SettingsPage({ role }) {
             ].map((p) => (
               <div key={p.label} className="tp-setrow tp-setrow--line">
                 <span className="tp-box" aria-hidden="true"><p.icon /></span>
-                <span className="tp-setrow__label">{p.label}</span>
-                <Switch checked={p.value} label={p.label} onChange={p.set} />
+                <span className="tp-setrow__label">{translate(p.label)}</span>
+                <Switch checked={p.value} label={translate(p.label)} onChange={p.set} />
               </div>
             ))}
           </section>
@@ -232,59 +228,54 @@ export function SettingsPage({ role }) {
           <section id="set-language" aria-labelledby="set-language-h" className="tp-card tp-panel">
             {sectionHead('language')}
             <div className="tp-lang">
-              <div role="radiogroup" aria-label="Interface language" className="tp-lang__tiles">
-                {LANGS.map((l) => {
-                  const on = lang === l.value;
+              <div role="group" aria-label={translate("Interface language")} className="tp-lang__tiles">
+                {LANGUAGES.map(({ code, name }) => {
+                  const on = language === code;
                   return (
                     <button
-                      key={l.value}
+                      key={code}
                       type="button"
-                      role="radio"
-                      aria-checked={on}
-                      aria-disabled={!l.enabled}
-                      className={cx('tp-lang__tile', on && 'tp-lang__tile--on', !l.enabled && 'tp-lang__tile--off')}
-                      onClick={() => (l.enabled ? setLang(l.value) : toast.info(`${l.name}: soon`, 'Not available in the demo.'))}
+                      aria-pressed={on}
+                      className={cx('tp-lang__tile', on && 'tp-lang__tile--on')}
+                      onClick={() => changeLanguage(code)}
                     >
-                      <span className="tp-lang__code">{l.short}</span>
-                      <span className="tp-lang__text">
-                        <b>{l.name}</b>
-                        <span>{l.note}</span>
-                      </span>
+                      <span className="tp-lang__code">{code.toUpperCase()}</span>
+                      <span className="tp-lang__text"><b lang={code}>{name}</b></span>
                       {on && <span className="tp-lang__check"><Check aria-hidden="true" /></span>}
                     </button>
                   );
                 })}
               </div>
               <div className="tp-field tp-lang__tz">
-                <label htmlFor="s-tz">Time zone</label>
+                <label htmlFor="s-tz">{translate("Time zone")}</label>
                 <span className="tp-input">
                   <Globe />
                   <select id="s-tz" value={tz} onChange={(e) => setTz(e.target.value)}>
-                    <option value="Asia/Yerevan">Yerevan (UTC+4)</option>
-                    <option value="Europe/Moscow">Moscow (UTC+3)</option>
-                    <option value="Europe/Paris">Paris (UTC+1)</option>
-                    <option value="America/Los_Angeles">Los Angeles (UTC−8)</option>
+                    <option value="Asia/Yerevan">{translate("Yerevan (UTC+4)")}</option>
+                    <option value="Europe/Moscow">{translate("Moscow (UTC+3)")}</option>
+                    <option value="Europe/Paris">{translate("Paris (UTC+1)")}</option>
+                    <option value="America/Los_Angeles">{translate("Los Angeles (UTC−8)")}</option>
                   </select>
                   <ChevronDown className="tp-input__caret" />
                 </span>
               </div>
             </div>
             <div className="tp-form__foot">
-              <button type="button" className="tp-btn tp-btn--primary" onClick={() => toast.success('Settings saved', 'This page only.')}>
-                <Save aria-hidden="true" />Save
+              <button type="button" className="tp-btn tp-btn--primary" onClick={() => toast.success('Time zone saved', 'This page only.')}>
+                <Save aria-hidden="true" />{translate("Save time zone")}
               </button>
             </div>
           </section>
 
           {/* Danger */}
-          <section aria-label="Delete account" className="tp-card tp-danger">
+          <section aria-label={translate("Delete account")} className="tp-card tp-danger">
             <span className="tp-box tp-box--lg tp-box--red" aria-hidden="true"><Trash2 /></span>
             <span className="tp-danger__text">
-              <b>Delete account</b>
-              <span className="tp-chip tp-chip--red"><CircleAlert aria-hidden="true" />Cannot be undone</span>
+              <b>{translate("Delete account")}</b>
+              <span className="tp-chip tp-chip--red"><CircleAlert aria-hidden="true" />{translate("Cannot be undone")}</span>
             </span>
             <button type="button" className="tp-btn tp-btn--danger" onClick={() => setConfirmDelete(true)}>
-              <Trash2 aria-hidden="true" />Delete
+              <Trash2 aria-hidden="true" />{translate("Delete")}
             </button>
           </section>
         </div>
@@ -297,9 +288,9 @@ export function SettingsPage({ role }) {
           toast.warning('Account not deleted', 'Demo mode: back to the home page.');
           navigate('/');
         }}
-        title="Delete account?"
-        text="On a real platform this would be final. Nothing is deleted in the demo."
-        confirmLabel="Delete"
+        title={translate("Delete account?")}
+        text={translate("On a real platform this would be final. Nothing is deleted in the demo.")}
+        confirmLabel={translate("Delete")}
       />
     </>
   );

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Check, CheckCircle2, Clock, Eye, Hourglass, Inbox, Undo2, X, XCircle } from 'lucide-react';
@@ -20,6 +21,7 @@ const quizText = (n) => (n === 0 ? 'no quizzes' : `${n} ${n === 1 ? 'quiz' : 'qu
 const missing = (r) => r.checklist.filter((c) => !c.ok);
 
 export function AdminCoursesPage() {
+  const { language, t: translate } = useLanguage();
   const toast = useToast();
   const { reviews, decideReview, session } = useAdminData();
   const [params] = useSearchParams();
@@ -62,27 +64,27 @@ export function AdminCoursesPage() {
   return (
     <>
       <PageHeader
-        title="Course approval"
-        description={<AdminMeta>Administrator · {count('pending') === 0 ? 'No courses waiting for review' : `${count('pending')} ${count('pending') === 1 ? 'course is' : 'courses are'} waiting for review`}</AdminMeta>}
+        title={translate("Course approval")}
+        description={<AdminMeta>{translate("Administrator ·")} {count('pending') === 0 ? translate("No courses waiting for review") : `${count('pending')} ${count('pending') === 1 ? 'course is' : 'courses are'} waiting for review`}</AdminMeta>}
       />
 
       <div className="adm-toolbar">
         <Tabs
-          label="Review status"
+          label={translate("Review status")}
           value={tab}
           onChange={setTab}
           items={[
-            { key: 'pending', label: 'Pending', count: count('pending') },
-            { key: 'published', label: 'Published', count: count('published') },
-            { key: 'returned', label: 'Returned', count: count('returned') },
-            { key: 'rejected', label: 'Rejected', count: count('rejected') },
+            { key: 'pending', label: translate("Pending"), count: count('pending') },
+            { key: 'published', label: translate("Published"), count: count('published') },
+            { key: 'returned', label: translate("Returned"), count: count('returned') },
+            { key: 'rejected', label: translate("Rejected"), count: count('rejected') },
           ]}
         />
         <Select
-          aria-label="Category"
+          aria-label={translate("Category")}
           value={category}
           onChange={(e) => setCategory(e.target.value )}
-          options={[{ value: 'all', label: 'All categories' }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+          options={[{ value: 'all', label: translate("All categories") }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
         />
       </div>
 
@@ -91,15 +93,15 @@ export function AdminCoursesPage() {
           <div className="adm-mini-stats">
             <div className="adm-mini-stat">
               <span className="list-row__icon t-sky"><Hourglass /></span>
-              <span><strong>{PLATFORM.reviewDays} days</strong><span>Average review time</span></span>
+              <span><strong>{PLATFORM.reviewDays} {translate("days")}</strong><span>{translate("Average review time")}</span></span>
             </div>
             <div className="adm-mini-stat">
               <span className="list-row__icon t-mint"><CheckCircle2 /></span>
-              <span><strong>{PLATFORM.approvedThisMonth + session.approved}</strong><span>Approved this month</span></span>
+              <span><strong>{PLATFORM.approvedThisMonth + session.approved}</strong><span>{translate("Approved this month")}</span></span>
             </div>
             <div className="adm-mini-stat">
               <span className="list-row__icon t-rose"><XCircle /></span>
-              <span><strong>{PLATFORM.rejectedThisMonth + session.rejected}</strong><span>Rejected this month</span></span>
+              <span><strong>{PLATFORM.rejectedThisMonth + session.rejected}</strong><span>{translate("Rejected this month")}</span></span>
             </div>
           </div>
 
@@ -107,8 +109,8 @@ export function AdminCoursesPage() {
             <Card>
               <EmptyState
                 icon={<Inbox size={24} />}
-                title={tab === 'pending' ? 'The queue is empty' : `No ${REVIEW_LABEL[tab].toLowerCase()} courses`}
-                text={category === 'all' ? 'New submissions from teachers will show up here.' : 'Try another category.'}
+                title={tab === 'pending' ? translate("The queue is empty") : `No ${REVIEW_LABEL[tab].toLowerCase()} courses`}
+                text={category === 'all' ? translate("New submissions from teachers will show up here.") : translate("Try another category.")}
               />
             </Card>
           ) : (
@@ -126,19 +128,19 @@ export function AdminCoursesPage() {
                   <span className={cx('adm-review__thumb', CATEGORY_TINT[r.category])} aria-hidden="true"><Icon /></span>
                   <div className="grow">
                     <h3>{r.title}</h3>
-                    <div className="adm-review__meta">{r.teacher} · {r.lessons} lessons · {quizText(r.quizzes)}</div>
+                    <div className="adm-review__meta">{r.teacher} · {r.lessons} {translate("lessons ·")} {quizText(r.quizzes)}</div>
                     <div className="row row--wrap" style={{ ['--gap' ]: '8px', marginTop: 8 }}>
-                      <Badge outline>{categoryName(r.category)}</Badge>
-                      {r.kind === 'update' && <Badge tone="info">Update</Badge>}
-                      <span className="tag"><Clock aria-hidden="true" />{relativeTime(r.status === 'pending' ? r.submittedAt : r.decidedAt ?? r.submittedAt)}</span>
+                      <Badge outline>{translate(categoryName(r.category))}</Badge>
+                      {r.kind === 'update' && <Badge tone="info">{translate("Update")}</Badge>}
+                      <span className="tag"><Clock aria-hidden="true" />{relativeTime(r.status === 'pending' ? r.submittedAt : r.decidedAt ?? r.submittedAt, language)}</span>
                     </div>
                   </div>
                   <div className="adm-review__actions" onClick={(e) => e.stopPropagation()}>
                     <Button variant="ghost" iconOnly icon={<Eye />} aria-label={`Preview ${r.title}`} onClick={() => setPreviewing(r)} />
                     {r.status === 'pending' ? (
                       <>
-                        <Button variant="secondary" size="sm" onClick={() => setRejecting(r)}>Reject</Button>
-                        <Button variant="primary" size="sm" icon={<Check />} onClick={() => approve(r)}>Approve</Button>
+                        <Button variant="secondary" size="sm" onClick={() => setRejecting(r)}>{translate("Reject")}</Button>
+                        <Button variant="primary" size="sm" icon={<Check />} onClick={() => approve(r)}>{translate("Approve")}</Button>
                       </>
                     ) : (
                       <ReviewBadge status={r.status} />
@@ -150,16 +152,16 @@ export function AdminCoursesPage() {
           )}
 
           {tab === 'pending' && recentlyPublished.length > 0 && (
-            <Card title="Recently approved" actions={<Button variant="ghost" size="sm" onClick={() => setTab('published')}>View all</Button>} padded={false}>
+            <Card title={translate("Recently approved")} actions={<Button variant="ghost" size="sm" onClick={() => setTab('published')}>{translate("View all")}</Button>} padded={false}>
               <div className="list">
                 {recentlyPublished.map((r) => (
                   <div key={r.id} className="list-row">
                     <span className="list-row__icon t-mint"><CheckCircle2 /></span>
                     <div className="grow">
                       <div className="list-row__title">{r.title}</div>
-                      <div className="list-row__sub">{r.kind === 'new' ? 'New course' : 'Update'} · {r.teacher}</div>
+                      <div className="list-row__sub">{r.kind === 'new' ? translate("New course") : translate("Update")} · {r.teacher}</div>
                     </div>
-                    <span className="xs muted nowrap">{relativeTime(r.decidedAt ?? r.submittedAt)}</span>
+                    <span className="xs muted nowrap">{relativeTime(r.decidedAt ?? r.submittedAt, language)}</span>
                   </div>
                 ))}
               </div>
@@ -196,42 +198,43 @@ export function AdminCoursesPage() {
         onClose={() => setConfirming(null)}
         onConfirm={() => confirming && publish(confirming.review, confirming.comment)}
         tone="warning"
-        title="Publish with open items?"
+        title={translate("Publish with open items?")}
         text={confirming ? `Not done yet: ${missing(confirming.review).map((c) => c.label.toLowerCase()).join(', ')}. You can publish now and ask the teacher to fix it later.` : ''}
-        confirmLabel="Publish anyway"
+        confirmLabel={translate("Publish anyway")}
       />
     </>
   );
 }
 
 function ReviewPanel({ review, onPublish, onReturn }) {
+  const { language, t: translate } = useLanguage();
   const [comment, setComment] = useState('');
   const [error, setError] = useState();
   const done = review.checklist.filter((c) => c.ok).length;
   const pending = review.status === 'pending';
 
   return (
-    <aside className="card adm-aside" aria-label="Course review">
+    <aside className="card adm-aside" aria-label={translate("Course review")}>
       <div className="card__body stack" style={{ ['--gap' ]: '18px', paddingTop: 20 }}>
         <div className="adm-panel-hero">
-          <small>{pending ? 'Reviewing' : REVIEW_LABEL[review.status]}</small>
+          <small>{pending ? translate("Reviewing") : REVIEW_LABEL[review.status]}</small>
           <strong>{review.title}</strong>
-          <small>{review.teacher} · {categoryName(review.category)} · {review.lessons} lessons</small>
+          <small>{review.teacher} · {translate(categoryName(review.category))} · {review.lessons} {translate("lessons")}</small>
           <div className="row row--between" style={{ margin: '14px 0 6px' }}>
-            <small>Readiness</small>
+            <small>{translate("Readiness")}</small>
             <strong style={{ margin: 0, fontSize: 'var(--fs-sm)' }}>{done} / {review.checklist.length}</strong>
           </div>
-          <ProgressBar value={(done / review.checklist.length) * 100} showValue={false} autoTone={false} label="Readiness" />
+          <ProgressBar value={(done / review.checklist.length) * 100} showValue={false} autoTone={false} label={translate("Readiness")} />
         </div>
 
         <div className="stack" style={{ ['--gap' ]: '12px' }}>
-          <h2 style={{ fontSize: 'var(--fs-md)' }}>Checklist</h2>
+          <h2 style={{ fontSize: 'var(--fs-md)' }}>{translate("Checklist")}</h2>
           <ul className="adm-checklist">
             {review.checklist.map((c) => (
               <li key={c.label}>
-                <span className={cx('adm-check', !c.ok && 'adm-check--missing')} aria-label={c.ok ? 'Done' : 'Missing'}>{c.ok ? <Check /> : <X />}</span>
+                <span className={cx('adm-check', !c.ok && 'adm-check--missing')} aria-label={c.ok ? translate("Done") : translate("Missing")}>{c.ok ? <Check /> : <X />}</span>
                 <span>
-                  <b>{c.label}</b>
+                  <b>{translate(c.label)}</b>
                   <small>{c.detail}</small>
                 </span>
               </li>
@@ -242,7 +245,7 @@ function ReviewPanel({ review, onPublish, onReturn }) {
         {pending ? (
           <>
             <Textarea
-              label="Comment for the teacher"
+              label={translate("Comment for the teacher")}
               rows={3}
               value={comment}
               onChange={(e) => {
@@ -250,7 +253,7 @@ function ReviewPanel({ review, onPublish, onReturn }) {
                 setError(undefined);
               }}
               error={error}
-              placeholder="For example: add a cover image and send the course again"
+              placeholder={translate("For example: add a cover image and send the course again")}
             />
             <div className="row" style={{ ['--gap' ]: '8px' }}>
               <Button
@@ -265,16 +268,16 @@ function ReviewPanel({ review, onPublish, onReturn }) {
                   onReturn(comment.trim());
                 }}
               >
-                Return
+                {translate("Return")}
               </Button>
-              <Button variant="primary" icon={<Check />} className="grow" onClick={() => onPublish(comment.trim())}>Publish</Button>
+              <Button variant="primary" icon={<Check />} className="grow" onClick={() => onPublish(comment.trim())}>{translate("Publish")}</Button>
             </div>
           </>
         ) : (
           <div className="stack" style={{ ['--gap' ]: '10px' }}>
             <div className="row row--between small">
               <ReviewBadge status={review.status} />
-              <span className="muted">{review.decidedAt ? formatDate(review.decidedAt) : ''}</span>
+              <span className="muted">{review.decidedAt ? formatDate(review.decidedAt, true, language) : ''}</span>
             </div>
             {review.comment && <Notice tone={review.status === 'rejected' ? 'danger' : 'neutral'}>{review.comment}</Notice>}
           </div>
@@ -285,6 +288,7 @@ function ReviewPanel({ review, onPublish, onReturn }) {
 }
 
 function PreviewModal({ review, onClose, onApprove }) {
+  const { language, t: translate } = useLanguage();
   if (!review) return null;
   return (
     <Modal
@@ -292,28 +296,28 @@ function PreviewModal({ review, onClose, onApprove }) {
       onClose={onClose}
       size="lg"
       title={review.title}
-      description={`${review.kind === 'new' ? 'New course' : 'Course update'} by ${review.teacher}, sent ${relativeTime(review.submittedAt)}`}
+      description={`${review.kind === 'new' ? 'New course' : 'Course update'} by ${review.teacher}, sent ${relativeTime(review.submittedAt, language)}`}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Close</Button>
-          {review.status === 'pending' && <Button variant="primary" icon={<Check />} onClick={() => onApprove(review)}>Approve</Button>}
+          <Button variant="secondary" onClick={onClose}>{translate("Close")}</Button>
+          {review.status === 'pending' && <Button variant="primary" icon={<Check />} onClick={() => onApprove(review)}>{translate("Approve")}</Button>}
         </>
       }
     >
       <div className="stack" style={{ ['--gap' ]: '18px' }}>
         <p className="secondary" style={{ margin: 0 }}>{review.description}</p>
         <dl className="kv" style={{ margin: 0 }}>
-          <dt>Category</dt>
-          <dd>{categoryName(review.category)}</dd>
-          <dt>Lessons</dt>
+          <dt>{translate("Category")}</dt>
+          <dd>{translate(categoryName(review.category))}</dd>
+          <dt>{translate("Lessons")}</dt>
           <dd>{review.lessons}</dd>
-          <dt>Quizzes</dt>
+          <dt>{translate("Quizzes")}</dt>
           <dd>{review.quizzes || '—'}</dd>
-          <dt>Status</dt>
+          <dt>{translate("Status")}</dt>
           <dd><ReviewBadge status={review.status} /></dd>
         </dl>
         <div className="stack" style={{ ['--gap' ]: '8px' }}>
-          <span className="adm-subhead">Modules</span>
+          <span className="adm-subhead">{translate("Modules")}</span>
           <ol className="small" style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
             {review.modules.map((m) => <li key={m}>{m}</li>)}
           </ol>
@@ -324,6 +328,7 @@ function PreviewModal({ review, onClose, onApprove }) {
 }
 
 function RejectModal({ review, onClose, onReject }) {
+  const { t: translate } = useLanguage();
   const [reason, setReason] = useState('');
   const [error, setError] = useState();
   if (!review) return null;
@@ -337,10 +342,10 @@ function RejectModal({ review, onClose, onReject }) {
       open
       onClose={close}
       title={`Reject "${review.title}"?`}
-      description="The teacher sees the reason. To ask for changes instead, use Return in the review panel."
+      description={translate("The teacher sees the reason. To ask for changes instead, use Return in the review panel.")}
       footer={
         <>
-          <Button variant="secondary" onClick={close}>Cancel</Button>
+          <Button variant="secondary" onClick={close}>{translate("Cancel")}</Button>
           <Button
             variant="danger"
             onClick={() => {
@@ -352,12 +357,12 @@ function RejectModal({ review, onClose, onReject }) {
               close();
             }}
           >
-            Reject course
+            {translate("Reject course")}
           </Button>
         </>
       }
     >
-      <Textarea label="Reason" rows={4} value={reason} onChange={(e) => { setReason(e.target.value); setError(undefined); }} error={error} required />
+      <Textarea label={translate("Reason")} rows={4} value={reason} onChange={(e) => { setReason(e.target.value); setError(undefined); }} error={error} required />
     </Modal>
   );
 }

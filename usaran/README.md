@@ -1,8 +1,8 @@
 # Ուսուցարան — Online Learning Management Platform (frontend)
 
-A complete, frontend-only interface for an online learning platform with separate **student**, **teacher** and **admin** environments. The interface language is Armenian; code and identifiers are in English.
+A complete, frontend-only interface for an online learning platform with separate **student**, **teacher** and **admin** environments. Choose English, Armenian or Russian in the public header or under **Settings → Language** in the demo. The browser remembers the selection. Course and lesson content is displayed in its original language.
 
-> This is a demonstration UI. There is no backend, database, API, or authentication. All data is mock data defined in `src/data`, and every change (submissions, grades, profile edits, course edits) lives only in component state and resets on page reload.
+> This is a demonstration UI. There is no backend, database, API, or authentication. Mock data in `src/data` seeds the app; changes made in the browser go to a shared store (`src/lib/store.js`). A few of them are saved in the browser's `localStorage` and survive a reload; everything else resets. See **Shared demo data** below.
 
 ## Run
 
@@ -70,11 +70,35 @@ src/
                           admin.css (admin pages, `adm-` classes)
 ```
 
+## Shared demo data
+
+The teacher and student views read the same records, so what one role does shows up for the other (switch roles with the toggle in the top bar).
+
+- `src/lib/store.js`: the store. Pages subscribe with `useLms()`.
+- `src/lib/lms.js`: every calculation both roles use: lesson completion, course progress, submissions and versions, quiz scoring, weighted grades, at-risk rules, deadlines with extensions, the gradebook and its CSV.
+
+| Kept in `localStorage` (same browser and site address) | This run only (resets on reload) |
+|---|---|
+| Published grades (by submission id) | Lesson completions and video progress |
+| Course settings: discussions, certificate, enrolment | Lesson notes |
+| Announcements | Lesson ↔ assignment/quiz links edited by the teacher |
+| Quizzes edited or created by the teacher, question bank | Quiz attempts (an unfinished attempt is kept in `sessionStorage` for the tab) |
+| Teacher scores for written quiz answers | Submissions, returns for revision, version history |
+| Individual deadline extensions | Questions to the teacher and lesson Q&A |
+| Gradebook weights | Weekly study goal, at-risk notifications |
+| The signed-in teacher | |
+
+Teachers: the demo signs in as Armen Sargsyan. To sign in as another teacher, open the avatar menu on any teacher page and pick **Sign in as another teacher**. Each teacher sees only their own courses. On a student's profile they see only the courses that student takes with them, and the grades, progress, last activity and study time from those courses. A student who takes none of their courses cannot be opened.
+
+To reset the saved part, clear the site's storage in the browser (keys start with `usaran:v1:`).
+
+Completion rules: a video completes after 90% of it has been played (the demo uses a short CC0 sample clip), a quiz lesson when its quiz is passed, an assignment lesson when the work is handed in; readings and resources are marked by hand.
+
 ## Routes
 
 Public: `/`, `/courses`, `/courses/:id`, `/about`, `/login`, `/register`
 
-Student: `/student/dashboard`, `/student/courses`, `/student/courses/:id/learn`, `/student/assignments`, `/student/assignments/:id`, `/student/quizzes`, `/student/quizzes/:id`, `/student/quizzes/:id/results`, `/student/grades`, `/student/progress`, `/student/profile`, `/student/settings`
+Student: `/student/dashboard`, `/student/courses`, `/student/courses/:id/learn`, `/student/assignments`, `/student/assignments/:id`, `/student/quizzes`, `/student/quizzes/:id`, `/student/quizzes/:id/results`, `/student/grades`, `/student/progress`, `/student/calendar`, `/student/courses/:id/certificate`, `/student/profile`, `/student/settings`
 
 Teacher: `/teacher/dashboard`, `/teacher/courses`, `/teacher/courses/create`, `/teacher/courses/:id`, `/teacher/courses/:id/edit`, `/teacher/courses/:id/content`, `/teacher/assignments`, `/teacher/assignments/:id/submissions`, `/teacher/quizzes`, `/teacher/quizzes/:id/edit` (use `new` as the id for a new quiz), `/teacher/students`, `/teacher/students/:id`, `/teacher/grading`, `/teacher/reports`, `/teacher/profile`, `/teacher/settings`
 

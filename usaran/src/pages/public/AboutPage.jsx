@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -59,6 +60,7 @@ const FAQ = [
 ];
 
 export function AboutPage() {
+  const { t: translate } = useLanguage();
   const { hash } = useLocation();
 
   useEffect(() => {
@@ -80,30 +82,30 @@ export function AboutPage() {
       <div className="pub-wrap pub-about">
         {/* Photo hero */}
         <section className="pub-ahero">
-          <img src={SCENES.teacher} alt="An instructor teaching in a lecture hall" />
+          <img src={SCENES.teacher} alt={translate("An instructor teaching in a lecture hall")} />
           <div className="pub-ahero__scrim" aria-hidden="true" />
           <div className="pub-ahero__inner">
-            <Link to="/" className="pub-glass pub-glass--link"><ArrowLeft aria-hidden="true" />Home</Link>
+            <Link to="/" className="pub-glass pub-glass--link"><ArrowLeft aria-hidden="true" />{translate("Home")}</Link>
             <div className="pub-ahero__copy">
-              <h1>Learn and teach</h1>
+              <h1>{translate("Learn and teach")}</h1>
               <div className="pub-chips">
                 {HERO_CHIPS.map((h) => (
-                  <span key={h.label} className="pub-glass pub-glass--lg"><h.icon aria-hidden="true" />{h.label}</span>
+                  <span key={h.label} className="pub-glass pub-glass--lg"><h.icon aria-hidden="true" />{translate(h.label)}</span>
                 ))}
               </div>
             </div>
-            <Link to="/courses" className="pub-btn pub-btn--light pub-btn--md">Browse courses<ArrowRight aria-hidden="true" /></Link>
+            <Link to="/courses" className="pub-btn pub-btn--light pub-btn--md">{translate("Browse courses")}<ArrowRight aria-hidden="true" /></Link>
           </div>
         </section>
 
         {/* Big numbers */}
-        <section aria-label="LearnSpace in numbers" className="pub-grid pub-grid--230">
+        <section aria-label={translate("LearnSpace in numbers")} className="pub-grid pub-grid--230">
           {stats.map((s) => (
             <div key={s.label} className="pub-stat">
               <span className="pub-ibox pub-ibox--56" aria-hidden="true"><s.icon /></span>
               <span className="pub-stat__text">
                 <span className="pub-stat__value tabular">{s.value}{s.unit && <span>{s.unit}</span>}</span>
-                <span className="pub-stat__label">{s.label}</span>
+                <span className="pub-stat__label">{translate(s.label)}</span>
               </span>
             </div>
           ))}
@@ -111,14 +113,14 @@ export function AboutPage() {
 
         {/* Values */}
         <section aria-labelledby="values-h" className="pub-section">
-          <h2 id="values-h" className="pub-h2 pub-h2--sm">What we stand for</h2>
+          <h2 id="values-h" className="pub-h2 pub-h2--sm">{translate("What we stand for")}</h2>
           <div className="pub-grid pub-grid--300">
             {VALUES.map((v) => (
               <div key={v.tag} className="pub-value">
                 <span className="pub-ibox pub-ibox--72" aria-hidden="true"><v.icon /></span>
                 <span className="pub-value__text">
-                  <span className="pub-value__tag">{v.tag}</span>
-                  <b>{v.title}</b>
+                  <span className="pub-value__tag">{translate(v.tag)}</span>
+                  <b>{translate(v.title)}</b>
                 </span>
               </div>
             ))}
@@ -134,18 +136,18 @@ export function AboutPage() {
                 <span className="pub-tile__scrim" aria-hidden="true" />
                 <span className="pub-side__title">
                   <span className="pub-ibox pub-ibox--white" aria-hidden="true"><g.icon /></span>
-                  <b>{g.title}</b>
+                  <b>{translate(g.title)}</b>
                 </span>
               </div>
               <div className="pub-side__body">
                 {g.items.map((it) => (
                   <div key={it.label} className="pub-side__item">
                     <span className="pub-ibox pub-ibox--white pub-ibox--44" aria-hidden="true"><it.icon /></span>
-                    <b>{it.label}</b>
+                    <b>{translate(it.label)}</b>
                     <Check className="pub-side__check" aria-hidden="true" />
                   </div>
                 ))}
-                <Link to={g.to} className="pub-btn pub-btn--dark pub-btn--sm"><Play aria-hidden="true" />{g.btn}</Link>
+                <Link to={g.to} className="pub-btn pub-btn--dark pub-btn--sm"><Play aria-hidden="true" />{translate(g.btn)}</Link>
               </div>
             </div>
           ))}
@@ -153,7 +155,7 @@ export function AboutPage() {
 
         {/* Team */}
         <section aria-labelledby="team-h" className="pub-section">
-          <h2 id="team-h" className="pub-h2 pub-h2--sm">Our teachers</h2>
+          <h2 id="team-h" className="pub-h2 pub-h2--sm">{translate("Our teachers")}</h2>
           <div className="pub-grid pub-grid--190">
             {teachers.map((t) => {
               const name = fullName(t);
@@ -169,7 +171,7 @@ export function AboutPage() {
                   )}
                   <span className="pub-member__text">
                     <b>{name}</b>
-                    <span className="pub-chip pub-chip--sm"><RoleIcon aria-hidden="true" />{(t.title ?? 'Teacher').split(',')[0]}</span>
+                    <span className="pub-chip pub-chip--sm"><RoleIcon aria-hidden="true" />{translate((t.title ?? 'Teacher').split(',')[0])}</span>
                   </span>
                 </div>
               );
@@ -179,12 +181,12 @@ export function AboutPage() {
 
         {/* Good to know */}
         <section id="faq" aria-labelledby="faq-h" className="pub-section">
-          <h2 id="faq-h" className="pub-h2 pub-h2--sm">Good to know</h2>
+          <h2 id="faq-h" className="pub-h2 pub-h2--sm">{translate("Good to know")}</h2>
           <div className="pub-grid pub-grid--200 pub-faq">
             {FAQ.map((f) => (
               <div key={f.title} className="pub-fact">
                 <span className="pub-ibox pub-ibox--48" aria-hidden="true"><f.icon /></span>
-                <b>{f.title}</b>
+                <b>{translate(f.title)}</b>
               </div>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, FlaskConical, Info, XCircle, BookOpen } from 'lucide-react';
@@ -58,8 +59,9 @@ export function PageHeader({ title, description, actions, breadcrumbs }) {
 /* ---------- Breadcrumbs ---------- */
 
 export function Breadcrumbs({ items }) {
+  const { t: translate } = useLanguage();
   return (
-    <nav aria-label="Breadcrumbs" className="breadcrumbs">
+    <nav aria-label={translate("Breadcrumbs")} className="breadcrumbs">
       {items.map((c, i) => (
         <span key={i} className="row" style={{ ['--gap' ]: '4px' }}>
           {i > 0 && <ChevronRight aria-hidden="true" />}
@@ -73,12 +75,13 @@ export function Breadcrumbs({ items }) {
 /* ---------- Tabs ---------- */
 
 export function Tabs({ items, value, onChange, label = "Sections" }) {
+  const { t: translate } = useLanguage();
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    <div className="tabs" role="tablist" aria-label={translate(label)}>
       {items.map((t) => (
         <button key={t.key} type="button" role="tab" className="tabs__tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}>
           {t.icon && <span className="tabs__icon" aria-hidden="true">{t.icon}</span>}
-          {t.label}
+          {translate(t.label)}
           {t.count !== undefined && <span className="tabs__count">{t.count}</span>}
         </button>
       ))}
@@ -89,11 +92,12 @@ export function Tabs({ items, value, onChange, label = "Sections" }) {
 /* ---------- Segmented ---------- */
 
 export function Segmented({ items, value, onChange, label }) {
+  const { t: translate } = useLanguage();
   return (
-    <div className="segmented" role="group" aria-label={label}>
+    <div className="segmented" role="group" aria-label={translate(label)}>
       {items.map((t) => (
         <button key={t.key} type="button" aria-pressed={value === t.key} onClick={() => onChange(t.key)}>
-          {t.label}
+          {translate(t.label)}
         </button>
       ))}
     </div>
@@ -103,17 +107,18 @@ export function Segmented({ items, value, onChange, label }) {
 /* ---------- Pagination ---------- */
 
 export function Pagination({ page, pageCount, onChange, total, pageSize }) {
+  const { t: translate } = useLanguage();
   if (pageCount <= 1) return null;
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1);
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <nav className="pagination" aria-label={translate("Pagination")}>
       {total !== undefined && pageSize ? (
-        <span className="small muted">Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)}: {total} total</span>
+        <span className="small muted">{translate("Showing")} {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)}: {total} {translate("total")}</span>
       ) : (
         <span />
       )}
       <div className="pagination__pages">
-        <button type="button" className="pagination__btn" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label="Previous page">
+        <button type="button" className="pagination__btn" onClick={() => onChange(page - 1)} disabled={page === 1} aria-label={translate("Previous page")}>
           <ChevronLeft />
         </button>
         {pages.map((p) => (
@@ -121,7 +126,7 @@ export function Pagination({ page, pageCount, onChange, total, pageSize }) {
             {p}
           </button>
         ))}
-        <button type="button" className="pagination__btn" onClick={() => onChange(page + 1)} disabled={page === pageCount} aria-label="Next page">
+        <button type="button" className="pagination__btn" onClick={() => onChange(page + 1)} disabled={page === pageCount} aria-label={translate("Next page")}>
           <ChevronRight />
         </button>
       </div>
@@ -145,10 +150,11 @@ export function Notice({ tone = 'info', children, className }) {
 
 /** Small marker distinguishing illustrative numbers from real analytics. */
 export function DemoFlag({ text = "Sample data" }) {
+  const { t: translate } = useLanguage();
   return (
-    <span className="demo-flag" title="These figures are illustrative and do not represent real analytics">
+    <span className="demo-flag" title={translate("These figures are illustrative and do not represent real analytics")}>
       <FlaskConical aria-hidden="true" />
-      {text}
+      {translate(text)}
     </span>
   );
 }

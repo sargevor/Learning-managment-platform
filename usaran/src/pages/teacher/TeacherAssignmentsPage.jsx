@@ -1,10 +1,10 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Check, ChevronRight, ClipboardList, Clock, Ellipsis, FilePlus, Inbox, Layers, Lock, Pencil, Presentation, Search, SquareCheckBig, Trash2, Users } from 'lucide-react';
 
-import { submissionsFor, teacherAssignments } from '../../data/assignments';
 import { getCourse } from '../../data/courses';
-import { studentsInCourse, teacherCourses } from '../../data/teacherView';
+import { getTeacherAssignments, getTeacherCourses } from '../../data/teacherView';
 import { fullName, getUser } from '../../data/users';
 import { useToast } from '../../context/ToastContext';
 import { ShellTitle } from '../../components/layout/AppShell';
@@ -15,21 +15,25 @@ import { Avatar, EmptyState } from '../../components/ui/Misc';
 import { ConfirmDialog, Dropdown, Modal } from '../../components/ui/Overlay';
 import { DateBlock } from '../../components/ui/Visual';
 import { cx, daysUntil } from '../../lib/format';
+import { enrolledStudentIds, submissionRows, useLms } from '../../lib/lms';
 
-const empty = () => ({ id: '', courseId: teacherCourses[0].id, title: '', summary: '', instructions: [], requirements: [], dueDate: '2026-10-30T23:59', maxScore: 100, allowFiles: true, createdAt: '2026-10-15' });
+const empty = () => ({ id: '', courseId: getTeacherCourses()[0].id, title: '', summary: '', instructions: [], requirements: [], dueDate: '2026-10-30T23:59', maxScore: 100, allowFiles: true, createdAt: '2026-10-15' });
 
-/** Hand-in numbers for one assignment, from the class submissions. */
-function classStats(a) {
-  const handed = submissionsFor(a.id).filter((s) => s.status !== 'draft');
+/** Hand-in numbers for one assignment, from the shared store (lib/lms submissionRows). */
+function classStats(a, allRows) {
+  const handed = allRows.filter((r) => r.assignment.id === a.id).map((r) => r.submission);
   const ids = new Set(handed.map((s) => s.studentId));
-  const missing = studentsInCourse(a.courseId).filter((s) => !ids.has(s.userId) && s.userId !== 's1').length;
+  const missing = enrolledStudentIds(a.courseId).filter((sid) => !ids.has(sid)).length;
   return { handed, total: handed.length + missing, toGrade: handed.filter((s) => s.status === 'submitted').length };
 }
 
 export function TeacherAssignmentsPage() {
+  const { t: translate } = useLanguage();
+  useLms();
+  const allRows = submissionRows();
   const [params, setParams] = useSearchParams();
   const toast = useToast();
-  const [list, setList] = useState(teacherAssignments);
+  const [list, setList] = useState(getTeacherAssignments);
   const [course, setCourse] = useState('all');
   const [state, setState] = useState('all');
   const [q, setQ] = useState('');
@@ -77,7 +81,7 @@ export function TeacherAssignmentsPage() {
     closeForm();
   };
 
-  const chipCourses = teacherCourses.filter((c) => c.id === course || list.some((a) => a.courseId === c.id));
+  const chipCourses = getTeacherCourses().filter((c) => c.id === course || list.some((a) => a.courseId === c.id));
   const open = rows.filter((a) => daysUntil(a.dueDate) >= 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const closed = rows.filter((a) => daysUntil(a.dueDate) < 0).sort((a, b) => b.dueDate.localeCompare(a.dueDate));
   const groups = [
@@ -88,21 +92,21 @@ export function TeacherAssignmentsPage() {
   return (
     <div className="tw-page">
       <ShellTitle
-        title="Tasks"
+        title={translate("Tasks")}
         meta={
           <>
             <Presentation aria-hidden="true" />
-            <b>{teacherCourses.length} courses</b>
+            <b>{getTeacherCourses().length} {translate("courses")}</b>
             <span className="tw-dot" aria-hidden="true" />
             {todayLabel()}
           </>
         }
       />
 
-      <section className="tw-toolbar" aria-label="Filters">
-        <div className="tw-chipbar" role="group" aria-label="Course">
+      <section className="tw-toolbar" aria-label={translate("Filters")}>
+        <div className="tw-chipbar" role="group" aria-label={translate("Course")}>
           <button type="button" className="tw-fchip" aria-pressed={course === 'all'} onClick={() => setCourse('all')}>
-            <Layers aria-hidden="true" />All<span className="tw-fchip__n">{list.length}</span>
+            <Layers aria-hidden="true" />{translate("All")}<span className="tw-fchip__n">{list.length}</span>
           </button>
           {chipCourses.map((c) => (
             <button key={c.id} type="button" className="tw-fchip" aria-pressed={course === c.id} onClick={() => setCourse(c.id)} title={c.title}>
@@ -114,37 +118,37 @@ export function TeacherAssignmentsPage() {
         </div>
         <label className="tw-search">
           <Search aria-hidden="true" />
-          <input type="search" aria-label="Search tasks" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input type="search" aria-label={translate("Search tasks")} placeholder={translate("Search")} value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
-        <div className="tw-seg" role="tablist" aria-label="Status">
+        <div className="tw-seg" role="tablist" aria-label={translate("Status")}>
           {(['all', 'open', 'closed'] ).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={state === k} onClick={() => setState(k)}>
-              {k === 'all' ? 'All' : k === 'open' ? 'Open' : 'Closed'}
+              {k === 'all' ? translate("All") : k === 'open' ? translate("Open") : translate("Closed")}
             </button>
           ))}
         </div>
         <button type="button" className="tw-btn tw-btn--primary" onClick={() => openForm()}>
-          <FilePlus aria-hidden="true" />New task
+          <FilePlus aria-hidden="true" />{translate("New task")}
         </button>
       </section>
 
       {groups.length === 0 && (
         <div className="tw-card">
-          <EmptyState icon={<ClipboardList size={24} />} title="No tasks found" action={<Button variant="secondary" icon={<FilePlus />} onClick={() => openForm()}>New task</Button>} />
+          <EmptyState icon={<ClipboardList size={24} />} title={translate("No tasks found")} action={<Button variant="secondary" icon={<FilePlus />} onClick={() => openForm()}>{translate("New task")}</Button>} />
         </div>
       )}
 
       {groups.map((g) => (
-        <section key={g.key} className="tw-group" aria-label={`${g.title} tasks`}>
+        <section key={g.key} className="tw-group" aria-label={`${translate(g.title)} tasks`}>
           <h2 className="tw-h2">
             <span className="tw-h2__icon">{g.icon}</span>
-            {g.title}
+            {translate(g.title)}
             <span className="tw-h2__n">{g.rows.length}</span>
           </h2>
           <div className="tw-rows">
             {g.rows.map((a) => {
               const isClosed = g.key === 'closed';
-              const st = classStats(a);
+              const st = classStats(a, allRows);
               const faces = st.handed.slice(0, 3).map((s) => fullName(getUser(s.studentId)));
               const more = st.handed.length - faces.length;
               const pct = st.total ? Math.round((st.handed.length / st.total) * 100) : 0;
@@ -159,7 +163,7 @@ export function TeacherAssignmentsPage() {
                       <span className="tw-arow__sub">
                         <span className="tw-ell">{getCourse(a.courseId)?.title}</span>
                         <span className="tw-dot" aria-hidden="true" />
-                        <span className="tw-nowrap">{a.maxScore} pts</span>
+                        <span className="tw-nowrap">{a.maxScore} {translate("pts")}</span>
                       </span>
                     </span>
                   </span>
@@ -167,20 +171,20 @@ export function TeacherAssignmentsPage() {
                     <DateBlock date={a.dueDate} />
                   </span>
                   <span className="tw-arow__sub-count">
-                    <span className="tw-arow__count"><b>{st.handed.length}/{st.total}</b><span>submitted</span></span>
+                    <span className="tw-arow__count"><b>{st.handed.length}/{st.total}</b><span>{translate("submitted")}</span></span>
                     <span className="tw-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>
                   </span>
                   <span className="tw-arow__state">
                     {st.toGrade > 0 && (
-                      <span className="tw-pill tw-pill--blue"><SquareCheckBig aria-hidden="true" />{st.toGrade} to grade</span>
+                      <span className="tw-pill tw-pill--blue"><SquareCheckBig aria-hidden="true" />{st.toGrade} {translate("to grade")}</span>
                     )}
                     {st.toGrade === 0 && isClosed && st.handed.length > 0 && (
-                      <span className="tw-pill tw-pill--soft"><Check aria-hidden="true" />Graded</span>
+                      <span className="tw-pill tw-pill--soft"><Check aria-hidden="true" />{translate("Graded")}</span>
                     )}
                   </span>
                   <span className="tw-arow__faces">
                     {st.handed.length === 0 ? (
-                      <span className="tw-none"><Users aria-hidden="true" />None yet</span>
+                      <span className="tw-none"><Users aria-hidden="true" />{translate("None yet")}</span>
                     ) : (
                       <span className="tw-faces">
                         {faces.map((n, i) => <Avatar key={`${n}-${i}`} name={n} size={34} />)}
@@ -192,10 +196,10 @@ export function TeacherAssignmentsPage() {
                     <Dropdown trigger={({ toggle, open: isOpen }) => <button type="button" className="tw-iconbtn" onClick={toggle} aria-expanded={isOpen} aria-label={`Actions: ${a.title}`}><Ellipsis aria-hidden="true" /></button>}>
                       {(close) => (
                         <>
-                          <Link className="dropdown__item" to={`/teacher/assignments/${a.id}/submissions`} onClick={close}><Inbox />Submissions</Link>
-                          <button type="button" className="dropdown__item" onClick={() => { openForm(a); close(); }}><Pencil />Edit</button>
+                          <Link className="dropdown__item" to={`/teacher/assignments/${a.id}/submissions`} onClick={close}><Inbox />{translate("Submissions")}</Link>
+                          <button type="button" className="dropdown__item" onClick={() => { openForm(a); close(); }}><Pencil />{translate("Edit")}</button>
                           <div className="dropdown__sep" />
-                          <button type="button" className="dropdown__item dropdown__item--danger" onClick={() => { setToDelete(a); close(); }}><Trash2 />Delete</button>
+                          <button type="button" className="dropdown__item dropdown__item--danger" onClick={() => { setToDelete(a); close(); }}><Trash2 />{translate("Delete")}</button>
                         </>
                       )}
                     </Dropdown>
@@ -212,28 +216,28 @@ export function TeacherAssignmentsPage() {
         open={!!form}
         onClose={closeForm}
         size="lg"
-        title={form?.a.id ? 'Edit task' : 'New task'}
+        title={form?.a.id ? translate("Edit task") : translate("New task")}
         footer={
           <>
-            <Button variant="secondary" onClick={closeForm}>Cancel</Button>
-            <Button icon={<Check />} onClick={save}>{form?.a.id ? 'Save' : 'Create'}</Button>
+            <Button variant="secondary" onClick={closeForm}>{translate("Cancel")}</Button>
+            <Button icon={<Check />} onClick={save}>{form?.a.id ? translate("Save") : translate("Create")}</Button>
           </>
         }
       >
         {form && (
           <div className="stack" style={{ ['--gap' ]: '16px' }}>
             <div className="grid grid-2" style={{ ['--gap' ]: '14px' }}>
-              <Select label="Course" value={form.a.courseId} onChange={(e) => setA({ courseId: e.target.value })} options={teacherCourses.map((c) => ({ value: c.id, label: c.title }))} />
-              <Input label="Title" required value={form.a.title} onChange={(e) => setA({ title: e.target.value })} error={errors.title} />
+              <Select label={translate("Course")} value={form.a.courseId} onChange={(e) => setA({ courseId: e.target.value })} options={getTeacherCourses().map((c) => ({ value: c.id, label: c.title }))} />
+              <Input label={translate("Title")} required value={form.a.title} onChange={(e) => setA({ title: e.target.value })} error={errors.title} />
             </div>
-            <Textarea label="Summary" rows={2} value={form.a.summary} onChange={(e) => setA({ summary: e.target.value })} style={{ minHeight: 64 }} />
-            <Textarea label="Steps" required rows={4} value={form.instructions} onChange={(e) => setForm({ ...form, instructions: e.target.value })} error={errors.instructions} hint="One per line" />
-            <Textarea label="Requirements" rows={3} value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} hint="One per line" style={{ minHeight: 80 }} />
+            <Textarea label={translate("Summary")} rows={2} value={form.a.summary} onChange={(e) => setA({ summary: e.target.value })} style={{ minHeight: 64 }} />
+            <Textarea label={translate("Steps")} required rows={4} value={form.instructions} onChange={(e) => setForm({ ...form, instructions: e.target.value })} error={errors.instructions} hint={translate("One per line")} />
+            <Textarea label={translate("Requirements")} rows={3} value={form.requirements} onChange={(e) => setForm({ ...form, requirements: e.target.value })} hint={translate("One per line")} style={{ minHeight: 80 }} />
             <div className="grid grid-2" style={{ ['--gap' ]: '14px' }}>
-              <Input label="Deadline" type="datetime-local" required value={form.a.dueDate} onChange={(e) => setA({ dueDate: e.target.value })} error={errors.dueDate} />
-              <Input label="Max score" type="number" min={1} max={1000} required value={form.a.maxScore} onChange={(e) => setA({ maxScore: Number(e.target.value) })} error={errors.maxScore} />
+              <Input label={translate("Deadline")} type="datetime-local" required value={form.a.dueDate} onChange={(e) => setA({ dueDate: e.target.value })} error={errors.dueDate} />
+              <Input label={translate("Max score")} type="number" min={1} max={1000} required value={form.a.maxScore} onChange={(e) => setA({ maxScore: Number(e.target.value) })} error={errors.maxScore} />
             </div>
-            <Checkbox label="Allow files" checked={form.a.allowFiles} onChange={(e) => setA({ allowFiles: e.target.checked })} />
+            <Checkbox label={translate("Allow files")} checked={form.a.allowFiles} onChange={(e) => setA({ allowFiles: e.target.checked })} />
           </div>
         )}
       </Modal>
@@ -246,9 +250,9 @@ export function TeacherAssignmentsPage() {
           setList((l) => l.filter((a) => a.id !== toDelete.id));
           toast.success('Task deleted', 'Changes are kept only on this page.');
         }}
-        title="Delete this task?"
-        text={toDelete ? `${toDelete.title} and its ${submissionsFor(toDelete.id).length} submissions will be removed.` : ''}
-        confirmLabel="Delete"
+        title={translate("Delete this task?")}
+        text={toDelete ? `${toDelete.title} and its ${allRows.filter((r) => r.assignment.id === toDelete.id).length} submissions will be removed.` : ''}
+        confirmLabel={translate("Delete")}
       />
     </div>
   );

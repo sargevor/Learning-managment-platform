@@ -167,6 +167,32 @@ export const quizzes = [
       ['single', "With a LEFT JOIN, unmatched rows from the left table are:", ["Omitted", "Returned with NULL values for the right table", "Reported as an error", "Duplicated"], [1], 1],
     ]),
   },
+  {
+    /* Uses every question type: true/false, short text, number and a long answer graded by the teacher. */
+    id: 'q-react-hooks',
+    courseId: 'react',
+    title: "Hooks in Practice",
+    description: "True/false, short answers, a number and one written answer.",
+    instructions: [
+      ...standardInstructions.slice(0, 2),
+      "Short answers are checked against accepted answers; letter case does not matter.",
+      "Your teacher grades the written answer, so the final score appears after review.",
+    ],
+    timeLimitMin: 20,
+    attemptsAllowed: 2,
+    passPercent: 60,
+    dueDate: '2026-10-27T23:59',
+    status: 'published',
+    reveal: 'deadline',
+    shuffle: true,
+    questions: [
+      { id: 'rh-q1', kind: 'truefalse', text: "useEffect runs after the browser has painted the screen.", options: [{ id: 'rh-q1-t', text: 'True' }, { id: 'rh-q1-f', text: 'False' }], correct: ['rh-q1-t'], points: 1, explanation: "Effects run after paint; useLayoutEffect runs before it." },
+      { id: 'rh-q2', kind: 'short', text: "Which hook returns a mutable object whose .current value survives re-renders?", accepted: ['useRef', 'React.useRef'], points: 1, explanation: "useRef keeps the same object for the component's whole lifetime." },
+      { id: 'rh-q3', kind: 'numeric', text: "A component calls setCount(c => c + 1) three times in one click handler, starting from 0. What is count after the next render?", answer: 3, tolerance: 0, points: 2, explanation: "Updater functions are queued and applied in order: 0 → 1 → 2 → 3." },
+      { id: 'rh-q4', kind: 'single', text: "Which dependency array makes an effect run only once after mounting?", options: [{ id: 'rh-q4-o1', text: 'No array' }, { id: 'rh-q4-o2', text: '[]' }, { id: 'rh-q4-o3', text: '[props]' }], correct: ['rh-q4-o2'], points: 1 },
+      { id: 'rh-q5', kind: 'long', text: "Explain when you would move state into a custom hook, with a short example from your own project.", points: 5, explanation: "A good answer names the repeated logic, shows the hook's inputs and outputs, and explains what the components no longer need to know." },
+    ],
+  },
 ];
 
 export function getQuiz(id) {

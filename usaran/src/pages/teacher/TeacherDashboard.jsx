@@ -1,23 +1,24 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, BookOpen, Check, ChevronRight, CircleAlert, ClipboardList, FileQuestionMark, Plus, Presentation, Send,
   SquareCheckBig, Star, Target, Users, Video,
 } from 'lucide-react';
 
-import { shortTitle, teacherCourses, teacherSubmissionRows } from '../../data/teacherView';
-import { coursePerformance, recentActivity, studentRecords } from '../../data/analytics';
+import { shortTitle, getTeacherCourses } from '../../data/teacherView';
+import { recentActivity } from '../../data/analytics';
+import { coursePerformance, studentRecords, submissionRows, teacherCourseIds, useLms } from '../../lib/lms';
 import { getCourse } from '../../data/courses';
 import { fullName, getUser } from '../../data/users';
 import { useDemoSession } from '../../context/DemoSession';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { StatCard } from '../../components/ui/StatCard';
 import { IconBox } from '../../components/ui/Visual';
+import { DemoFlag } from '../../components/ui/Misc';
+import { reasonSummary } from './TeacherStudentsPage';
 import { CATEGORY_ICONS, photoFor } from '../../lib/visual';
 import { average, cx, formatNumber, TODAY } from '../../lib/format';
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const todayLabel = () => `${WEEKDAYS[TODAY.getDay()]}, ${TODAY.getDate()} ${MONTHS[TODAY.getMonth()]}`;
 
 /** Short "ago" chip text: 40 min, 2 h, 1 d. */
 function ago(v) {
@@ -54,11 +55,13 @@ const ACTIVITY_WHAT = {
 };
 
 export function TeacherDashboard() {
+  const { t: translate, language } = useLanguage();
+  useLms();
   const { teacher } = useDemoSession();
-  const pending = teacherSubmissionRows().filter((r) => r.submission.status === 'submitted');
-  const published = teacherCourses.filter((c) => c.status === 'published');
+  const pending = submissionRows().filter((r) => r.submission.status === 'submitted');
+  const published = getTeacherCourses().filter((c) => c.status === 'published');
   const totalStudents = published.reduce((n, c) => n + c.enrolled, 0);
-  const rated = teacherCourses.filter((c) => c.rating > 0);
+  const rated = getTeacherCourses().filter((c) => c.rating > 0);
   const rating = rated.length ? rated.reduce((n, c) => n + c.rating, 0) / rated.length : 0;
 
   // Grading hero: unique students waiting + per-task queue.
@@ -68,37 +71,40 @@ export function TeacherDashboard() {
   pending.forEach((r) => byTask.set(r.assignment.id, { a: r.assignment, course: r.course, n: (byTask.get(r.assignment.id)?.n ?? 0) + 1 }));
   const queue = [...byTask.values()].sort((x, y) => y.n - x.n).slice(0, 3);
 
-  const perf = coursePerformance.map((p) => ({ ...p, course: getCourse(p.courseId) }));
+  // Computed from lesson-completion records and saved grades (T3).
+  const perf = coursePerformance().map((p) => ({ ...p, course: getCourse(p.courseId) }));
   const lead = [...perf].sort((a, b) => b.avgAssignment + b.avgQuiz - (a.avgAssignment + a.avgQuiz))[0];
   const lag = [...perf].sort((a, b) => a.completionRate - b.completionRate)[0];
-  const atRisk = studentRecords.filter((s) => s.status === 'at-risk');
+  const atRisk = studentRecords().filter((s) => s.status === 'at-risk');
+  const mine = teacherCourseIds();
+  const activity = recentActivity.filter((e) => mine.includes(e.courseId));
 
   const create = [
     { label: 'New course', icon: BookOpen, to: '/teacher/courses/create' },
     { label: 'New task', icon: ClipboardList, to: '/teacher/assignments?new=1' },
     { label: 'New quiz', icon: FileQuestionMark, to: '/teacher/quizzes/new/edit' },
-    { label: 'New lesson', icon: Video, to: `/teacher/courses/${teacherCourses[0]?.id}/content` },
+    { label: 'New lesson', icon: Video, to: `/teacher/courses/${getTeacherCourses()[0]?.id}/content` },
   ];
 
   return (
     <div className="tc-page">
       <ShellTitle
-        title={`Good morning, ${teacher.firstName}`}
-        meta={<><Presentation aria-hidden="true" /><b>{teacherCourses.length} courses</b><span className="tc-dot" aria-hidden="true" />{todayLabel()}</>}
+        title={translate("Good morning, {name}", { name: teacher.firstName })}
+        meta={<><Presentation aria-hidden="true" /><b>{getTeacherCourses().length} {translate("courses")}</b><span className="tc-dot" aria-hidden="true" />{new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long" }).format(TODAY)}</>}
       />
 
       <section className="tc-hero-row">
         <div className="tc-queue">
           <div className="tc-queue__main">
-            <div className="tc-queue__kicker"><SquareCheckBig aria-hidden="true" />Grading queue</div>
-            <div className="tc-queue__count"><b>{pending.length}</b><span>to grade</span></div>
+            <div className="tc-queue__kicker"><SquareCheckBig aria-hidden="true" />{translate("Grading queue")}</div>
+            <div className="tc-queue__count"><b>{pending.length}</b><span>{translate("to grade")}</span></div>
             {faces.length > 0 && (
               <div className="tc-faces">
                 {faces.map((s) => <Face key={s.id} name={fullName(s)} />)}
                 {waiting.length > faces.length && <span className="tc-face tc-face--more">+{waiting.length - faces.length}</span>}
               </div>
             )}
-            <Link to="/teacher/grading" className="tc-pill tc-pill--white">Start grading<ArrowRight aria-hidden="true" /></Link>
+            <Link to="/teacher/grading" className="tc-pill tc-pill--white">{translate("Start grading")}<ArrowRight aria-hidden="true" /></Link>
           </div>
           <div className="tc-queue__list">
             {queue.map(({ a, course, n }) => {
@@ -121,28 +127,28 @@ export function TeacherDashboard() {
           {create.map(({ label, icon: Icon, to }) => (
             <Link key={label} to={to} className="tc-create__tile v-lift">
               <IconBox icon={<Icon />} size="lg" />
-              <span>{label}</span>
+              <span>{translate(label)}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      <section aria-label="Summary" className="tc-stats">
-        <StatCard label="Courses" value={teacherCourses.length} icon={<BookOpen />} to="/teacher/courses" />
-        <StatCard label="Students" value={formatNumber(totalStudents)} icon={<Users />} trend="+214" to="/teacher/students" />
-        <StatCard label="Average result" value={average(perf.map((p) => p.avgAssignment))} unit="%" icon={<Target />} trend="+3%" to="/teacher/reports" />
-        <StatCard label="Course rating" value={rating.toFixed(1)} icon={<Star />} to="/teacher/reports" />
+      <section aria-label={translate("Summary")} className="tc-stats">
+        <StatCard label={translate("Courses")} value={getTeacherCourses().length} icon={<BookOpen />} to="/teacher/courses" />
+        <StatCard label={translate("Students")} value={formatNumber(totalStudents)} icon={<Users />} trend="+214" to="/teacher/students" />
+        <StatCard label={translate("Average result")} value={average(perf.map((p) => p.avgAssignment))} unit="%" icon={<Target />} to="/teacher/reports" />
+        <StatCard label={translate("Course rating")} value={rating.toFixed(1)} icon={<Star />} to="/teacher/reports" />
       </section>
 
       <section className="tc-split">
         <div className="tc-split__main">
           <div className="tc-card">
             <div className="tc-card__head">
-              <h2>{lead && lag ? `${shortTitle(lead.courseId)} leads, ${shortTitle(lag.courseId)} completion lags` : 'Course performance'}</h2>
+              <h2>{lead && lag ? translate("{lead} leads, {lag} completion lags", { lead: shortTitle(lead.courseId), lag: shortTitle(lag.courseId) }) : translate("Course performance")}</h2>
               <div className="tc-legend">
-                <span><i className="tc-sw tc-sw--navy" />Tasks</span>
-                <span><i className="tc-sw tc-sw--blue" />Quizzes</span>
-                <span><i className="tc-sw tc-sw--light" />Completion</span>
+                <span><i className="tc-sw tc-sw--navy" />{translate("Tasks")}</span>
+                <span><i className="tc-sw tc-sw--blue" />{translate("Quizzes")}</span>
+                <span><i className="tc-sw tc-sw--light" />{translate("Completion")}</span>
               </div>
             </div>
             <div className="tc-perf">
@@ -175,14 +181,15 @@ export function TeacherDashboard() {
             <div className="tc-card tc-alert">
               <IconBox icon={<CircleAlert />} size="lg" tone="red" />
               <div className="tc-alert__text">
-                <b>{atRisk.length} {atRisk.length === 1 ? 'student is' : 'students are'} falling behind</b>
-                <span>Low score or progress</span>
+                <b>{translate("Students falling behind: {count}", { count: atRisk.length })}</b>
+                <span>{translate("Overdue work, failed quizzes, low grades or little progress")}</span>
               </div>
               <div className="tc-alert__people">
                 {atRisk.map((r) => {
                   const u = getUser(r.userId);
+                  const why = reasonSummary(r);
                   return (
-                    <Link key={r.userId} to={`/teacher/students/${r.userId}`} className="tc-person-chip">
+                    <Link key={r.userId} to={`/teacher/students/${r.userId}`} className="tc-person-chip" title={why?.all} aria-label={why ? `${fullName(u)}: ${why.first}` : fullName(u)}>
                       <Face name={fullName(u)} size={32} />
                       {u?.firstName}
                     </Link>
@@ -195,16 +202,18 @@ export function TeacherDashboard() {
 
         <div className="tc-card tc-feed">
           <div className="tc-card__head">
-            <h2>Activity</h2>
-            <Link to="/teacher/students" className="v-more">All<ChevronRight aria-hidden="true" /></Link>
+            <h2>{translate("Activity")}</h2>
+            <DemoFlag />
+            <Link to="/teacher/students" className="v-more">{translate("All")}<ChevronRight aria-hidden="true" /></Link>
           </div>
           <div className="tc-feed__list">
-            {recentActivity.map((e) => {
+            {!activity.length && <p className="tc-feed__empty">{translate("No recent activity in your courses.")}</p>}
+            {activity.map((e) => {
               const Icon = ACTIVITY_ICON[e.kind];
               const name = fullName(getUser(e.studentId));
               const course = getCourse(e.courseId);
               const score = e.kind === 'quiz' ? e.text.match(/(\d+)%/)?.[1] : undefined;
-              const what = e.kind === 'enroll' ? `Joined ${course?.title ?? ''}` : ACTIVITY_WHAT[e.id] ?? course?.title ?? '';
+              const what = e.kind === 'enroll' ? translate("Joined {course}", { course: course?.title ?? "" }) : ACTIVITY_WHAT[e.id] ?? course?.title ?? '';
               return (
                 <Link key={e.id} to={`/teacher/students/${e.studentId}`} className="tc-feed__row">
                   <span className="tc-feed__av">

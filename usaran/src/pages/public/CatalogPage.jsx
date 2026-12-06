@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChartColumn, ChevronDown, ChevronLeft, ChevronRight, Layers, LibraryBig, RotateCcw, Search, SearchX, TrendingUp } from 'lucide-react';
@@ -21,6 +22,7 @@ const SORTS = [
 ];
 
 export function CatalogPage() {
+  const { t: translate } = useLanguage();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? '');
   const [cats, setCats] = useState(() => (params.get('category') ? [params.get('category') ] : []));
@@ -53,7 +55,7 @@ export function CatalogPage() {
     const q = query.trim().toLowerCase();
     const list = publishedCourses.filter((c) => {
       const teacher = fullName(getUser(c.teacherId)).toLowerCase();
-      const matchesQ = !q || c.title.toLowerCase().includes(q) || c.shortDescription.toLowerCase().includes(q) || teacher.includes(q) || categoryName(c.category).toLowerCase().includes(q);
+      const matchesQ = !q || c.title.toLowerCase().includes(q) || c.shortDescription.toLowerCase().includes(q) || teacher.includes(q) || categoryName(c.category).toLowerCase().includes(q) || translate(categoryName(c.category)).toLowerCase().includes(q);
       return matchesQ && (cats.length === 0 || cats.includes(c.category)) && (!level || c.difficulty === level);
     });
     const sorters = {
@@ -64,7 +66,7 @@ export function CatalogPage() {
       title: (a, b) => a.title.localeCompare(b.title, 'en'),
     };
     return [...list].sort(sorters[sort]);
-  }, [query, cats, level, sort]);
+  }, [query, cats, level, sort, translate]);
 
   const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const visible = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -84,32 +86,32 @@ export function CatalogPage() {
     <div className="cat-page">
       <div className="cat-wrap">
         <section className="cat-hero">
-          <h1 className="cat-h1">Find a course</h1>
+          <h1 className="cat-h1">{translate("Find a course")}</h1>
           <form className="cat-search" role="search" onSubmit={(e) => e.preventDefault()}>
             <label htmlFor="catalog-q" className="cat-search__icon">
               <Search aria-hidden="true" />
-              <span className="sr-only">Search courses</span>
+              <span className="sr-only">{translate("Search courses")}</span>
             </label>
-            <input id="catalog-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Try React, Python or design" />
+            <input id="catalog-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={translate("Try React, Python or design")} />
             <Button type="submit" variant="primary" icon={<Search />} className="cat-search__btn">
-              <span className="cat-search__label">Search</span>
+              <span className="cat-search__label">{translate("Search")}</span>
             </Button>
           </form>
         </section>
 
-        <div className="cat-chips" role="group" aria-label="Category">
+        <div className="cat-chips" role="group" aria-label={translate("Category")}>
           <button type="button" className="cat-chip" aria-pressed={cats.length === 0} onClick={() => setCats([])}>
             <span className="cat-chip__box"><Layers aria-hidden="true" /></span>
-            All
+            {translate("All")}
             <span className="cat-chip__count">{publishedCourses.length}</span>
           </button>
           {categories.map((c) => {
             const Icon = CATEGORY_ICONS[c.id];
             const n = publishedCourses.filter((x) => x.category === c.id).length;
             return (
-              <button key={c.id} type="button" className="cat-chip" aria-pressed={cats.includes(c.id)} onClick={() => setCats((l) => toggle(l, c.id))} title={c.name}>
+              <button key={c.id} type="button" className="cat-chip" aria-pressed={cats.includes(c.id)} onClick={() => setCats((l) => toggle(l, c.id))} title={translate(c.name)}>
                 <span className="cat-chip__box"><Icon aria-hidden="true" /></span>
-                {CATEGORY_SHORT[c.id] ?? c.name}
+                {translate(CATEGORY_SHORT[c.id] ?? c.name)}
                 <span className="cat-chip__count">{n}</span>
               </button>
             );
@@ -119,26 +121,26 @@ export function CatalogPage() {
         <div className="cat-toolbar">
           <div className="cat-count" aria-live="polite">
             <span className="cat-count__box"><LibraryBig aria-hidden="true" /></span>
-            <span><b>{results.length}</b> courses</span>
+            <span><b>{results.length}</b> {translate("courses")}</span>
           </div>
           <div className="cat-toolbar__right">
             <label className="cat-select">
               <ChartColumn aria-hidden="true" />
-              <span className="sr-only">Level</span>
+              <span className="sr-only">{translate("Level")}</span>
               <select value={level} onChange={(e) => setLevel(e.target.value )}>
-                <option value="">All levels</option>
+                <option value="">{translate("All levels")}</option>
                 {(Object.keys(difficultyLabel) ).map((d) => (
-                  <option key={d} value={d}>{difficultyLabel[d]}</option>
+                  <option key={d} value={d}>{translate(difficultyLabel[d])}</option>
                 ))}
               </select>
               <ChevronDown aria-hidden="true" className="cat-select__chev" />
             </label>
             <label className="cat-select">
               <TrendingUp aria-hidden="true" />
-              <span className="sr-only">Sort by</span>
+              <span className="sr-only">{translate("Sort by")}</span>
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
                 {SORTS.map((s) => (
-                  <option key={s.value} value={s.value}>{s.label}</option>
+                  <option key={s.value} value={s.value}>{translate(s.label)}</option>
                 ))}
               </select>
               <ChevronDown aria-hidden="true" className="cat-select__chev" />
@@ -163,20 +165,20 @@ export function CatalogPage() {
           <div className="cat-empty">
             <EmptyState
               icon={<SearchX size={26} />}
-              title="No courses found"
-              action={<Button variant="primary" icon={<RotateCcw />} onClick={reset}>Clear filters</Button>}
+              title={translate("No courses found")}
+              action={<Button variant="primary" icon={<RotateCcw />} onClick={reset}>{translate("Clear filters")}</Button>}
             />
           </div>
         ) : (
           <>
-            <section className="cat-grid" aria-label="Courses">
+            <section className="cat-grid" aria-label={translate("Courses")}>
               {visible.map((c) => (
                 <CourseCard key={c.id} course={c} />
               ))}
             </section>
             {pageCount > 1 && (
-              <nav className="cat-pages" aria-label="Pages">
-                <button type="button" className="cat-page-btn" aria-label="Previous page" disabled={page === 1} onClick={() => goTo(page - 1)}>
+              <nav className="cat-pages" aria-label={translate("Pages")}>
+                <button type="button" className="cat-page-btn" aria-label={translate("Previous page")} disabled={page === 1} onClick={() => goTo(page - 1)}>
                   <ChevronLeft aria-hidden="true" />
                 </button>
                 {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
@@ -184,7 +186,7 @@ export function CatalogPage() {
                     {p}
                   </button>
                 ))}
-                <button type="button" className="cat-page-btn" aria-label="Next page" disabled={page === pageCount} onClick={() => goTo(page + 1)}>
+                <button type="button" className="cat-page-btn" aria-label={translate("Next page")} disabled={page === pageCount} onClick={() => goTo(page + 1)}>
                   <ChevronRight aria-hidden="true" />
                 </button>
               </nav>

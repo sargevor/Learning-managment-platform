@@ -1,9 +1,10 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Calendar, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Clock, FileText, Layers, Send, Sparkles } from 'lucide-react';
+import { BookOpen, Calendar, CalendarClock, Check, ChevronRight, CircleAlert, ClipboardCheck, ClipboardList, Clock, FileText, Layers, RotateCcw, Send, Sparkles } from 'lucide-react';
 
 import { getStudentAssignments } from '../../data/studentView';
-import { getEnrolledCourses } from '../../data/enrollments';
+import { dueFor, enrolledCourses, extensionFor, useLms, DEMO_STUDENT_ID } from '../../lib/lms';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { EmptyState, Tabs } from '../../components/ui/Misc';
 import { SearchBar } from '../../components/ui/SearchBar';
@@ -12,8 +13,8 @@ import { daysUntil, percent, TODAY } from '../../lib/format';
 import { CATEGORY_ICONS } from '../../lib/visual';
 
 const MATCH = {
-  all: ['not-started', 'draft', 'submitted', 'graded', 'overdue'],
-  todo: ['not-started', 'draft'],
+  all: ['not-started', 'draft', 'returned', 'submitted', 'graded', 'overdue'],
+  todo: ['not-started', 'draft', 'returned'],
   submitted: ['submitted'],
   graded: ['graded'],
   overdue: ['overdue'],
@@ -25,21 +26,25 @@ const STATUS = {
   submitted: { label: 'Submitted', icon: Send, tone: 'grey' },
   graded: { label: 'Graded', icon: Check, tone: 'blue' },
   overdue: { label: 'Overdue', icon: CircleAlert, tone: 'red' },
+  returned: { label: 'Needs revision', icon: RotateCcw, tone: 'red' },
 };
 
 const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function Row({ a }) {
+  const { t: translate } = useLanguage();
   const s = STATUS[a.status];
-  const open = a.status === 'not-started' || a.status === 'draft';
-  const left = daysUntil(a.assignment.dueDate);
+  const open = a.status === 'not-started' || a.status === 'draft' || a.status === 'returned';
+  const due = dueFor(a.assignment);
+  const extended = Boolean(extensionFor(a.assignment.id, DEMO_STUDENT_ID));
+  const left = daysUntil(due);
   const urgent = open && left <= 2;
   const CatIcon = CATEGORY_ICONS[a.course.category];
   const graded = a.status === 'graded' && a.submission?.score !== undefined;
   return (
     <Link to={`/student/assignments/${a.assignment.id}`} className="sl-arow">
-      <DateBlock date={a.assignment.dueDate} urgent={urgent || a.status === 'overdue'} />
+      <DateBlock date={due} urgent={urgent || a.status === 'overdue'} />
       <img src={a.course.image} alt="" className="sl-arow__img" loading="lazy" />
       <span className="sl-arow__text">
         <span className="sl-arow__title">{a.assignment.title}</span>
@@ -48,10 +53,11 @@ function Row({ a }) {
           <span>{a.course.title}</span>
         </span>
       </span>
-      <Chip tone={s.tone} className="sl-arow__status" icon={<s.icon aria-hidden="true" />}>{s.label}</Chip>
+      {extended && <Chip tone="blue" className="fw-arow-ext" icon={<CalendarClock aria-hidden="true" />} title={translate("Deadline extended for you")}>{translate("Extended")}</Chip>}
+      <Chip tone={s.tone} className="sl-arow__status" icon={<s.icon aria-hidden="true" />}>{translate(s.label)}</Chip>
       {open && (
         <Chip tone={urgent ? 'red' : 'grey'} className="sl-arow__left" icon={<Clock aria-hidden="true" />}>
-          {left === 0 ? 'Today' : `${left} d`}
+          {left < 0 ? `${-left} d late` : left === 0 ? translate("Today") : `${left} d`}
         </Chip>
       )}
       {graded && (
@@ -65,6 +71,8 @@ function Row({ a }) {
 }
 
 export function StudentAssignmentsPage() {
+  const { t: translate } = useLanguage();
+  useLms();
   const all = getStudentAssignments();
   const [filter, setFilter] = useState('all');
   const [course, setCourse] = useState('all');
@@ -84,10 +92,12 @@ export function StudentAssignmentsPage() {
   const count = (f) => all.filter((a) => MATCH[f].includes(a.status)).length;
 
   const open = list.filter((a) => a.status === 'not-started' || a.status === 'draft');
+  const dueIn = (a) => daysUntil(dueFor(a.assignment));
   const left = [
+    { key: 'returned', title: 'Needs revision', icon: RotateCcw, red: true, items: list.filter((a) => a.status === 'returned') },
     { key: 'overdue', title: 'Overdue', icon: CircleAlert, red: true, items: list.filter((a) => a.status === 'overdue') },
-    { key: 'week', title: 'This week', icon: Calendar, items: open.filter((a) => daysUntil(a.assignment.dueDate) <= 7) },
-    { key: 'later', title: 'Later', icon: Clock, items: open.filter((a) => daysUntil(a.assignment.dueDate) > 7) },
+    { key: 'week', title: 'This week', icon: Calendar, items: open.filter((a) => dueIn(a) <= 7) },
+    { key: 'later', title: 'Later', icon: Clock, items: open.filter((a) => dueIn(a) > 7) },
   ].filter((g) => g.items.length > 0);
   const right = [
     {
@@ -102,38 +112,38 @@ export function StudentAssignmentsPage() {
   return (
     <>
       <ShellTitle
-        title="Assignments"
+        title={translate("Assignments")}
         meta={
           <>
             <Calendar aria-hidden="true" />
-            <b>Today</b>
+            <b>{translate("Today")}</b>
             <span className="sl-dot" aria-hidden="true" />
             {WEEKDAYS_LONG[TODAY.getDay()]}, {TODAY.getDate()} {MONTHS_LONG[TODAY.getMonth()]}
           </>
         }
       />
 
-      <section aria-label="Filter assignments" className="sl-filters">
+      <section aria-label={translate("Filter assignments")} className="sl-filters">
         <Tabs
           value={filter}
           onChange={setFilter}
-          label="Assignment status"
+          label={translate("Assignment status")}
           items={[
-            { key: 'all', label: 'All', count: all.length, icon: <Layers /> },
-            { key: 'todo', label: 'To do', count: count('todo'), icon: <ClipboardList /> },
-            { key: 'submitted', label: 'Submitted', count: count('submitted'), icon: <Send /> },
-            { key: 'graded', label: 'Graded', count: count('graded'), icon: <Check /> },
-            { key: 'overdue', label: 'Overdue', count: count('overdue'), icon: <CircleAlert /> },
+            { key: 'all', label: translate("All"), count: all.length, icon: <Layers /> },
+            { key: 'todo', label: translate("To do"), count: count('todo'), icon: <ClipboardList /> },
+            { key: 'submitted', label: translate("Submitted"), count: count('submitted'), icon: <Send /> },
+            { key: 'graded', label: translate("Graded"), count: count('graded'), icon: <Check /> },
+            { key: 'overdue', label: translate("Overdue"), count: count('overdue'), icon: <CircleAlert /> },
           ]}
         />
         <div className="sl-filters__right">
-          <SearchBar value={q} onChange={setQ} placeholder="Search by title" label="Search by title" className="sl-filters__search" />
+          <SearchBar value={q} onChange={setQ} placeholder={translate("Search by title")} label={translate("Search by title")} className="sl-filters__search" />
           <label className="sl-sort">
-            <span className="sr-only">Course</span>
+            <span className="sr-only">{translate("Course")}</span>
             <BookOpen aria-hidden="true" />
             <select value={course} onChange={(e) => setCourse(e.target.value)}>
-              <option value="all">All courses</option>
-              {getEnrolledCourses().map((e) => (
+              <option value="all">{translate("All courses")}</option>
+              {enrolledCourses().map((e) => (
                 <option key={e.course.id} value={e.course.id}>{e.course.title}</option>
               ))}
             </select>
@@ -143,7 +153,7 @@ export function StudentAssignmentsPage() {
 
       {list.length === 0 ? (
         <div className="sl-card">
-          <EmptyState icon={<ClipboardCheck size={24} />} title={filter === 'todo' ? 'All handed in' : 'No assignments'} />
+          <EmptyState icon={<ClipboardCheck size={24} />} title={filter === 'todo' ? translate("All handed in") : translate("No assignments")} />
         </div>
       ) : (
         <section className="sl-agroups">
@@ -153,7 +163,7 @@ export function StudentAssignmentsPage() {
                 <div key={g.key} className="sl-card sl-agroup">
                   <h2>
                     <g.icon aria-hidden="true" className={g.red ? 'is-red' : undefined} />
-                    {g.title}
+                    {translate(g.title)}
                   </h2>
                   <div className="sl-agroup__list">
                     {g.items.map((a) => (

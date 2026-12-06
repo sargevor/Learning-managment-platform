@@ -1,0 +1,151 @@
+/* fz- styles for the teacher quiz editor and list (T2, T7). */
+
+/* Question type selector */
+.fz-kind {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding-left: 12px;
+  border-radius: 18px;
+  background: var(--surface-sunken);
+  color: var(--navy-900);
+}
+.fz-kind > svg { width: 15px; height: 15px; color: var(--accent-600); flex: none; }
+.fz-kind select {
+  height: 36px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 18px;
+}
+.fz-kind select:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.fz-bankbtn .tw-fchip__n { margin-left: 4px; }
+
+.fz-hint {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.fz-hint svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--accent-600); }
+
+.fz-numrow { display: flex; flex-wrap: wrap; gap: 12px; }
+.fz-numrow .tw-field { flex: 1 1 160px; }
+.fz-numrow .tw-field > span { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+
+/* Settings */
+.fz-switch { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent-600); cursor: pointer; }
+.fz-reveal { margin: 0; padding-left: 0; padding-right: 0; border-left: 0; border-right: 0; border-bottom: 0; min-width: 0; }
+.fz-reveal legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy-900);
+}
+.fz-reveal small { font-size: 12px; }
+.fz-radio { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; color: var(--navy-900); cursor: pointer; }
+.fz-radio input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent-600); }
+
+/* Preview */
+.fz-pv-num { max-width: 220px; }
+.fz-pv-long { min-height: 120px; }
+.fz-key {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-50);
+  color: var(--accent-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+.fz-key svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+
+/* Question bank */
+.fz-bank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fz-bank__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.fz-bank__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fz-bank__text { font-weight: 600; color: var(--navy-900); overflow-wrap: anywhere; }
+.fz-bank__meta { font-size: 12px; color: var(--text-secondary); }
+
+/* Results */
+.fz-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.fz-attempts__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 6px; }
+.fz-who { min-width: 0; display: flex; flex-direction: column; }
+.fz-who small { font-size: 12px; }
+.fz-arow__act { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.fz-pts { min-width: 48px; text-align: right; font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+.fz-none { padding: 8px 4px; margin: 0; }
+
+/* Attempt review */
+.fz-review { display: flex; flex-direction: column; gap: 16px; }
+.fz-review__total { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; }
+.fz-review__total > span { color: var(--text-secondary); font-weight: 700; }
+.fz-review__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fz-rq {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 12px;
+}
+.fz-rq--correct, .fz-rq--graded { border-left-color: var(--accent-600); }
+.fz-rq--wrong { border-left-color: var(--danger-700); }
+.fz-rq--pending { border-left-color: var(--navy-900); background: var(--bg); }
+.fz-rq__head { display: flex; align-items: flex-start; gap: 10px; }
+.fz-rq__text { flex: 1; min-width: 0; margin: 4px 0 0; font-weight: 700; color: var(--navy-900); }
+.fz-rq__state { flex: none; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+.fz-rq--wrong .fz-rq__state { color: var(--danger-700); }
+.fz-rq--correct .fz-rq__state, .fz-rq--graded .fz-rq__state { color: var(--accent-700); }
+.fz-rq__kind { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.fz-rq__kind svg { width: 13px; height: 13px; }
+.fz-rq__opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fz-rq__opts li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 14px; }
+.fz-rq__opts li svg { width: 15px; height: 15px; flex: none; }
+.fz-rq__opts li small { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--text-secondary); }
+.fz-rq__opts li.is-right { background: var(--accent-50); color: var(--accent-700); font-weight: 600; }
+.fz-rq__opts li.is-picked:not(.is-right) { background: var(--danger-100); color: var(--danger-700); }
+.fz-rq__blank { width: 15px; flex: none; }
+.fz-rq__answer {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  font-size: 14px;
+  color: var(--navy-900);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fz-rq__answer--long { min-height: 64px; }
+.fz-grade { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fz-grade label { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--navy-900); }
+.fz-grade label svg { width: 15px; height: 15px; color: var(--accent-600); }
+
+/* Quiz list */
+.fz-tograde { margin-top: 4px; text-decoration: none; align-self: flex-start; }
+.fz-tograde svg { width: 12px; height: 12px; }

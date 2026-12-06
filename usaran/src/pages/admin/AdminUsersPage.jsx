@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Ban, Download, Ellipsis, KeyRound, Repeat, UserCheck, UserPlus, Users, UserX, X } from 'lucide-react';
@@ -30,6 +31,7 @@ function freshMetrics(role) {
 }
 
 export function AdminUsersPage() {
+  const { language, t: translate } = useLanguage();
   const toast = useToast();
   const { users, updateUser, log } = useAdminData();
   const [params, setParams] = useSearchParams();
@@ -137,30 +139,30 @@ export function AdminUsersPage() {
   return (
     <>
       <PageHeader
-        title="Users"
-        description={<AdminMeta>Administrator · {formatNumber(PLATFORM.users)} accounts · +{PLATFORM.usersThisMonth} this month</AdminMeta>}
+        title={translate("Users")}
+        description={<AdminMeta>{translate("Administrator ·")} {translate("Accounts: {count} · +{newCount} this month", { count: formatNumber(PLATFORM.users), newCount: PLATFORM.usersThisMonth })}</AdminMeta>}
         actions={
           <>
-            <Button variant="secondary" icon={<Download />} onClick={() => toast.info('Export started', 'This is a demo, so no CSV file is created.')}>Export CSV</Button>
-            <Button variant="primary" icon={<UserPlus />} onClick={() => setCreating(true)}>New user</Button>
+            <Button variant="secondary" icon={<Download />} onClick={() => toast.info('Export started', 'This is a demo, so no CSV file is created.')}>{translate("Export CSV")}</Button>
+            <Button variant="primary" icon={<UserPlus />} onClick={() => setCreating(true)}>{translate("New user")}</Button>
           </>
         }
       />
 
       <div className="adm-toolbar">
         <Tabs
-          label="Filter by role"
+          label={translate("Filter by role")}
           value={tab}
           onChange={(k) => {
             setTab(k);
             setPage(1);
           }}
           items={[
-            { key: 'all', label: 'All', count: counts.all },
-            { key: 'student', label: 'Students', count: counts.student },
-            { key: 'teacher', label: 'Teachers', count: counts.teacher },
-            { key: 'admin', label: 'Admins', count: counts.admin },
-            { key: 'blocked', label: 'Blocked', count: counts.blocked },
+            { key: 'all', label: translate("All"), count: counts.all },
+            { key: 'student', label: translate("Students"), count: counts.student },
+            { key: 'teacher', label: translate("Teachers"), count: counts.teacher },
+            { key: 'admin', label: translate("Admins"), count: counts.admin },
+            { key: 'blocked', label: translate("Blocked"), count: counts.blocked },
           ]}
         />
       </div>
@@ -174,53 +176,53 @@ export function AdminUsersPage() {
                 setQ(v);
                 setPage(1);
               }}
-              placeholder="Search by name or email"
+              placeholder={translate("Search by name or email")}
             />
             <Select
-              aria-label="Status"
+              aria-label={translate("Status")}
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value );
                 setPage(1);
               }}
-              options={[{ value: 'all', label: 'All statuses' }, { value: 'active', label: 'Active' }, { value: 'pending', label: 'Pending' }, { value: 'blocked', label: 'Blocked' }]}
+              options={[{ value: 'all', label: translate("All statuses") }, { value: 'active', label: translate("Active") }, { value: 'pending', label: translate("Pending") }, { value: 'blocked', label: translate("Blocked") }]}
             />
           </div>
 
           {selection.length > 0 && (
-            <div className="adm-bulk" role="region" aria-label="Bulk actions">
-              <strong className="small" style={{ color: 'var(--navy-900)' }}>{selection.length} selected</strong>
+            <div className="adm-bulk" role="region" aria-label={translate("Bulk actions")}>
+              <strong className="small" style={{ color: 'var(--navy-900)' }}>{selection.length} {translate("selected")}</strong>
               <Dropdown
                 align="left"
                 trigger={({ toggle: open, open: isOpen }) => (
-                  <Button variant="secondary" size="sm" icon={<Repeat />} onClick={open} aria-expanded={isOpen}>Change role</Button>
+                  <Button variant="secondary" size="sm" icon={<Repeat />} onClick={open} aria-expanded={isOpen}>{translate("Change role")}</Button>
                 )}
               >
                 {(close) =>
                   ROLES.map((r) => (
                     <button key={r} type="button" className="dropdown__item" onClick={() => { changeRole(selection, r); close(); }}>
-                      Make {ROLE_NAME[r].toLowerCase()}
+                      {translate("Change role to {role}", { role: translate(ROLE_NAME[r]) })}
                     </button>
                   ))
                 }
               </Dropdown>
-              <Button variant="secondary" size="sm" icon={<Ban />} onClick={() => askBlock(selection)}>Block</Button>
-              <Button variant="ghost" size="sm" onClick={() => setChecked(new Set())}>Clear selection</Button>
+              <Button variant="secondary" size="sm" icon={<Ban />} onClick={() => askBlock(selection)}>{translate("Block")}</Button>
+              <Button variant="ghost" size="sm" onClick={() => setChecked(new Set())}>{translate("Clear selection")}</Button>
             </div>
           )}
 
           {rows.length === 0 ? (
-            <EmptyState icon={<Users size={24} />} title="No users found" text="Try another search or filter." />
+            <EmptyState icon={<Users size={24} />} title={translate("No users found")} text={translate("Try another search or filter.")} />
           ) : (
             <div className="table-wrap">
               <table className="table">
-                <caption className="sr-only">Platform users</caption>
+                <caption className="sr-only">{translate("Platform users")}</caption>
                 <thead>
                   <tr>
                     <th className="adm-check-col">
                       <input
                         type="checkbox"
-                        aria-label="Select all users on this page"
+                        aria-label={translate("Select all users on this page")}
                         checked={allVisibleChecked}
                         ref={(el) => {
                           if (el) el.indeterminate = someVisibleChecked && !allVisibleChecked;
@@ -228,13 +230,13 @@ export function AdminUsersPage() {
                         onChange={toggleVisible}
                       />
                     </th>
-                    <th>User</th>
-                    <th>Role</th>
-                    {wide && <th style={{ textAlign: 'right' }}>Courses</th>}
-                    {wide && <th>Joined</th>}
-                    <th>Last sign-in</th>
-                    <th>Status</th>
-                    <th><span className="sr-only">Actions</span></th>
+                    <th>{translate("User")}</th>
+                    <th>{translate("Role")}</th>
+                    {wide && <th style={{ textAlign: 'right' }}>{translate("Courses")}</th>}
+                    {wide && <th>{translate("Joined")}</th>}
+                    <th>{translate("Last sign-in")}</th>
+                    <th>{translate("Status")}</th>
+                    <th><span className="sr-only">{translate("Actions")}</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -253,7 +255,7 @@ export function AdminUsersPage() {
                       <td><RoleBadge role={u.role} /></td>
                       {wide && <td className="num">{u.courses ?? '—'}</td>}
                       {wide && <td className="nowrap">{shortDate(u.joinedAt)}</td>}
-                      <td className="nowrap small">{u.lastSeen ? relativeTime(u.lastSeen) : '—'}</td>
+                      <td className="nowrap small">{u.lastSeen ? relativeTime(u.lastSeen, language) : '—'}</td>
                       <td><AccountBadge status={u.status} /></td>
                       <td onClick={(e) => e.stopPropagation()} style={{ width: 52 }}>
                         <Dropdown
@@ -265,15 +267,15 @@ export function AdminUsersPage() {
                         >
                           {(close) => (
                             <>
-                              <button type="button" className="dropdown__item" onClick={() => { setOpenId(u.id); close(); }}><Users />Open details</button>
-                              <button type="button" className="dropdown__item" onClick={() => { toast.info('Password reset link sent', `In this demo no email reaches ${u.email}.`); close(); }}><KeyRound />Reset password</button>
+                              <button type="button" className="dropdown__item" onClick={() => { setOpenId(u.id); close(); }}><Users />{translate("Open details")}</button>
+                              <button type="button" className="dropdown__item" onClick={() => { toast.info('Password reset link sent', `In this demo no email reaches ${u.email}.`); close(); }}><KeyRound />{translate("Reset password")}</button>
                               {u.id !== ADMIN_USER.id && (
                                 <>
                                   <div className="dropdown__sep" />
                                   {u.status === 'blocked' ? (
-                                    <button type="button" className="dropdown__item" onClick={() => { unblock(u); close(); }}><UserCheck />Unblock</button>
+                                    <button type="button" className="dropdown__item" onClick={() => { unblock(u); close(); }}><UserCheck />{translate("Unblock")}</button>
                                   ) : (
-                                    <button type="button" className="dropdown__item dropdown__item--danger" onClick={() => { askBlock([u]); close(); }}><Ban />Block account</button>
+                                    <button type="button" className="dropdown__item dropdown__item--danger" onClick={() => { askBlock([u]); close(); }}><Ban />{translate("Block account")}</button>
                                   )}
                                 </>
                               )}
@@ -292,7 +294,7 @@ export function AdminUsersPage() {
             {pageCount > 1 ? (
               <Pagination page={current} pageCount={pageCount} onChange={setPage} total={rows.length} pageSize={PAGE} />
             ) : (
-              <span className="small muted">{rows.length} of {users.length} sample accounts shown. The platform has {formatNumber(PLATFORM.users)} accounts in total.</span>
+              <span className="small muted">{translate("Showing {visible} of {sample} sample accounts. Platform total: {total}.", { visible: rows.length, sample: users.length, total: formatNumber(PLATFORM.users) })}</span>
             )}
           </div>
         </Card>
@@ -326,14 +328,15 @@ export function AdminUsersPage() {
         onClose={() => setBlocking(null)}
         onConfirm={() => blocking && block(blocking)}
         title={blocking?.length === 1 ? `Block ${blocking[0].name}?` : `Block ${blocking?.length ?? 0} accounts?`}
-        text="Blocked users are signed out and cannot sign in until an admin unblocks them. Their courses and grades are kept."
-        confirmLabel="Block"
+        text={translate("Blocked users are signed out and cannot sign in until an admin unblocks them. Their courses and grades are kept.")}
+        confirmLabel={translate("Block")}
       />
     </>
   );
 }
 
 function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
+  const { language, t: translate } = useLanguage();
   const toast = useToast();
   const { updateUser } = useAdminData();
   const [role, setRole] = useState(user.role);
@@ -361,12 +364,12 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
               <AccountBadge status={user.status} />
             </div>
           </div>
-          <button type="button" className="icon-btn" style={{ width: 34, height: 34 }} onClick={onClose} aria-label="Close details"><X /></button>
+          <button type="button" className="icon-btn" style={{ width: 34, height: 34 }} onClick={onClose} aria-label={translate("Close details")}><X /></button>
         </div>
 
         {user.application && (
           <Notice tone="warning">
-            Applied to teach <strong>{user.application.subject}</strong> on {formatDate(user.application.appliedAt)}.
+            {translate("Applied to teach")} <strong>{user.application.subject}</strong> on {formatDate(user.application.appliedAt, true, language)}.
           </Notice>
         )}
 
@@ -374,33 +377,33 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
           {user.metrics.map((m) => (
             <div key={m.label}>
               <strong>{m.value}</strong>
-              <span>{m.label}</span>
+              <span>{translate(m.label)}</span>
             </div>
           ))}
         </div>
 
         <dl className="kv" style={{ margin: 0 }}>
-          <dt>Joined</dt>
-          <dd>{formatDate(user.joinedAt)}</dd>
-          <dt>Last sign-in</dt>
-          <dd>{user.lastSeen ? relativeTime(user.lastSeen) : 'Never'}</dd>
-          <dt>Language</dt>
-          <dd>{user.language}</dd>
-          <dt>Two-step verification</dt>
-          <dd>{user.twoFactor ? 'On' : 'Off'}</dd>
+          <dt>{translate("Joined")}</dt>
+          <dd>{formatDate(user.joinedAt, true, language)}</dd>
+          <dt>{translate("Last sign-in")}</dt>
+          <dd>{user.lastSeen ? relativeTime(user.lastSeen, language) : translate("Never")}</dd>
+          <dt>{translate("Language")}</dt>
+          <dd>{translate(user.language)}</dd>
+          <dt>{translate("Two-step verification")}</dt>
+          <dd>{user.twoFactor ? translate("On") : translate("Off")}</dd>
         </dl>
 
         <div className="stack" style={{ ['--gap' ]: '10px' }}>
-          <span className="adm-subhead">Recent activity</span>
+          <span className="adm-subhead">{translate("Recent activity")}</span>
           {user.activity.length === 0 ? (
-            <span className="small muted">No activity in the last 30 days.</span>
+            <span className="small muted">{translate("No activity in the last 30 days.")}</span>
           ) : (
             <div className="adm-timeline">
               {user.activity.slice(0, 4).map((a) => (
                 <div key={a.text + a.time}>
                   <i aria-hidden="true" />
                   <span>{a.text}</span>
-                  <span>{relativeTime(a.time)}</span>
+                  <span>{relativeTime(a.time, language)}</span>
                 </div>
               ))}
             </div>
@@ -409,27 +412,27 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
 
         {user.status === 'pending' ? (
           <div className="stack" style={{ ['--gap' ]: '8px' }}>
-            <Button variant="primary" block icon={<UserCheck />} onClick={approve}>Approve application</Button>
-            <Button variant="secondary" block icon={<UserX />} onClick={decline}>Decline</Button>
+            <Button variant="primary" block icon={<UserCheck />} onClick={approve}>{translate("Approve application")}</Button>
+            <Button variant="secondary" block icon={<UserX />} onClick={decline}>{translate("Decline")}</Button>
           </div>
         ) : (
           <>
             <Select
-              label="Role"
+              label={translate("Role")}
               value={role}
               disabled={isSelf}
-              hint={isSelf ? 'You cannot change your own role.' : undefined}
+              hint={isSelf ? translate("You cannot change your own role.") : undefined}
               onChange={(e) => setRole(e.target.value )}
-              options={ROLES.map((r) => ({ value: r, label: ROLE_NAME[r] }))}
+              options={ROLES.map((r) => ({ value: r, label: translate(ROLE_NAME[r]) }))}
             />
             <div className="stack" style={{ ['--gap' ]: '8px' }}>
-              <Button variant="primary" block disabled={role === user.role} onClick={() => onChangeRole(role)}>Save changes</Button>
-              <Button variant="secondary" block icon={<KeyRound />} onClick={() => toast.info('Password reset link sent', `In this demo no email reaches ${user.email}.`)}>Reset password</Button>
+              <Button variant="primary" block disabled={role === user.role} onClick={() => onChangeRole(role)}>{translate("Save changes")}</Button>
+              <Button variant="secondary" block icon={<KeyRound />} onClick={() => toast.info('Password reset link sent', `In this demo no email reaches ${user.email}.`)}>{translate("Reset password")}</Button>
               {!isSelf &&
                 (user.status === 'blocked' ? (
-                  <Button variant="secondary" block icon={<UserCheck />} onClick={onUnblock}>Unblock account</Button>
+                  <Button variant="secondary" block icon={<UserCheck />} onClick={onUnblock}>{translate("Unblock account")}</Button>
                 ) : (
-                  <Button variant="ghost" block icon={<Ban />} onClick={onBlock} style={{ color: 'var(--danger-600)' }}>Block account</Button>
+                  <Button variant="ghost" block icon={<Ban />} onClick={onBlock} style={{ color: 'var(--danger-600)' }}>{translate("Block account")}</Button>
                 ))}
             </div>
           </>
@@ -440,6 +443,7 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
 }
 
 function NewUserModal({ open, onClose, onCreated }) {
+  const { t: translate } = useLanguage();
   const toast = useToast();
   const { users, addUser } = useAdminData();
   const [form, setForm] = useState({ name: '', email: '', role: 'student' , invite: true });
@@ -479,20 +483,20 @@ function NewUserModal({ open, onClose, onCreated }) {
     <Modal
       open={open}
       onClose={onClose}
-      title="New user"
-      description="Create an account and choose what the person can do."
+      title={translate("New user")}
+      description={translate("Create an account and choose what the person can do.")}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button variant="primary" icon={<UserPlus />} onClick={submit}>Add user</Button>
+          <Button variant="secondary" onClick={onClose}>{translate("Cancel")}</Button>
+          <Button variant="primary" icon={<UserPlus />} onClick={submit}>{translate("Add user")}</Button>
         </>
       }
     >
       <div className="stack" style={{ ['--gap' ]: '16px' }}>
-        <Input label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} autoComplete="off" required />
-        <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errors.email} placeholder="name@learnspace.example" autoComplete="off" required />
-        <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value  })} options={ROLES.map((r) => ({ value: r, label: ROLE_NAME[r] }))} />
-        <Checkbox label="Send an invitation email" checked={form.invite} onChange={(e) => setForm({ ...form, invite: e.target.checked })} />
+        <Input label={translate("Full name")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} autoComplete="off" required />
+        <Input label={translate("Email")} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errors.email} placeholder="name@learnspace.example" autoComplete="off" required />
+        <Select label={translate("Role")} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value  })} options={ROLES.map((r) => ({ value: r, label: translate(ROLE_NAME[r]) }))} />
+        <Checkbox label={translate("Send an invitation email")} checked={form.invite} onChange={(e) => setForm({ ...form, invite: e.target.checked })} />
       </div>
     </Modal>
   );

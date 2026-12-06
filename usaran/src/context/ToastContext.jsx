@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider';
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 
@@ -6,6 +7,7 @@ const ToastContext = createContext(null);
 const ICONS = { success: CheckCircle2, warning: AlertTriangle, error: XCircle, info: Info };
 
 export function ToastProvider({ children }) {
+  const { t: translate } = useLanguage();
   const [toasts, setToasts] = useState([]);
   const nextId = useRef(1);
 
@@ -41,10 +43,10 @@ export function ToastProvider({ children }) {
             <div key={t.id} className={`toast toast--${t.tone}`} role="status">
               <Icon className="toast__icon" size={18} aria-hidden="true" />
               <div>
-                <div className="toast__title">{t.title}</div>
-                {t.text && <div className="toast__text">{t.text}</div>}
+                <div className="toast__title">{translate(t.title)}</div>
+                {t.text && <div className="toast__text">{translate(t.text)}</div>}
               </div>
-              <button type="button" className="toast__close" onClick={() => dismiss(t.id)} aria-label="Dismiss notification">
+              <button type="button" className="toast__close" onClick={() => dismiss(t.id)} aria-label={translate("Dismiss notification")}>
                 <X size={16} />
               </button>
             </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarClock, ChartColumn, CheckCircle2, Clock, ClipboardList, FileText, HelpCircle, Lock, Paperclip, PlayCircle, Star, Timer, Users } from 'lucide-react';
@@ -41,6 +42,7 @@ export const CATEGORY_SHORT = {
 
 /** Photo course card: photo with category + level chips, title, stat chips, teacher. Styles: `.cat-card` in styles/pages/catalog.css. */
 export function CourseCard({ course, to, progress }) {
+  const { t: translate } = useLanguage();
   const name = fullName(getUser(course.teacherId));
   const photo = photoFor(name);
   const initials = name.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase();
@@ -54,33 +56,33 @@ export function CourseCard({ course, to, progress }) {
         <img src={img} alt="" loading="lazy" onError={() => img !== fallback && setImg(fallback)} />
         <span className="cat-card__cat">
           <CatIcon aria-hidden="true" />
-          {CATEGORY_SHORT[course.category] ?? categoryName(course.category)}
+          {translate(CATEGORY_SHORT[course.category] ?? categoryName(course.category))}
         </span>
         <span className="cat-card__level">
           <ChartColumn aria-hidden="true" />
-          {difficultyLabel[course.difficulty]}
+          {translate(difficultyLabel[course.difficulty])}
         </span>
       </div>
       <div className="cat-card__body">
         <h3 className="cat-card__title">{course.title}</h3>
         {progress !== undefined ? (
           <div className="cat-card__progress">
-            <Meter value={progress} label="Progress" />
+            <Meter value={progress} label={translate("Progress")} />
             <b>{Math.round(progress)}%</b>
           </div>
         ) : (
           <div className="cat-card__stats">
             {course.rating > 0 && (
-              <span className="cat-stat cat-stat--blue" aria-label={`Rating ${course.rating.toFixed(1)}`}>
+              <span className="cat-stat cat-stat--blue" aria-label={translate("Rating: {rating}", { rating: course.rating.toFixed(1) })}>
                 <Star aria-hidden="true" />
                 {course.rating.toFixed(1)}
               </span>
             )}
-            <span className="cat-stat" aria-label={`${course.durationHours} hours`}>
+            <span className="cat-stat" aria-label={translate("Hours: {count}", { count: course.durationHours })}>
               <Clock aria-hidden="true" />
-              {course.durationHours} h
+              {course.durationHours} {translate("h")}
             </span>
-            <span className="cat-stat" aria-label={`${formatNumber(course.enrolled)} students`}>
+            <span className="cat-stat" aria-label={translate("Students: {count}", { count: formatNumber(course.enrolled) })}>
               <Users aria-hidden="true" />
               {formatNumber(course.enrolled)}
             </span>
@@ -99,6 +101,7 @@ export function CourseCard({ course, to, progress }) {
 /* ---------- Lesson item ---------- */
 
 export function LessonItem({ lesson, done, active, locked, onClick, showType, trailing }) {
+  const { t: translate } = useLanguage();
   const Icon = done ? CheckCircle2 : locked ? Lock : LESSON_ICONS[lesson.type];
   const inner = (
     <>
@@ -107,11 +110,11 @@ export function LessonItem({ lesson, done, active, locked, onClick, showType, tr
       </span>
       <span className="lesson-item__title">
         {lesson.title}
-        {showType && <span className="xs muted" style={{ display: 'block' }}>{LESSON_TYPE_LABEL[lesson.type]}</span>}
+        {showType && <span className="xs muted" style={{ display: 'block' }}>{translate(LESSON_TYPE_LABEL[lesson.type])}</span>}
       </span>
       {trailing}
-      <span className="lesson-item__meta">{lesson.durationMin} min</span>
-      {done && <span className="sr-only">(completed)</span>}
+      <span className="lesson-item__meta">{lesson.durationMin} {translate("min")}</span>
+      {done && <span className="sr-only">{translate("(completed)")}</span>}
     </>
   );
   return onClick ? (
@@ -126,6 +129,7 @@ export function LessonItem({ lesson, done, active, locked, onClick, showType, tr
 /* ---------- Assignment card ---------- */
 
 export function AssignmentCard({ assignment, status, to, courseTitle, score }) {
+  const { language, t: translate } = useLanguage();
   const days = daysUntil(assignment.dueDate);
   const urgent = status !== 'graded' && status !== 'submitted' && days >= 0 && days <= 3;
   return (
@@ -141,15 +145,15 @@ export function AssignmentCard({ assignment, status, to, courseTitle, score }) {
       <div className="row row--wrap small" style={{ ['--gap' ]: '6px 16px' }}>
         <span className={cx('tag', urgent && 'tag--urgent')}>
           <CalendarClock aria-hidden="true" />
-          {formatDate(assignment.dueDate)}
-          {status !== 'graded' && status !== 'submitted' && <span>({relativeDue(assignment.dueDate)})</span>}
+          {formatDate(assignment.dueDate, true, language)}
+          {status !== 'graded' && status !== 'submitted' && <span>({relativeDue(assignment.dueDate, language)})</span>}
         </span>
         <span className="tag">
           {score !== undefined ? (
             <strong style={{ color: 'var(--success-700)' }}>
-              {score}/{assignment.maxScore} points</strong>
+              {score}/{assignment.maxScore} {translate("points")}</strong>
           ) : (
-            <>Maximum: {assignment.maxScore} points</>
+            <>{translate("Maximum:")} {assignment.maxScore} {translate("points")}</>
           )}
         </span>
       </div>
@@ -160,6 +164,7 @@ export function AssignmentCard({ assignment, status, to, courseTitle, score }) {
 /* ---------- Quiz card ---------- */
 
 export function QuizCard({ quiz, state, to, courseTitle, bestPercent }) {
+  const { language, t: translate } = useLanguage();
   return (
     <Link to={to} className="card card--pad assignment-card">
       <div className="row row--between row--top">
@@ -173,16 +178,16 @@ export function QuizCard({ quiz, state, to, courseTitle, bestPercent }) {
       <div className="row row--wrap small" style={{ ['--gap' ]: '6px 16px' }}>
         <span className="tag">
           <HelpCircle aria-hidden="true" />
-          {quiz.questions.length} questions</span>
+          {quiz.questions.length} {translate("questions")}</span>
         <span className="tag">
           <Timer aria-hidden="true" />
-          {quiz.timeLimitMin} minutes</span>
+          {quiz.timeLimitMin} {translate("minutes")}</span>
         {bestPercent !== undefined ? (
-          <span className="tag">Best result: <strong style={{ color: bestPercent >= quiz.passPercent ? 'var(--success-700)' : 'var(--danger-700)' }}>{bestPercent}%</strong>
+          <span className="tag">{translate("Best result:")} <strong style={{ color: bestPercent >= quiz.passPercent ? 'var(--success-700)' : 'var(--danger-700)' }}>{bestPercent}%</strong>
           </span>
         ) : (
           <span className="tag">
-            <CalendarClock aria-hidden="true" />Due {formatDate(quiz.dueDate)}
+            <CalendarClock aria-hidden="true" />{translate("Due")} {formatDate(quiz.dueDate, true, language)}
           </span>
         )}
       </div>

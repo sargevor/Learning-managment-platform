@@ -1,5 +1,6 @@
-import { BookOpen, Check, CircleAlert, Clock, FileText, Lock, Minus, Play, Send, Sparkles, Trophy, X } from 'lucide-react';
+import { BookOpen, Check, CircleAlert, Clock, FileText, Lock, Minus, Play, Send, Sparkles, Trophy, Undo2, X } from 'lucide-react';
 import { cx } from '../../lib/format';
+import { useLanguage } from '../../i18n/LanguageProvider';
 
  
 
@@ -19,7 +20,10 @@ const STATUS = {
   draft: { label: 'Draft', tone: 'neutral', icon: FileText },
   submitted: { label: 'Sent', tone: 'neutral', icon: Send },
   graded: { label: 'Graded', tone: 'accent', icon: Check },
-  returned: { label: 'Returned', tone: 'accent', icon: Check },
+  returned: { label: 'Needs revision', tone: 'danger', icon: Undo2 },
+  pending: { label: 'Pending grading', tone: 'neutral', icon: Clock },
+  'not-submitted': { label: 'Not submitted', tone: 'neutral', icon: Minus },
+  'not-attempted': { label: 'Not attempted', tone: 'neutral', icon: Minus },
   overdue: { label: 'Overdue', tone: 'danger', icon: Clock },
   // courses / enrollment
   'in-progress': { label: 'Active', tone: 'accent', icon: Play },
@@ -31,6 +35,7 @@ const STATUS = {
   passed: { label: 'Passed', tone: 'accent', icon: Check },
   failed: { label: 'Not passed', tone: 'danger', icon: X },
   locked: { label: 'Locked', tone: 'neutral', icon: Lock },
+  closed: { label: 'Closed', tone: 'neutral', icon: Lock },
   // students
   active: { label: 'Active', tone: 'accent', icon: Check },
   'at-risk': { label: 'At risk', tone: 'danger', icon: CircleAlert },
@@ -38,12 +43,13 @@ const STATUS = {
 };
 
 export function StatusBadge({ status, label }) {
+  const { t: translate } = useLanguage();
   const s = STATUS[status];
-  if (!s) return <Badge>{label ?? status}</Badge>;
+  if (!s) return <Badge>{label ?? translate(status)}</Badge>;
   const I = s.icon;
   return (
     <Badge tone={s.tone} icon={<I />}>
-      {label ?? s.label}
+      {label ?? translate(s.label)}
     </Badge>
   );
 }

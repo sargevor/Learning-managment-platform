@@ -1,9 +1,11 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { cx } from '../../lib/format';
 import { EmptyState } from './EmptyState';
 
 export function DataTable({ columns, rows, rowKey, onRowClick, selectedKey, empty, initialSort, caption }) {
+  const { t: translate } = useLanguage();
   const [sort, setSort] = useState(initialSort);
 
   const sorted = useMemo(() => {
@@ -20,7 +22,7 @@ export function DataTable({ columns, rows, rowKey, onRowClick, selectedKey, empt
   }, [rows, sort, columns]);
 
   if (rows.length === 0) {
-    return <>{empty ?? <EmptyState compact title="No data" text="Try changing your filters or search." />}</>;
+    return <>{empty ?? <EmptyState compact title={translate("No data")} text={translate("Try changing your filters or search.")} />}</>;
   }
 
   return (
@@ -36,11 +38,11 @@ export function DataTable({ columns, rows, rowKey, onRowClick, selectedKey, empt
                 <th key={c.key} style={{ width: c.width, textAlign: c.align }} aria-sort={active ? (sort?.dir === 'asc' ? 'ascending' : 'descending') : undefined}>
                   {c.sortValue ? (
                     <button type="button" onClick={() => setSort({ key: c.key, dir: active && sort?.dir === 'asc' ? 'desc' : 'asc' })}>
-                      {c.header}
+                      {translate(c.header)}
                       <Icon aria-hidden="true" />
                     </button>
                   ) : (
-                    c.header
+                    translate(c.header)
                   )}
                 </th>
               );

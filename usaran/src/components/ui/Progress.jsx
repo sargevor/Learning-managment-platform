@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { cx } from '../../lib/format';
 
 function toneFor(value, auto) {
@@ -7,10 +8,11 @@ function toneFor(value, auto) {
 }
 
 export function ProgressBar({ value, showValue = true, size = 'md', tone, autoTone = true, label }) {
+  const { t: translate } = useLanguage();
   const v = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div className={cx('progress', size === 'lg' && 'progress--lg')}>
-      <div className="progress__track" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? "Progress"}>
+      <div className="progress__track" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? translate("Progress")}>
         <div className={cx('progress__fill', tone ? `progress__fill--${tone}` : toneFor(v, autoTone))} style={{ width: `${v}%` }} />
       </div>
       {showValue && <span className="progress__value">{v}%</span>}

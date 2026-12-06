@@ -1,0 +1,440 @@
+/* fl- styles for the learning changes (LearnPage, CertificatePage). */
+
+/* ---------- Video player (T3) ---------- */
+.fl-player {
+  background: #000;
+}
+.fl-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.fl-player__module {
+  pointer-events: none;
+}
+.fl-video-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(11, 22, 48, 0.88);
+  color: #fff;
+}
+.fl-video-error svg {
+  width: 32px;
+  height: 32px;
+}
+.fl-video-error p {
+  margin: 0;
+  max-width: 360px;
+  font-size: 14px;
+}
+
+.fl-watch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.fl-watch__label b {
+  color: var(--navy-900);
+  font-variant-numeric: tabular-nums;
+}
+.fl-watch__bar {
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+}
+.fl-watch__mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--navy-900);
+}
+.fl-watch__goal,
+.fl-watch__done {
+  flex: none;
+  font-weight: 600;
+}
+.fl-watch__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-600);
+}
+.fl-watch__done svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Completion rule / linked items (T3, S2) ---------- */
+.fl-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--surface-muted);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.fl-rule.is-done {
+  border-style: solid;
+  border-color: var(--accent-100);
+  background: var(--accent-50);
+  color: var(--accent-600);
+}
+.fl-rule svg {
+  width: 16px;
+  height: 16px;
+}
+.fl-unlinked {
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fl-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.fl-linkbtn {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-600);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fl-linkbtn:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Q&A (S9, T5) ---------- */
+.fl-qa {
+  max-width: 760px;
+}
+.fl-qa__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fl-qa__replies {
+  list-style: none;
+  margin: 8px 0 0 40px;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- To finish this course (S10) ---------- */
+.fl-finish {
+  padding: 20px 22px;
+}
+.fl-finish__sub {
+  margin: 2px 0 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.fl-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fl-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.fl-step:hover {
+  background: var(--surface-muted);
+  color: var(--navy-900);
+}
+.fl-step__icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-50);
+  color: var(--accent-600);
+}
+.fl-step__icon svg {
+  width: 15px;
+  height: 15px;
+}
+.fl-step.is-warn .fl-step__icon {
+  background: var(--warning-100);
+  color: var(--warning-700);
+}
+.fl-step__text {
+  padding-top: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fl-finish.is-complete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.fl-finish__icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--navy-900);
+  color: #fff;
+}
+.fl-finish__icon svg {
+  width: 24px;
+  height: 24px;
+}
+.fl-finish__text {
+  flex: 1;
+  min-width: 0;
+}
+.fl-finish__text p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Announcements (T6) ---------- */
+.fl-ann {
+  padding: 18px 22px;
+}
+.fl-ann__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fl-ann__head > svg:first-child {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-600);
+}
+.fl-ann__head h2 {
+  flex: 1;
+}
+.fl-ann__chev {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+}
+.fl-ann__empty {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.fl-ann__list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fl-ann__item {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+}
+.fl-ann__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.fl-ann__meta b {
+  color: var(--navy-900);
+  font-size: 14px;
+}
+.fl-ann__item p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Certificate (S10, T5) ---------- */
+.fl-cert-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.fl-cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+.fl-cert {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 18px;
+}
+.fl-cert__inner {
+  border: 2px solid var(--navy-900);
+  border-radius: 14px;
+  outline: 1px solid var(--accent-100);
+  outline-offset: -10px;
+  padding: 56px 40px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.fl-cert__seal {
+  width: 64px;
+  height: 64px;
+  border-radius: 32px;
+  display: grid;
+  place-items: center;
+  background: var(--navy-900);
+  color: #fff;
+  margin-bottom: 18px;
+}
+.fl-cert__seal svg {
+  width: 32px;
+  height: 32px;
+}
+.fl-cert__kicker {
+  margin: 0 0 24px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-600);
+}
+.fl-cert__lead {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+.fl-cert__name {
+  margin: 10px 0 14px;
+  font-size: 40px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--navy-900);
+}
+.fl-cert__course {
+  margin: 10px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--navy-900);
+}
+.fl-cert__meta {
+  display: flex;
+  justify-content: center;
+  gap: 64px;
+  margin: 40px 0 0;
+}
+.fl-cert__meta dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.fl-cert__meta dd {
+  margin: 4px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-strong);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy-900);
+  min-width: 160px;
+}
+@media (max-width: 560px) {
+  .fl-cert__inner {
+    padding: 36px 18px;
+  }
+  .fl-cert__name {
+    font-size: 28px;
+  }
+  .fl-cert__meta {
+    flex-direction: column;
+    gap: 18px;
+  }
+  .fl-watch {
+    flex-wrap: wrap;
+  }
+}
+
+@media print {
+  .fl-cert-page {
+    max-width: none;
+    margin: 0;
+  }
+  .fl-cert {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .fl-cert__inner {
+    padding: 72px 40px;
+  }
+}

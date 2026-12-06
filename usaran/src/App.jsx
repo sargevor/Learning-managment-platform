@@ -2,6 +2,7 @@ import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router
 import { PublicLayout } from './components/layout/PublicLayout';
 import { AppShell } from './components/layout/AppShell';
 import { ToastProvider } from './context/ToastContext';
+import { LanguageProvider } from './i18n/LanguageProvider';
 import { DemoSessionProvider } from './context/DemoSession';
 import { AdminDataProvider } from './context/AdminData';
 
@@ -22,6 +23,8 @@ import { QuizPage } from './pages/student/QuizPage';
 import { QuizResultsPage } from './pages/student/QuizResultsPage';
 import { GradesPage } from './pages/student/GradesPage';
 import { ProgressPage } from './pages/student/ProgressPage';
+import { CalendarPage } from './pages/student/CalendarPage';
+import { CertificatePage } from './pages/student/CertificatePage';
 
 import { ProfilePage } from './pages/shared/ProfilePage';
 import { SettingsPage } from './pages/shared/SettingsPage';
@@ -49,7 +52,7 @@ import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 /* A hash router lets the static preview build work on any host; the regular build uses clean URLs. */
 const Router = import.meta.env.VITE_HASH_ROUTER === 'true' ? HashRouter : BrowserRouter;
 
-export default function App() {
+function AppRoutes() {
   return (
     <ToastProvider>
       <DemoSessionProvider>
@@ -70,6 +73,8 @@ export default function App() {
                 <Route path="dashboard" element={<StudentDashboard />} />
                 <Route path="courses" element={<MyCoursesPage />} />
                 <Route path="courses/:id/learn" element={<LearnPage />} />
+                <Route path="courses/:id/certificate" element={<CertificatePage />} />
+                <Route path="calendar" element={<CalendarPage />} />
                 <Route path="assignments" element={<StudentAssignmentsPage />} />
                 <Route path="assignments/:id" element={<AssignmentDetailPage />} />
                 <Route path="quizzes" element={<StudentQuizzesPage />} />
@@ -121,5 +126,13 @@ export default function App() {
         </AdminDataProvider>
       </DemoSessionProvider>
     </ToastProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppRoutes />
+    </LanguageProvider>
   );
 }

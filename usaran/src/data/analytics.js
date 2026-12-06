@@ -2,7 +2,21 @@ import { WEEKDAYS_SHORT } from '../lib/format';
 
 /* ---------- Demo student activity ---------- */
 
-export const studentWeeklyMinutes = [45, 80, 30, 95, 60, 25, 0].map((value, i) => ({ label: WEEKDAYS_SHORT[i], value }));
+/**
+ * Minutes the demo student studied this week (Mon–Sun), per course. A teacher
+ * only sees the minutes spent in their own courses.
+ */
+export const studentCourseMinutes = {
+  react: [25, 40, 15, 50, 30, 10, 0],
+  ux: [10, 25, 0, 30, 15, 15, 0],
+  ml: [10, 15, 15, 15, 15, 0, 0],
+};
+
+/** All courses together: 45, 80, 30, 95, 60, 25, 0. */
+export const studentWeeklyMinutes = WEEKDAYS_SHORT.map((label, i) => ({
+  label,
+  value: Object.values(studentCourseMinutes).reduce((n, days) => n + days[i], 0),
+}));
 
 export const studentWeeklyTrend = [
   ['Jul 28', 180], ['Aug 4', 240], ['Aug 11', 210], ['Aug 18', 300], ['Aug 25', 150], ['Sep 1', 120],
@@ -42,6 +56,9 @@ function seeded(seed) {
 }
 
 const teacherCourseIds = ['react', 'js', 'python-data', 'sql'];
+
+/** Published courses of the other teachers (Lilit, Davit, Narine, Gor). */
+const otherCourseIds = ['ux', 'figma', 'ml', 'deep-learning', 'ai-tools', 'linear-algebra', 'calculus', 'statistics', 'physics', 'academic-english', 'project-management'];
 
 function buildRecords() {
   const rand = seeded(42);
@@ -83,6 +100,14 @@ function buildRecords() {
       weeklyMinutes: Array.from({ length: 7 }, () => (status === 'inactive' ? Math.round(rand() * 10) : Math.round(rand() * 110))),
     });
   }
+  // Most class students also take courses with other teachers. A separate
+  // random stream keeps the figures above unchanged.
+  const rand2 = seeded(7);
+  for (const rec of list.slice(1)) {
+    const n = Math.floor(rand2() * 3);
+    const extra = [...otherCourseIds].sort(() => rand2() - 0.5).slice(0, n);
+    rec.courseIds = [...rec.courseIds, ...extra];
+  }
   return list;
 }
 
@@ -107,7 +132,7 @@ export const notifications = [
   { id: 'n1', role: 'student', title: 'Deadline soon', text: '“Linear Regression Model” is due in 2 days.', time: '2026-10-15T08:00', unread: true, to: '/student/assignments/a-ml-regression' },
   { id: 'n2', role: 'student', title: 'New grade', text: 'Lilit Grigoryan graded “Interview Analysis”.', time: '2026-10-03T11:00', unread: true, to: '/student/grades' },
   { id: 'n3', role: 'student', title: 'New quiz', text: '“React Core Concepts” is open in React.', time: '2026-10-12T10:00', unread: false, to: '/student/quizzes/q-react-basics' },
-  { id: 'n4', role: 'teacher', title: '5 new submissions', text: '“Component Library” is waiting for grading.', time: '2026-10-15T10:42', unread: true, to: '/teacher/grading' },
-  { id: 'n5', role: 'teacher', title: 'Activity drop', text: '3 students inactive for 12+ days.', time: '2026-10-14T09:00', unread: true, to: '/teacher/students' },
-  { id: 'n6', role: 'teacher', title: 'Draft course', text: '“Algorithms and Data Structures” is not published yet.', time: '2026-10-11T15:20', unread: false, to: '/teacher/courses/algorithms' },
+  { id: 'n4', role: 'teacher', teacherId: 't1', title: '5 new submissions', text: '“Component Library” is waiting for grading.', time: '2026-10-15T10:42', unread: true, to: '/teacher/grading' },
+  { id: 'n5', role: 'teacher', teacherId: 't1', title: 'Activity drop', text: '3 students inactive for 12+ days.', time: '2026-10-14T09:00', unread: true, to: '/teacher/students' },
+  { id: 'n6', role: 'teacher', teacherId: 't1', title: 'Draft course', text: '“Algorithms and Data Structures” is not published yet.', time: '2026-10-11T15:20', unread: false, to: '/teacher/courses/algorithms' },
 ];
