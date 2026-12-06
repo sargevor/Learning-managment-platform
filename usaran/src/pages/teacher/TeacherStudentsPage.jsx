@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Atom, ChartLine, ChevronRight, CircleAlert, CircleCheck, Clock, CodeXml, Database, Download, EyeOff, Layers, Search, Target, Users } from 'lucide-react';
+import { ArrowDown, ArrowUp, Atom, ChartLine, ChevronRight, CircleAlert, CircleCheck, CodeXml, Database, Download, EyeOff, Layers, Search, Target, Users } from 'lucide-react';
 
 import { getCourse } from '../../data/courses';
 import { getTeacherCourses, shortTitle } from '../../data/teacherView';
@@ -11,8 +11,8 @@ import { ShellTitle } from '../../components/layout/AppShell';
 import { Avatar, EmptyState, Pagination } from '../../components/ui/Misc';
 import { StatusBadge } from '../../components/ui/Badge';
 import { Meter } from '../../components/ui/Visual';
-import { CATEGORY_ICONS } from '../../lib/visual';
-import { average, cx, TODAY } from '../../lib/format';
+import { CATEGORY_ICONS, photoFor } from '../../lib/visual';
+import { average, cx, shortAge } from '../../lib/format';
 import { downloadText, studentRecords as computeRecords, useLms } from '../../lib/lms';
 
 const PAGE = 8;
@@ -28,11 +28,7 @@ export function CourseIcon({ id }) {
 
 /** Short "2 h" / "3 d" label for the last activity. */
 export function shortAgo(v) {
-  const min = Math.max(0, Math.round((TODAY.getTime() - new Date(v).getTime()) / 60000));
-  if (min < 60) return `${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `${h} h`;
-  return `${Math.round(h / 24)} d`;
+  return shortAge(v);
 }
 
 /** Risk reasons are written to the student ("Your grade…"); reword them for the teacher. */
@@ -55,7 +51,8 @@ export function TeacherStudentsPage() {
   const toast = useToast();
   const [q, setQ] = useState('');
   const [course, setCourse] = useState('all');
-  const [status, setStatus] = useState('all');
+  // At-risk students first; "All" is the last filter.
+  const [status, setStatus] = useState('at-risk');
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState(null);
 
@@ -70,7 +67,7 @@ export function TeacherStudentsPage() {
     });
     if (!sort) return list;
     const val = (r) =>
-      sort.key === 'name' ? fullName(getUser(r.userId)) : sort.key === 'progress' ? r.progress : sort.key === 'avg' ? r.avgScore : r.lastActive;
+      sort.key === 'name' ? fullName(getUser(r.userId)) : sort.key === 'progress' ? r.progress : r.avgScore;
     return [...list].sort((a, b) => {
       const x = val(a);
       const y = val(b);
@@ -84,10 +81,10 @@ export function TeacherStudentsPage() {
 
   const byStatus = (s) => studentRecords.filter((r) => r.status === s);
   const tiles = [
-    { key: 'all', label: 'Students', icon: Users, tone: '', list: studentRecords },
-    { key: 'active', label: 'Active', icon: CircleCheck, tone: 'tp-tile__icon--blue', list: byStatus('active') },
     { key: 'at-risk', label: 'At risk', icon: CircleAlert, tone: 'tp-tile__icon--red', list: byStatus('at-risk') },
+    { key: 'active', label: 'Active', icon: CircleCheck, tone: 'tp-tile__icon--blue', list: byStatus('active') },
     { key: 'inactive', label: 'Inactive', icon: EyeOff, tone: '', list: byStatus('inactive') },
+    { key: 'all', label: 'All students', icon: Users, tone: '', list: studentRecords },
   ];
 
   const toggleSort = (key) => setSort((s) => (s?.key === key ? (s.dir === 1 ? { key, dir: -1 } : null) : { key, dir: 1 }));
@@ -137,7 +134,8 @@ export function TeacherStudentsPage() {
                 <span className="tp-faces" aria-hidden="true">
                   {faces.map((r) => {
                     const u = getUser(r.userId);
-                    return <span key={r.userId} className={cx('tp-face', t.key === 'at-risk' && 'tp-face--red')}>{(u?.firstName[0] ?? '') + (u?.lastName[0] ?? '')}</span>;
+                    const photo = photoFor(fullName(u));
+                    return <span key={r.userId} className={cx('tp-face', t.key === 'at-risk' && 'tp-face--red')}>{photo ? <img src={photo} alt="" loading="lazy" /> : (u?.firstName[0] ?? '') + (u?.lastName[0] ?? '')}</span>;
                   })}
                 </span>
               )}
@@ -187,14 +185,13 @@ export function TeacherStudentsPage() {
           </button>
         </div>
 
-        <div className="tp-scroll">
+        <div className="tp-tablewrap">
           <div role="table" aria-label={translate("Students")} className="tp-table">
             <div role="row" className="tp-row tp-row--head">
               {sortHead('name', translate("Student"))}
               <span role="columnheader">{translate("Courses")}</span>
               {sortHead('progress', translate("Progress"))}
               {sortHead('avg', translate("Average"), true)}
-              {sortHead('last', translate("Last active"))}
               <span role="columnheader">{translate("Status")}</span>
               <span aria-hidden="true" />
             </div>
@@ -219,9 +216,8 @@ export function TeacherStudentsPage() {
                       <b>{r.progress}%</b>
                     </span>
                     <span role="cell" className="tp-right tp-avg">{r.avgScore}<small>%</small></span>
-                    <span role="cell" className="tp-last"><Clock aria-hidden="true" />{shortAgo(r.lastActive)}</span>
                     <span role="cell" className="fc-statuscell">
-                      {r.status !== 'active' && <StatusBadge status={r.status} />}
+                      {r.status === 'at-risk' && <StatusBadge status={r.status} />}
                       {r.status === 'at-risk' && reasonSummary(r) && (
                         <span className="fc-reason" title={reasonSummary(r).all}>
                           {reasonSummary(r).first}

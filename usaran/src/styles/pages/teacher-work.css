@@ -1120,3 +1120,9 @@ button.tw-score:hover { background: var(--accent-100); }
   .tw-qhead__title { flex: 1 1 100%; }
   .tw-opt .tw-pill--sm { font-size: 0; gap: 0; padding: 0 7px; }
 }
+
+/* Phones: grading actions take the full width and long labels wrap. */
+@media (max-width: 600px) {
+  .tw-gp__actions > .tw-btn { flex: 1 1 100%; justify-content: center; white-space: normal; text-align: center; height: auto; min-height: 48px; }
+  .tw-gp__actions > .fg-mr-auto { margin-right: 0; }
+}

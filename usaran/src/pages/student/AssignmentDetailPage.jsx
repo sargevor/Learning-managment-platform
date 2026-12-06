@@ -19,13 +19,12 @@ import { Button, ButtonLink } from '../../components/ui/Button';
 import { Avatar, EmptyState } from '../../components/ui/Misc';
 import { ConfirmDialog } from '../../components/ui/Overlay';
 import { Chip, Ring } from '../../components/ui/Visual';
-import { cx, daysUntil, formatDateTime, formatFileSize, formatShortDate } from '../../lib/format';
+import { cx, daysUntil, formatDateTime, formatFileSize, formatShortDate, shortDateTimeText } from '../../lib/format';
 
-const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad = (n) => String(n).padStart(2, '0');
 const dueLabel = (v) => {
   const d = new Date(v);
-  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return shortDateTimeText(d);
 };
 
 const STATUS = {

@@ -1,3 +1,5 @@
+import { getState } from '../lib/store';
+
 const img = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=70`;
 
 function mods(courseId, list) {
@@ -32,7 +34,7 @@ export const difficultyLabel = {
 } ;
 
 export function categoryName(id) {
-  return categories.find((c) => c.id === id)?.name ?? "Other";
+  return categories.find((c) => c.id === id)?.name ?? getState().customCategories?.find((c) => c.id === id)?.name ?? "Other";
 }
 
 export const courses = [

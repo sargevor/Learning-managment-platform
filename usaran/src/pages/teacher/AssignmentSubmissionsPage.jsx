@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, CalendarClock, CalendarPlus, Check, CircleX, Clock, FileText, MessageSquare, Paperclip, Pencil, SquareCheckBig, Trash2, Trophy, Undo2 } from 'lucide-react';
+import { ArrowLeft, Calendar, CalendarClock, CalendarPlus, Check, CircleX, Clock, FileText, MessageSquare, Paperclip, Pencil, Search, SquareCheckBig, Trash2, Trophy, Undo2 } from 'lucide-react';
 import { getCourse } from '../../data/courses';
 import { fullName, getUser } from '../../data/users';
 import { ageShort, CourseIcon, courseShort, GradingPanel, hasUnreadQuestion, nextUngraded, shortDateTime } from '../../components/course/GradingPanel';
@@ -30,7 +30,9 @@ export function AssignmentSubmissionsPage() {
   const [params, setParams] = useSearchParams();
   const toast = useToast();
   const assignment = getAssignment(id);
-  const [tab, setTab] = useState('all');
+  // Start on the work that still needs a grade; "All" is the last tab.
+  const [tab, setTab] = useState('submitted');
+  const [q, setQ] = useState('');
   const [openId, setOpenId] = useState(null);
   const [ext, setExt] = useState(null); // { studentId, value, error }
 
@@ -67,7 +69,11 @@ export function AssignmentSubmissionsPage() {
   const total = rows.length + missing.length;
   const avg = graded.length ? average(graded.map((r) => Math.round(((r.submission.score ?? 0) / assignment.maxScore) * 100))) : 0;
   const tabStatus = { submitted: 'submitted', returned: 'returned', graded: 'graded' };
-  const shown = rows.filter((r) => tab === 'all' || r.submission.status === tabStatus[tab]);
+  const term = q.trim().toLowerCase();
+  const matches = (user) => !term || fullName(user).toLowerCase().includes(term);
+  const shown = rows.filter((r) => (tab === 'all' || r.submission.status === tabStatus[tab]) && matches(r.student));
+  /* Students who have not handed in are always listed first, whatever the tab. */
+  const missingShown = missing.filter((m) => matches(m.user));
   const firstPending = rows.find((r) => r.submission.status === 'submitted');
   const openRow = rows.find((r) => r.submission.id === openId);
 
@@ -168,14 +174,52 @@ export function AssignmentSubmissionsPage() {
       <section className="tw-card tw-students" aria-label={translate("Students")}>
         <div className="tw-students__head">
           <h2 className="tw-h2">{translate("Students")}</h2>
+          <label className="tw-search fg-student-search">
+            <Search aria-hidden="true" />
+            <input type="search" aria-label={translate("Search students")} placeholder={translate("Search students")} value={q} onChange={(e) => setQ(e.target.value)} />
+          </label>
           <div className="tw-seg" role="tablist" aria-label={translate("Filter")}>
-            {[['all', 'All', rows.length], ['submitted', 'To grade', toGrade], ['returned', 'Returned', returned.length], ['graded', 'Graded', graded.length]].map(([k, label, n]) => (
+            {[['submitted', 'To grade', toGrade], ['returned', 'Returned', returned.length], ['graded', 'Graded', graded.length], ['all', 'All', rows.length]].map(([k, label, n]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
-                {label}<span className="tw-seg__n">{n}</span>
+                {translate(label)}<span className="tw-seg__n">{n}</span>
               </button>
             ))}
           </div>
         </div>
+
+        {missingShown.length > 0 && (
+          <div className="fg-missing fg-missing--top">
+            <span className="tw-missing__title"><CircleX aria-hidden="true" />{translate("Missing")}<span className="tw-h2__n">{missingShown.length}</span></span>
+            <div role="list" className="tw-srows">
+              {missingShown.map((m) => {
+                const name = fullName(m.user);
+                return (
+                  <div key={m.id} role="listitem" className="tw-srow fg-srow--missing">
+                    <span className="tw-srow__who">
+                      <Avatar name={name} size={44} />
+                      <span className="tw-ell tw-strong">{name}</span>
+                    </span>
+                    <span className="tw-srow__time">
+                      {m.state === 'overdue' ? (
+                        <span className="tw-chip tw-chip--red">{translate("Overdue")}</span>
+                      ) : (
+                        <span className="tw-chip tw-chip--soft">{translate(MISSING_LABEL[m.state] ?? "Not handed in")}</span>
+                      )}
+                      {extChip(m.id)}
+                    </span>
+                    <span className="tw-srow__file" />
+                    <span className="tw-srow__act fg-act">
+                      {extButton(m.id, name)}
+                      <span className="tw-score tw-score--red" aria-label={`0 of ${assignment.maxScore}, missing`}>
+                        <CircleX aria-hidden="true" />0<small>/{assignment.maxScore}</small> {translate("Missing")}
+                      </span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {shown.length === 0 ? (
           <EmptyState compact title={translate("No submissions here")} />
@@ -236,31 +280,6 @@ export function AssignmentSubmissionsPage() {
           </div>
         )}
 
-        {missing.length > 0 && (
-          <div className="fg-missing">
-            <span className="tw-missing__title"><CircleX aria-hidden="true" />{translate("Missing")}<span className="tw-h2__n">{missing.length}</span></span>
-            <div role="list" className="fg-missing__list">
-              {missing.map((m) => {
-                const name = fullName(m.user);
-                return (
-                  <div key={m.id} role="listitem" className="fg-mrow">
-                    <Avatar name={name} size={32} />
-                    <span className="tw-ell tw-strong fg-mrow__name">{name}</span>
-                    <span className="fg-mrow__chips">
-                      {m.state === 'overdue' ? (
-                        <span className="tw-chip tw-chip--red tw-chip--xs">{translate("Overdue")}</span>
-                      ) : (
-                        <span className="tw-chip tw-chip--soft tw-chip--xs">{MISSING_LABEL[m.state] ?? translate("Not handed in")}</span>
-                      )}
-                      {extChip(m.id)}
-                    </span>
-                    {extButton(m.id, name)}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </section>
 
       <Modal open={!!openRow} onClose={closeModal} size="lg" title={translate("Submission")}>

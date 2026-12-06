@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChartColumn, Check, ClipboardCheck, Ellipsis, Eye, FilePlus, FileQuestionMark, FileText, Layers, List, ListChecks, Pencil, RotateCcw, Timer, Users } from 'lucide-react';
+import { ChartColumn, Check, ClipboardCheck, Ellipsis, Eye, FilePlus, FileText, Layers, List, ListChecks, Pencil, RotateCcw, Timer, Users } from 'lucide-react';
 import { quizResultSummary, getTeacherCourses } from '../../data/teacherView';
 import { teacherQuizList, useLms } from '../../lib/lms';
 import { getCourse } from '../../data/courses';
@@ -54,7 +54,7 @@ export function TeacherQuizzesPage() {
 
       {rows.length === 0 ? (
         <div className="tw-card">
-          <EmptyState icon={<FileQuestionMark size={24} />} title={translate("No quizzes yet")} action={<ButtonLink to="/teacher/quizzes/new/edit" variant="secondary" icon={<FilePlus />}>{translate("New quiz")}</ButtonLink>} />
+          <EmptyState icon={<ListChecks size={24} />} title={translate("No quizzes yet")} action={<ButtonLink to="/teacher/quizzes/new/edit" variant="secondary" icon={<FilePlus />}>{translate("New quiz")}</ButtonLink>} />
         </div>
       ) : (
         <section className="tw-qgrid" aria-label={translate("Quizzes")}>
@@ -65,7 +65,7 @@ export function TeacherQuizzesPage() {
             return (
               <article key={q.id} className="tw-card tw-quiz v-lift">
                 <div className="tw-quiz__top">
-                  <span className="tw-ibox tw-ibox--lg"><FileQuestionMark aria-hidden="true" /></span>
+                  <span className="tw-ibox tw-ibox--lg"><ListChecks aria-hidden="true" /></span>
                   {live ? (
                     <span className="tw-pill tw-pill--soft"><Check aria-hidden="true" />{translate("Published")}</span>
                   ) : (

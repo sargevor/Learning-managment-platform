@@ -118,3 +118,9 @@
 @media (max-width: 640px) {
   .tw-srow__act.fg-act { min-width: 0; }
 }
+
+/* Missing students first, then the submissions. */
+.fg-missing--top { padding: 6px 0 10px; border-top: 0; border-bottom: 1px solid var(--track); margin-bottom: 6px; }
+.fg-missing--top .tw-missing__title { padding: 0 8px; }
+.fg-student-search { margin-left: auto; }
+.fg-taskmenu { flex: 0 1 260px; min-width: 200px; }

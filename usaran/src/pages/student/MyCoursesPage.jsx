@@ -13,7 +13,7 @@ import { Avatar, EmptyState, Tabs } from '../../components/ui/Misc';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { Chip, Ring } from '../../components/ui/Visual';
 import { LESSON_ICONS } from '../../components/course/CourseBits';
-import { daysUntil, formatShortDate, TODAY } from '../../lib/format';
+import { daysUntil, formatShortDate, TODAY, longDayLabel } from '../../lib/format';
 import { CATEGORY_ICONS } from '../../lib/visual';
 
 const bare = (title) => title.replace(/^(Quiz|Assignment):\s*/, '');
@@ -32,7 +32,8 @@ export function MyCoursesPage() {
   const [params] = useSearchParams();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const all = useMemo(() => enrolledCourses(), [version]);
-  const [tab, setTab] = useState('all');
+  // A search from the top bar looks through every course; otherwise start on the active ones.
+  const [tab, setTab] = useState(params.get('q') ? 'all' : 'in-progress');
   const [q, setQ] = useState(params.get('q') ?? '');
   const [sort, setSort] = useState('recent');
 
@@ -65,7 +66,7 @@ export function MyCoursesPage() {
             <Flame aria-hidden="true" />
             <b>{translate("Streak: {count} days", { count: streak })}</b>
             <span className="sl-dot" aria-hidden="true" />
-            {new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long" }).format(TODAY)}
+            {longDayLabel(TODAY)}
           </>
         }
       />
@@ -76,10 +77,10 @@ export function MyCoursesPage() {
           onChange={setTab}
           label={translate("Course status")}
           items={[
-            { key: 'all', label: translate("All"), count: all.length, icon: <Layers /> },
             { key: 'in-progress', label: translate("Active"), count: count('in-progress'), icon: <Play /> },
             { key: 'not-started', label: translate("New"), count: count('not-started'), icon: <BookOpen /> },
             { key: 'completed', label: translate("Done"), count: count('completed'), icon: <Trophy /> },
+            { key: 'all', label: translate("All"), count: all.length, icon: <Layers /> },
           ]}
         />
         <div className="sl-filters__right">

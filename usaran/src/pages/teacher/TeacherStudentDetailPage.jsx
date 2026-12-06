@@ -1,6 +1,6 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Calendar, Check, CircleAlert, ClipboardList, Clock, FileQuestionMark, GraduationCap, LibraryBig, Mail, MessageSquare, Minus, Play, Send, Sparkles, Trophy, ChevronRight } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calendar, Check, ChevronRight, CircleAlert, ClipboardList, Clock, GraduationCap, LibraryBig, ListChecks, Mail, MessageSquare, Minus, Play, Send, Sparkles, Trophy } from 'lucide-react';
 import { categoryName, getCourse } from '../../data/courses';
 import { bestAttempt, courseGrade, courseProgress, studentRecord, submissionRows, teacherQuizList, useLms } from '../../lib/lms';
 import { fullName, getUser } from '../../data/users';
@@ -11,11 +11,10 @@ import { Avatar, EmptyState, Notice } from '../../components/ui/Misc';
 import { StatusBadge } from '../../components/ui/Badge';
 import { Meter, Ring } from '../../components/ui/Visual';
 import { CATEGORY_ICONS } from '../../lib/visual';
-import { cx, letterGrade, percent, TODAY } from '../../lib/format';
+import { cx, letterGrade, percent, TODAY, dateText, longDayLabel } from '../../lib/format';
 import { shortAgo, teacherReason } from './TeacherStudentsPage';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function TeacherStudentDetailPage() {
   const { t: translate } = useLanguage();
@@ -68,7 +67,7 @@ export function TeacherStudentDetailPage() {
             <BookOpen aria-hidden="true" />
             <b>{record.courseIds.length} {translate("of your courses")}</b>
             <span className="tp-dot" aria-hidden="true" />
-            {TODAY.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+            {longDayLabel(TODAY)}
           </>
         }
       />
@@ -92,7 +91,7 @@ export function TeacherStudentDetailPage() {
           </div>
           <div className="tp-chips">
             <span className="tp-chip tp-chip--lg tp-chip--plain"><Mail aria-hidden="true" />{user.email}</span>
-            <span className="tp-chip tp-chip--lg tp-chip--plain"><Calendar aria-hidden="true" />{translate("Joined")} {MONTHS[joined.getMonth()]} {joined.getFullYear()}</span>
+            <span className="tp-chip tp-chip--lg tp-chip--plain"><Calendar aria-hidden="true" />{translate("Joined")} {dateText(joined, { month: 'short', year: 'numeric' })}</span>
             {user.institution && <span className="tp-chip tp-chip--lg tp-chip--plain"><LibraryBig aria-hidden="true" />{user.institution}</span>}
             <span className="tp-chip tp-chip--lg tp-chip--plain"><Clock aria-hidden="true" />{translate("Active")} {shortAgo(record.lastActive)} {translate("ago")}</span>
           </div>
@@ -157,7 +156,7 @@ export function TeacherStudentDetailPage() {
           </span>
         </div>
         <div className="stat">
-          <span className="stat__icon" aria-hidden="true"><FileQuestionMark /></span>
+          <span className="stat__icon" aria-hidden="true"><ListChecks /></span>
           <span className="stat__main">
             <span className="stat__value">{record.quizAvg}<small>%</small></span>
             <span className="stat__label">{translate("Quiz average")}</span>
@@ -226,7 +225,7 @@ export function TeacherStudentDetailPage() {
                 const low = score !== undefined && score < q.passPercent;
                 return (
                   <div key={q.id} className="tp-gradeRow">
-                    <span className={cx('tp-box tp-box--sm', low && 'tp-box--red')} aria-hidden="true"><FileQuestionMark /></span>
+                    <span className={cx('tp-box tp-box--sm', low && 'tp-box--red')} aria-hidden="true"><ListChecks /></span>
                     <span className="tp-gradeRow__main">
                       <span className="tp-ellipsis">{q.title}</span>
                       {score !== undefined ? (

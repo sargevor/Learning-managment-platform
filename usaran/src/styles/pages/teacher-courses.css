@@ -2240,7 +2240,11 @@
   height: 22px;
 }
 .tc-pick__name {
+  min-width: 0;
   line-height: 1.2;
+  /* Long single words ("Программирование") hyphenate instead of running under the check mark. */
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 @media (max-width: 640px) {
   .tc-subrow {
@@ -2272,4 +2276,20 @@
     grid-row: 2;
     justify-self: end;
   }
+}
+.tc-split--single { grid-template-columns: minmax(0, 1fr); }
+
+/* Course form: add a category, draft note under visibility. */
+.tc-pick--add { border-style: dashed; color: var(--text-secondary); }
+.tc-newcat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.tc-newcat .tc-iconfield { min-width: 220px; }
+.tc-newcat__error { flex-basis: 100%; }
+.tc-vis-note { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.tc-vis-note svg { width: 16px; height: 16px; color: var(--accent-600); flex: none; }
+
+/* Phones: the six course sections stay on one line and scroll sideways. */
+@media (max-width: 600px) {
+  .tc-tabs-wrap { align-self: stretch; }
+  .tc-tabs-wrap .tabs { flex-wrap: nowrap; overflow-x: auto; border-radius: var(--r-full); }
+  .tc-tabs-wrap .tabs__tab { flex: none; }
 }

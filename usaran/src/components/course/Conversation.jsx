@@ -68,7 +68,7 @@ export function Conversation({ kind, itemId, studentId, role, about, title = 'Qu
           rows={compact ? 2 : 3}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={placeholder ? translate(placeholder) : (role === 'student' ? translate("Ask your teacher a question") : `Reply to ${studentName}`)}
+          placeholder={placeholder ? translate(placeholder) : (role === 'student' ? translate("Ask your teacher a question") : translate("Reply to {name}", { name: studentName }))}
         />
         <div className="ft-convo__actions">
           <Button type="submit" variant="primary" size="sm" icon={<Send />} disabled={!text.trim()}>

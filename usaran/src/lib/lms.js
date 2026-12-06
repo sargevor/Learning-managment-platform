@@ -1280,6 +1280,38 @@ export function setWeeklyGoalMin(min) {
   update('weeklyGoalMin', () => Math.max(30, Math.min(40 * 60, Math.round(min))));
 }
 
+/* ======================================================================
+   Course categories added by teachers
+   ====================================================================== */
+
+/** Built-in categories followed by the ones teachers added. */
+export function courseCategories(builtIn) {
+  return [...builtIn, ...S().customCategories];
+}
+
+/**
+ * Add a category from the course form. Returns the new category, or an error
+ * message when the name is empty or already used.
+ */
+export function addCourseCategory(name, builtIn) {
+  const clean = name.trim().replace(/\s+/g, ' ');
+  if (clean.length < 2) return { error: 'At least 2 characters' };
+  if (clean.length > 40) return { error: 'At most 40 characters' };
+  if (courseCategories(builtIn).some((c) => c.name.toLowerCase() === clean.toLowerCase())) return { error: 'A category with this name already exists' };
+  const category = { id: newId('category'), name: clean };
+  update('customCategories', (list) => [...list, category]);
+  return { category };
+}
+
+/** Weekly goal counted in finished tasks (lessons, quizzes, assignments). */
+export function weeklyGoalTasks() {
+  return S().weeklyGoalTasks;
+}
+
+export function setWeeklyGoalTasks(count) {
+  update('weeklyGoalTasks', () => Math.max(1, Math.min(100, Math.round(count))));
+}
+
 /**
  * T10: turn risk reasons into notifications, once per reason per run.
  * Call from an effect; returns nothing.

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Calendar, ChartColumn, Check, ChevronDown, ChevronRight, CircleAlert, Clock, Eye, EyeOff, FileQuestionMark, Globe, GraduationCap, Info, Languages, LayoutDashboard, Lock, LogOut, Mail, MessageSquare, Monitor, Save, Send, ShieldCheck, Smartphone, Trash2, User, UserPlus, Video } from 'lucide-react';
+import { Bell, Calendar, ChartColumn, Check, ChevronDown, ChevronRight, CircleAlert, Clock, Eye, EyeOff, Globe, GraduationCap, Info, Languages, LayoutDashboard, ListChecks, Lock, LogOut, Mail, MessageSquare, Monitor, Save, Send, ShieldCheck, Smartphone, Trash2, User, UserPlus, Video } from 'lucide-react';
 
 import { useDemoSession } from '../../context/DemoSession';
 import { useToast } from '../../context/ToastContext';
@@ -20,7 +20,7 @@ const STUDENT_PREFS = [
   { key: 'deadlines', label: 'Deadlines', icon: Clock, when: '48 h' },
   { key: 'grades', label: 'New grades', icon: GraduationCap },
   { key: 'content', label: 'New lessons', icon: Video },
-  { key: 'quizzes', label: 'New quizzes', icon: FileQuestionMark },
+  { key: 'quizzes', label: 'New quizzes', icon: ListChecks },
   { key: 'digest', label: 'Weekly digest', icon: Calendar, when: 'Mon' },
 ];
 const TEACHER_PREFS = [

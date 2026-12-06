@@ -318,7 +318,7 @@ const WEEKLY_SIGNUPS = [180, 210, 195, 240, 262, 230, 281, 310, 296, 341, 322, 3
 export const weeklySignups = WEEKLY_SIGNUPS.map((value, i) => {
   const monday = new Date('2026-10-12T12:00');
   monday.setDate(monday.getDate() - 7 * (WEEKLY_SIGNUPS.length - 1 - i));
-  return { label: formatShortDate(monday), value };
+  return { label: formatShortDate(monday), date: new Date(monday), value };
 });
 
 export const monthlySignups = [
@@ -390,7 +390,7 @@ function dailyActive(days, seed) {
     const d = daysBack(days - 1 - i);
     const weekend = d.getDay() === 0 || d.getDay() === 6;
     const trend = 1010 + (i / days) * 240;
-    return { label: formatShortDate(d), value: Math.round(trend * (weekend ? 0.8 : 1) + (rand() - 0.5) * 130) };
+    return { label: formatShortDate(d), date: d, value: Math.round(trend * (weekend ? 0.8 : 1) + (rand() - 0.5) * 130) };
   });
 }
 
@@ -398,20 +398,20 @@ export const REPORTS
 
  = {
   '7d': {
-    label: '7 days', range: 'Oct 9 – Oct 15', signups: 612, signupsDelta: 5, completion: 51, completionDelta: 1, onTime: 84, onTimeDelta: 2, quizAvg: 79, attempts: 4310,
+    label: '7 days', range: 'Oct 9 – Oct 15', from: '2026-10-09', to: '2026-10-15', signups: 612, signupsDelta: 5, completion: 51, completionDelta: 1, onTime: 84, onTimeDelta: 2, quizAvg: 79, attempts: 4310,
     active: dailyActive(7, 3), activeCaption: 'Last 7 days, daily',
   },
   '30d': {
-    label: '30 days', range: 'Sep 16 – Oct 15', signups: 1296, signupsDelta: 12, completion: 52, completionDelta: 4, onTime: 82, onTimeDelta: 3, quizAvg: 78, attempts: 18420,
+    label: '30 days', range: 'Sep 16 – Oct 15', from: '2026-09-16', to: '2026-10-15', signups: 1296, signupsDelta: 12, completion: 52, completionDelta: 4, onTime: 82, onTimeDelta: 3, quizAvg: 78, attempts: 18420,
     active: dailyActive(30, 11), activeCaption: 'Last 30 days, daily',
   },
   semester: {
-    label: 'Semester', range: 'Sep 1 – Oct 15', signups: 2591, signupsDelta: 9, completion: 49, completionDelta: 2, onTime: 80, onTimeDelta: 1, quizAvg: 77, attempts: 41870,
-    active: [962, 1018, 1074, 1101, 1093, 1150, 1188].map((value, i) => ({ label: formatShortDate(daysBack(42 - i * 7)), value })),
+    label: 'Semester', range: 'Sep 1 – Oct 15', from: '2026-09-01', to: '2026-10-15', signups: 2591, signupsDelta: 9, completion: 49, completionDelta: 2, onTime: 80, onTimeDelta: 1, quizAvg: 77, attempts: 41870,
+    active: [962, 1018, 1074, 1101, 1093, 1150, 1188].map((value, i) => ({ label: formatShortDate(daysBack(42 - i * 7)), date: daysBack(42 - i * 7), value })),
     activeCaption: 'Since Sep 1, weekly average',
   },
   year: {
-    label: 'Year', range: 'Oct 16, 2025 – Oct 15, 2026', signups: 10940, signupsDelta: 18, completion: 47, completionDelta: 6, onTime: 79, onTimeDelta: 4, quizAvg: 76, attempts: 128400,
+    label: 'Year', range: 'Oct 16, 2025 – Oct 15, 2026', from: '2025-10-16', to: '2026-10-15', withYear: true, signups: 10940, signupsDelta: 18, completion: 47, completionDelta: 6, onTime: 79, onTimeDelta: 4, quizAvg: 76, attempts: 128400,
     active: [812, 780, 1015, 990, 941, 905, 860, 702, 735, 884, 1112, 1176].map((value, i) => ({ label: monthlySignups[i].label, value })),
     activeCaption: 'Last 12 months, monthly average',
   },
@@ -430,7 +430,7 @@ export const ACTIVITY_HEAT = [
 ];
 
 export const savedReports = [
-  { id: 'sr1', title: 'Semester summary', format: 'PDF', size: '12 pages', created: '2026-10-13' },
-  { id: 'sr2', title: 'Teacher activity', format: 'CSV', size: '176 rows', created: '2026-10-08' },
-  { id: 'sr3', title: 'Student progress', format: 'XLSX', size: '7 512 rows', created: '2026-10-01' },
+  { id: 'sr1', title: 'Semester summary', format: 'PDF', size: '12 pages', count: 12, unit: 'pages', created: '2026-10-13' },
+  { id: 'sr2', title: 'Teacher activity', format: 'CSV', size: '176 rows', count: 176, unit: 'rows', created: '2026-10-08' },
+  { id: 'sr3', title: 'Student progress', format: 'XLSX', size: '7 512 rows', count: 7512, unit: 'rows', created: '2026-10-01' },
 ];

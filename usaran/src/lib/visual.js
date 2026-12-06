@@ -47,6 +47,17 @@ const PHOTOS = {
   "Tigran Melkonyan": 'p2',
   "Hayk Vardanyan": 'p8',
   "Sona Mikayelyan": 'p7',
+  "Mariam Ghazaryan": 'p9',
+  "Elen Abrahamyan": 'p10',
+  "Lusine Sahakyan": 'p11',
+  "Anna Poghosyan": 'p12',
+  "Mane Zakaryan": 'p13',
+  "Arsen Khachatryan": 'p14',
+  "Narek Hovhannisyan": 'p15',
+  "Gevorg Manukyan": 'p16',
+  "Vahe Davtyan": 'p17',
+  "Ruben Baghdasaryan": 'p18',
+  "Hovhannes Karapetyan": 'p19',
 };
 
 export function photoFor(name) {

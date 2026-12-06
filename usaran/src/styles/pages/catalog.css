@@ -1755,3 +1755,23 @@
   width: 13px;
   height: 13px;
 }
+
+/* Narrow phones: the three role cards become full-width rows so long names fit. */
+@media (max-width: 480px) {
+  .cat-roles__grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .cat-roles__grid--3 .cat-role {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 16px;
+  }
+  .cat-roles__grid--3 .cat-role__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+}

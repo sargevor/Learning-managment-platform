@@ -1,7 +1,8 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Award, BookOpen, CirclePlay, FileQuestionMark, GraduationCap, Layers, LibraryBig, MessageSquare, Play, Search, Sparkles, Star,
+  ArrowRight, Award, BookOpen, CirclePlay, GraduationCap, Layers, LibraryBig, ListChecks, MessageSquare, Play, Search, Sparkles,
+  Star,
 } from 'lucide-react';
 
 import { categories, findLesson, publishedCourses } from '../../data/courses';
@@ -31,7 +32,7 @@ const avgRating = (list) => {
 const STEPS = [
   { title: 'Pick a course', icon: Search },
   { title: 'Watch lessons', icon: CirclePlay },
-  { title: 'Take quizzes', icon: FileQuestionMark },
+  { title: 'Take quizzes', icon: ListChecks },
   { title: 'Get feedback', icon: MessageSquare },
 ];
 

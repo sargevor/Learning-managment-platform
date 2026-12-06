@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, CalendarClock, ChartColumn, CheckCircle2, Clock, ClipboardList, FileText, HelpCircle, Lock, Paperclip, PlayCircle, Star, Timer, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarClock, ChartColumn, CheckCircle2, ClipboardList, FileText, HelpCircle, ListChecks, Lock, Paperclip, PlayCircle, Star, Timer, Users } from 'lucide-react';
 
 import { categoryName, difficultyLabel } from '../../data/courses';
 import { fullName, getUser } from '../../data/users';
@@ -15,7 +15,7 @@ export const LESSON_ICONS = {
   text: FileText,
   resource: Paperclip,
   assignment: ClipboardList,
-  quiz: HelpCircle,
+  quiz: ListChecks,
 };
 
 export const LESSON_TYPE_LABEL = {
@@ -78,10 +78,6 @@ export function CourseCard({ course, to, progress }) {
                 {course.rating.toFixed(1)}
               </span>
             )}
-            <span className="cat-stat" aria-label={translate("Hours: {count}", { count: course.durationHours })}>
-              <Clock aria-hidden="true" />
-              {course.durationHours} {translate("h")}
-            </span>
             <span className="cat-stat" aria-label={translate("Students: {count}", { count: formatNumber(course.enrolled) })}>
               <Users aria-hidden="true" />
               {formatNumber(course.enrolled)}

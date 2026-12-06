@@ -9,7 +9,7 @@ import { ShellTitle } from '../../components/layout/AppShell';
 import { EmptyState, Tabs } from '../../components/ui/Misc';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { Chip, DateBlock, Ring } from '../../components/ui/Visual';
-import { daysUntil, percent, TODAY } from '../../lib/format';
+import { daysUntil, percent, TODAY, longDayLabel } from '../../lib/format';
 import { CATEGORY_ICONS } from '../../lib/visual';
 
 const MATCH = {
@@ -29,8 +29,6 @@ const STATUS = {
   returned: { label: 'Needs revision', icon: RotateCcw, tone: 'red' },
 };
 
-const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function Row({ a }) {
   const { t: translate } = useLanguage();
@@ -74,7 +72,7 @@ export function StudentAssignmentsPage() {
   const { t: translate } = useLanguage();
   useLms();
   const all = getStudentAssignments();
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState('todo');
   const [course, setCourse] = useState('all');
   const [q, setQ] = useState('');
 
@@ -118,7 +116,7 @@ export function StudentAssignmentsPage() {
             <Calendar aria-hidden="true" />
             <b>{translate("Today")}</b>
             <span className="sl-dot" aria-hidden="true" />
-            {WEEKDAYS_LONG[TODAY.getDay()]}, {TODAY.getDate()} {MONTHS_LONG[TODAY.getMonth()]}
+            {longDayLabel(TODAY)}
           </>
         }
       />
@@ -129,11 +127,11 @@ export function StudentAssignmentsPage() {
           onChange={setFilter}
           label={translate("Assignment status")}
           items={[
-            { key: 'all', label: translate("All"), count: all.length, icon: <Layers /> },
             { key: 'todo', label: translate("To do"), count: count('todo'), icon: <ClipboardList /> },
             { key: 'submitted', label: translate("Submitted"), count: count('submitted'), icon: <Send /> },
             { key: 'graded', label: translate("Graded"), count: count('graded'), icon: <Check /> },
             { key: 'overdue', label: translate("Overdue"), count: count('overdue'), icon: <CircleAlert /> },
+            { key: 'all', label: translate("All"), count: all.length, icon: <Layers /> },
           ]}
         />
         <div className="sl-filters__right">

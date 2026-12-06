@@ -12,7 +12,7 @@ import { Card, PageHeader, Segmented } from '../../components/ui/Misc';
 import { Input, Select, Textarea } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Overlay';
 import { StatCard } from '../../components/ui/StatCard';
-import { TODAY, formatNumber } from '../../lib/format';
+import { TODAY, dateText, formatNumber, longDayLabel } from '../../lib/format';
 
 function greeting() {
   const h = TODAY.getHours();
@@ -21,7 +21,7 @@ function greeting() {
 
 export function AdminDashboard() {
   const { t: translate, language } = useLanguage();
-  const todayLabel = new Intl.DateTimeFormat(language, { weekday: "long", month: "long", day: "numeric" }).format(TODAY);
+  const todayLabel = longDayLabel(TODAY);
   const toast = useToast();
   const { pendingCourses, pendingApplications, events, categories, reviews } = useAdminData();
   const [range, setRange] = useState('weeks');
@@ -116,18 +116,18 @@ export function AdminDashboard() {
         <div className="grid grid-2" style={{ ['--gap' ]: '16px' }}>
           <StatCard label={translate("Users")} value={formatNumber(PLATFORM.users)} icon={<Users />} tone="navy" meta={<><span className="up">+{PLATFORM.usersThisMonth}</span> {translate("this month")}</>} />
           <StatCard label={translate("Courses")} value={totalCourses} icon={<BookOpen />} meta={<><span className="up">+{PLATFORM.coursesThisMonth + publishedNow}</span> {translate("this month")}</>} />
-          <StatCard label={translate("Active today")} value={formatNumber(PLATFORM.activeToday)} icon={<Activity />} tone="success" meta={`${Math.round((PLATFORM.activeToday / PLATFORM.users) * 100)}% of all users`} />
-          <StatCard label={translate("Average rating")} value={PLATFORM.avgRating} icon={<Star />} tone="warning" meta={`${formatNumber(PLATFORM.ratings)} ratings`} />
+          <StatCard label={translate("Active today")} value={formatNumber(PLATFORM.activeToday)} icon={<Activity />} tone="success" meta={translate("{pct}% of all users", { pct: Math.round((PLATFORM.activeToday / PLATFORM.users) * 100) })} />
+          <StatCard label={translate("Average rating")} value={PLATFORM.avgRating} icon={<Star />} tone="warning" meta={translate("{count} ratings", { count: formatNumber(PLATFORM.ratings) })} />
         </div>
       </div>
 
       <div className="grid grid-main-aside mb-20">
         <ChartCard
           title={translate("New sign-ups")}
-          subtitle={`${range === 'weeks' ? 'Last 12 weeks' : 'Last 12 months'} · ${formatNumber(signupTotal)} sign-ups`}
+          subtitle={`${translate(range === 'weeks' ? 'Last 12 weeks' : 'Last 12 months')} · ${translate("{count} sign-ups", { count: formatNumber(signupTotal) })}`}
           actions={<Segmented label={translate("Period")} value={range} onChange={setRange} items={[{ key: 'weeks', label: translate("12 weeks") }, { key: 'year', label: translate("Year") }]} />}
         >
-          <BarChart labels={signups.map((p) => p.label)} series={[{ name: 'Sign-ups', values: signups.map((p) => p.value) }]} highlightLast height={250} ariaLabel={`New sign-ups per ${range === 'weeks' ? 'week' : 'month'}`} />
+          <BarChart labels={signups.map((p) => (p.date ? dateText(p.date, { day: 'numeric', month: 'short' }) : translate(p.label)))} series={[{ name: translate('Sign-ups'), values: signups.map((p) => p.value) }]} highlightLast height={250} ariaLabel={translate(range === 'weeks' ? 'New sign-ups per week' : 'New sign-ups per month')} />
         </ChartCard>
 
         <Card title={translate("Recent activity")} actions={<Button variant="ghost" size="sm" onClick={() => setShowLog(true)}>{translate("View all")}</Button>} padded={false}>
@@ -138,7 +138,7 @@ export function AdminDashboard() {
       </div>
 
       <div className="grid grid-3">
-        <Card title={translate("Accounts by role")} subtitle={`${formatNumber(PLATFORM.users)} accounts`}>
+        <Card title={translate("Accounts by role")} subtitle={translate("{count} accounts", { count: formatNumber(PLATFORM.users) })}>
           <ShareBars
             max={100}
             items={[
@@ -149,7 +149,7 @@ export function AdminDashboard() {
           />
         </Card>
 
-        <Card title={translate("Categories")} subtitle={`${totalCourses} courses`} actions={<ButtonLink to="/admin/settings?section=categories" variant="ghost" size="sm">{translate("Manage")}</ButtonLink>}>
+        <Card title={translate("Categories")} subtitle={translate("{count} courses", { count: totalCourses })} actions={<ButtonLink to="/admin/settings?section=categories" variant="ghost" size="sm">{translate("Manage")}</ButtonLink>}>
           <ShareBars
             max={topCategories[0]?.courseCount ?? 1}
             items={topCategories.map((c, i) => ({ label: c.name, value: c.courseCount, color: ['var(--navy-900)', 'var(--accent-600)', 'var(--periwinkle)', '#b7bfee', '#cdd3f4'][i] }))}
@@ -201,7 +201,7 @@ function Announcement({ open, onClose }) {
     setErrors(next);
     if (Object.keys(next).length) return;
     log(`sent the announcement "${title.trim()}" to ${AUDIENCE[audience]}`);
-    toast.success('Announcement sent', 'In this demo it is only added to the activity log.');
+    toast.success(translate("Announcement sent"), translate("In this demo it is only added to the activity log."));
     setTitle('');
     setMessage('');
     onClose();

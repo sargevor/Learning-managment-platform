@@ -98,3 +98,13 @@
 }
 .fq-tile-pending svg { width: 14px; height: 14px; }
 .fq-tile-actions { display: inline-flex; gap: 8px; }
+
+/* No going back: only flagged questions can be reopened at the end. */
+.fq-flag-hint { flex: 1 1 260px; min-width: 0; }
+.sr-qdot:disabled { cursor: default; }
+.sr-qdot:disabled:hover { color: inherit; }
+.sr-qdot.is-closed:not(.is-answered) { opacity: 0.7; }
+.sr-review__row:disabled { cursor: default; }
+.sr-review__row:disabled:hover { background: transparent; }
+.sr-review__row.is-locked .sr-review__q { color: var(--text-secondary); }
+.sr-review__lock { width: 16px; height: 16px; color: var(--text-muted); flex: none; }

@@ -33,7 +33,7 @@ body {
   position: sticky;
   top: 0;
   height: 100vh;
-  flex: 0 0 96px;
+  flex: 0 0 124px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -64,7 +64,7 @@ body {
 }
 .rail__link {
   position: relative;
-  width: 76px;
+  width: 112px;
   padding: 10px 0 8px;
   border-radius: 18px;
   display: flex;
@@ -80,6 +80,18 @@ body {
 .rail__link svg {
   width: 22px;
   height: 22px;
+}
+.rail__link span {
+  max-width: 108px;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+/* Armenian and Russian labels run long: slightly smaller type keeps them on one line. */
+:lang(hy) .rail__link span,
+:lang(ru) .rail__link span {
+  font-size: 10px;
+  letter-spacing: -0.1px;
 }
 .rail__link:hover {
   color: var(--navy-900);
@@ -341,6 +353,22 @@ body {
   }
   .role-switch2 span {
     display: none;
+  }
+}
+
+/* Narrow phones: icons only (the page title names the section); the current one is a navy pill. */
+@media (max-width: 560px) {
+  .rail__link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .rail__link svg {
+    width: 22px;
+    height: 22px;
   }
 }
 

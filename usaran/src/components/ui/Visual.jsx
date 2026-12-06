@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { cx } from '../../lib/format';
+import { cx, monthShort } from '../../lib/format';
 
 /*
   Visual building blocks of the redesign ("show, don't write").
@@ -46,7 +46,6 @@ export function Ring({ value, size = 56, thickness, color = 'var(--accent-600)',
   );
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Date block: big day number over a short month. Red when urgent. */
 export function DateBlock({ date, urgent, size = 'md' }) {
@@ -54,20 +53,21 @@ export function DateBlock({ date, urgent, size = 'md' }) {
   return (
     <span className={cx('v-date', urgent && 'v-date--urgent', size === 'sm' && 'v-date--sm')}>
       <b>{d.getDate()}</b>
-      <span>{MONTHS[d.getMonth()]}</span>
+      <span>{monthShort(d.getMonth())}</span>
     </span>
   );
 }
 
 /** Section heading with an optional "All >" link or custom action. */
-export function SectionHead({ title, to, linkLabel = 'All', action, as: Tag = 'h2' }) {
+export function SectionHead({ title, to, linkLabel, action, as: Tag = 'h2' }) {
+  const { t: translate } = useLanguage();
   return (
     <div className="v-section-head">
       <Tag>{title}</Tag>
       {action}
       {to && (
         <Link to={to} className="v-more">
-          {linkLabel}
+          {linkLabel ?? translate('All')}
           <ChevronRight aria-hidden="true" />
         </Link>
       )}

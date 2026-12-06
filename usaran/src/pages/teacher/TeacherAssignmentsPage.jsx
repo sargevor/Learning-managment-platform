@@ -35,7 +35,7 @@ export function TeacherAssignmentsPage() {
   const toast = useToast();
   const [list, setList] = useState(getTeacherAssignments);
   const [course, setCourse] = useState('all');
-  const [state, setState] = useState('all');
+  const [state, setState] = useState('open');
   const [q, setQ] = useState('');
   const [form, setForm] = useState(() => (params.get('new') ? { a: empty(), instructions: '', requirements: '' } : null));
   const [errors, setErrors] = useState({});
@@ -121,7 +121,7 @@ export function TeacherAssignmentsPage() {
           <input type="search" aria-label={translate("Search tasks")} placeholder={translate("Search")} value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
         <div className="tw-seg" role="tablist" aria-label={translate("Status")}>
-          {(['all', 'open', 'closed'] ).map((k) => (
+          {(['open', 'closed', 'all']).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={state === k} onClick={() => setState(k)}>
               {k === 'all' ? translate("All") : k === 'open' ? translate("Open") : translate("Closed")}
             </button>

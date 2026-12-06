@@ -2,17 +2,19 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookMarked, Check, ChartColumn, ChartLine, CirclePlay, ClipboardList, Clock, FileQuestionMark, Globe, GraduationCap, Heart,
-  Layers, LayoutDashboard, LibraryBig, ListChecks, MessageSquare, Paperclip, Play, Presentation, ShieldCheck, Sparkles, Timer, Users,
+  ArrowLeft, ArrowRight, BookMarked, ChartColumn, ChartLine, Check, CirclePlay, ClipboardList, Globe, GraduationCap,
+  Heart, Layers, LayoutDashboard, LibraryBig, ListChecks, MessageSquare, Paperclip, Play, Presentation, ShieldCheck, Sparkles,
+  Timer, Users,
 } from 'lucide-react';
 import { categories, publishedCourses } from '../../data/courses';
+import { assignments } from '../../data/assignments';
 import { fullName, teachers } from '../../data/users';
 import { CATEGORY_ICONS, SCENES, photoFor } from '../../lib/visual';
 
 const HERO_CHIPS = [
   { label: 'Lessons', icon: CirclePlay },
   { label: 'Tasks', icon: ClipboardList },
-  { label: 'Quizzes', icon: FileQuestionMark },
+  { label: 'Quizzes', icon: ListChecks },
   { label: 'Grades', icon: GraduationCap },
 ];
 
@@ -67,14 +69,14 @@ export function AboutPage() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
   }, [hash]);
 
-  const hours = publishedCourses.map((c) => c.durationHours);
-  const minH = hours.length ? Math.min(...hours) : 0;
-  const maxH = hours.length ? Math.max(...hours) : 0;
+  const tasks = publishedCourses.map((c) => assignments.filter((a) => a.courseId === c.id).length);
+  const minT = tasks.length ? Math.min(...tasks) : 0;
+  const maxT = tasks.length ? Math.max(...tasks) : 0;
   const stats = [
     { value: String(publishedCourses.length), unit: '', label: 'Courses', icon: LibraryBig },
     { value: String(categories.length), unit: '', label: 'Subjects', icon: Layers },
     { value: String(teachers.length), unit: '', label: 'Teachers', icon: Presentation },
-    { value: minH === maxH ? String(minH) : `${minH}–${maxH}`, unit: ' h', label: 'Per course', icon: Clock },
+    { value: minT === maxT ? String(minT) : `${minT}–${maxT}`, unit: '', label: 'Tasks per course', icon: ClipboardList },
   ];
 
   return (

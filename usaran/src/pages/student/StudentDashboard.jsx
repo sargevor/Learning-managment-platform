@@ -1,13 +1,13 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, CalendarClock, CalendarDays, CircleCheck, ClipboardList, Clock, FileQuestion, Flame, Minus, Play, Plus, Sparkles, Target, TrendingDown, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, CalendarClock, CalendarDays, CircleCheck, ClipboardList, Clock, Flame, GraduationCap, ListChecks, Minus, Play, Plus, Sparkles, Target, TrendingDown, Trophy } from 'lucide-react';
 import {
-  attemptScore, courseProgress, enrolledCourses, gradeTrend, lessonsCompletedSince, nowDate, overallGrade, setWeeklyGoalMin, studentDeadlines, useLms, weeklyGoalMin,
+  courseProgress, enrolledCourses, gradeTrend, nowDate, overallGrade, setWeeklyGoalTasks, studentDeadlines, useLms, weeklyGoalTasks,
 } from '../../lib/lms';
 import { allLessons, categoryName } from '../../data/courses';
 import { getStudentAssignments, getStudentQuizzes } from '../../data/studentView';
-import { studentWeeklyMinutes } from '../../data/analytics';
+import { studentWeeklyActions } from '../../data/analytics';
 import { useDemoSession } from '../../context/DemoSession';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { StatCard } from '../../components/ui/StatCard';
@@ -16,12 +16,11 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { ButtonLink } from '../../components/ui/Button';
 import { Chip, DateBlock, Ring, SectionHead } from '../../components/ui/Visual';
 import { LESSON_ICONS } from '../../components/course/CourseBits';
-import { cx, daysUntil, TODAY } from '../../lib/format';
+import { cx, daysUntil, TODAY, longDayLabel } from '../../lib/format';
 import { CATEGORY_ICONS } from '../../lib/visual';
 
-/** Goal step for the weekly goal editor: half an hour. */
-const GOAL_STEP = 30;
-const hours = (min) => String(Math.round((min / 60) * 10) / 10);
+/** Goal step for the weekly goal editor: one task. */
+const GOAL_STEP = 1;
 
 /** "Quiz: Core Concepts" -> "Core Concepts" (the type is shown as an icon). */
 const bare = (title) => title.replace(/^(Quiz|Assignment):\s*/, '');
@@ -45,17 +44,17 @@ export function StudentDashboard() {
   const [tab, setTab] = useState('in-progress');
   const assignments = getStudentAssignments();
   const quizzes = getStudentQuizzes();
-  const goalMin = weeklyGoalMin();
+  const goalTasks = weeklyGoalTasks();
 
-  /* Week + streak from the weekly minutes series (Mon..Sun). */
+  /* Week + streak from the tasks finished each day (Mon..Sun). */
   const todayIndex = (TODAY.getDay() + 6) % 7;
-  const weekMinutes = studentWeeklyMinutes.reduce((n, p) => n + p.value, 0);
-  const goalPct = Math.min(100, Math.round((weekMinutes / goalMin) * 100));
-  const minutesLeft = Math.max(0, goalMin - weekMinutes);
-  const maxMin = Math.max(...studentWeeklyMinutes.map((p) => p.value), 1);
+  const weekTasks = studentWeeklyActions.reduce((n, p) => n + p.value, 0);
+  const goalPct = Math.min(100, Math.round((weekTasks / goalTasks) * 100));
+  const tasksLeft = Math.max(0, goalTasks - weekTasks);
+  const maxTasks = Math.max(...studentWeeklyActions.map((p) => p.value), 1);
   let streak = 0;
-  for (let i = todayIndex; i >= 0 && studentWeeklyMinutes[i]?.value > 0; i--) streak++;
-  const dateLabel = new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long" }).format(TODAY);
+  for (let i = todayIndex; i >= 0 && studentWeeklyActions[i]?.value > 0; i--) streak++;
+  const dateLabel = longDayLabel(TODAY);
 
   /* Deadlines: open work from the shared list (extensions applied), due from now on. */
   const now = nowDate().getTime();
@@ -63,22 +62,15 @@ export function StudentDashboard() {
   const deadlines = studentDeadlines()
     .filter((d) => OPEN.includes(d.status) && new Date(d.due).getTime() >= now)
     .slice(0, 5)
-    .map((d) => ({ ...d, title: bare(d.title), kindLabel: d.kind === 'quiz' ? 'Quiz' : 'Task', Icon: d.kind === 'quiz' ? FileQuestion : ClipboardList }));
-
-  const recentQuiz = quizzes
-    .flatMap((q) => q.attempts.map((a) => ({ q, a })))
-    .sort((x, y) => y.a.completedAt.localeCompare(x.a.completedAt))
-    .slice(0, 3)
-    .map((r) => ({ ...r, score: attemptScore(r.a) }));
+    .map((d) => ({ ...d, title: bare(d.title), kindLabel: d.kind === 'quiz' ? 'Quiz' : 'Task', Icon: d.kind === 'quiz' ? ListChecks : ClipboardList }));
 
   /* Stats */
-  const completedLessons = enrolled.reduce((n, e) => n + e.done, 0);
-  const lessonsThisWeek = lessonsCompletedSince(7);
+  const completedCourses = enrolled.filter((e) => e.state === 'completed').length;
   const overall = overallGrade();
   const trend = gradeTrend();
   const trendText = trend ? translate("{change}% vs last month", { change: `${trend.delta > 0 ? "+" : trend.delta < 0 ? "−" : "±"}${Math.abs(trend.delta)}` }) : null;
   const submittedCount = assignments.filter((a) => a.status === 'submitted' || a.status === 'graded').length;
-  const openQuizzes = quizzes.filter((q) => q.state === 'available').length;
+  const waitingQuizzes = quizzes.filter((q) => q.state === 'available').length;
 
   const counts = {
     'in-progress': enrolled.filter((e) => e.state === 'in-progress').length,
@@ -146,12 +138,14 @@ export function StudentDashboard() {
           <div className="sl-week__head">
             <h2>{translate("This week")}</h2>
             <span className="sl-week__goal fw-goal" role="group" aria-label={translate("Weekly goal")}>
-              <button type="button" className="fw-goal__btn" aria-label={translate("Lower weekly goal by half an hour")} disabled={goalMin <= GOAL_STEP} onClick={() => setWeeklyGoalMin(goalMin - GOAL_STEP)}>
+              <button type="button" className="fw-goal__btn" aria-label={translate("Lower weekly goal by one task")} disabled={goalTasks <= GOAL_STEP} onClick={() => setWeeklyGoalTasks(goalTasks - GOAL_STEP)}>
                 <Minus aria-hidden="true" />
               </button>
               <Target aria-hidden="true" />
-              <span aria-live="polite">{translate("Goal")} {hours(goalMin)} {translate("h")}</span>
-              <button type="button" className="fw-goal__btn" aria-label={translate("Raise weekly goal by half an hour")} disabled={goalMin >= 40 * 60} onClick={() => setWeeklyGoalMin(goalMin + GOAL_STEP)}>
+              <span aria-live="polite" title={`${translate("Weekly goal")}: ${goalTasks} ${translate("tasks")}`}>
+                <span className="sr-only">{translate("Weekly goal")}: </span>{goalTasks}
+              </span>
+              <button type="button" className="fw-goal__btn" aria-label={translate("Raise weekly goal by one task")} disabled={goalTasks >= 100} onClick={() => setWeeklyGoalTasks(goalTasks + GOAL_STEP)}>
                 <Plus aria-hidden="true" />
               </button>
             </span>
@@ -159,17 +153,18 @@ export function StudentDashboard() {
           <div className="sl-week__body">
             <Ring value={goalPct} size={116} thickness={14} label={translate("Weekly goal")}>
               <span className="sl-week__ring">
-                <b>{(weekMinutes / 60).toFixed(1)}<small>{translate("h")}</small></b>
-                <span>{goalPct}%</span>
+                <b>{weekTasks}</b>
+                <span className="sl-week__unit">/ {goalTasks}</span>
+                <span className="sr-only">{translate("tasks")}</span>
               </span>
             </Ring>
-            <div className="sl-week__bars" role="img" aria-label={translate("Study minutes per day this week")}>
-              {studentWeeklyMinutes.map((p, i) => (
-                <span key={p.label + i} className="sl-week__day" title={`${translate(p.label)}: ${p.value} ${translate("min")}`}>
+            <div className="sl-week__bars" role="img" aria-label={translate("Tasks done per day this week")}>
+              {studentWeeklyActions.map((p, i) => (
+                <span key={p.label + i} className="sl-week__day" title={`${translate(p.label)}: ${p.value} ${translate("tasks")}`}>
                   <span className="sl-week__track">
                     <span
                       className={cx('sl-week__bar', i === todayIndex && 'is-today', p.value === 0 && 'is-empty')}
-                      style={{ height: `${Math.max(6, Math.round((p.value / maxMin) * 100))}%` }}
+                      style={{ height: `${Math.max(6, Math.round((p.value / maxTasks) * 100))}%` }}
                     />
                   </span>
                   <span className="sl-week__label">{translate(p.label).slice(0, 1)}</span>
@@ -179,14 +174,14 @@ export function StudentDashboard() {
           </div>
           <div className="sl-week__note">
             <Sparkles aria-hidden="true" />
-            {minutesLeft > 0 ? <span><b>{minutesLeft} {translate("min")}</b> {translate("to goal")}</span> : <span><b>{translate("Goal reached")}</b></span>}
+            {tasksLeft > 0 ? <span><b>{tasksLeft} {translate("tasks")}</b> {translate("to goal")}</span> : <span><b>{translate("Goal reached")}</b></span>}
           </div>
         </div>
       </section>
 
       {/* Stat tiles */}
       <section aria-label={translate("Summary")} className="sl-stats">
-        <StatCard label={translate("Lessons done")} value={completedLessons} icon={<BookOpen />} trend={lessonsThisWeek > 0 ? translate("+{count} this week", { count: lessonsThisWeek }) : undefined} to="/student/progress" />
+        <StatCard label={translate("Courses done")} value={completedCourses} unit={`/${enrolled.length}`} icon={<GraduationCap />} to="/student/progress" />
         <StatCard label={translate("Tasks handed in")} value={submittedCount} unit={`/${assignments.length}`} icon={<ClipboardList />} to="/student/assignments" />
         <StatCard
           label={translate("Average grade")}
@@ -197,7 +192,7 @@ export function StudentDashboard() {
           meta={trend && trend.delta < 0 ? <span className="fw-trend-down"><TrendingDown aria-hidden="true" />{trendText}</span> : undefined}
           to="/student/grades"
         />
-        <StatCard label={translate("Quizzes open")} value={openQuizzes} icon={<FileQuestion />} to="/student/quizzes" />
+        <StatCard label={translate("Quizzes waiting")} value={waitingQuizzes} icon={<ListChecks />} to="/student/quizzes" />
       </section>
 
       {/* Courses + side column */}
@@ -288,24 +283,6 @@ export function StudentDashboard() {
             )}
           </div>
 
-          <div className="sl-card sl-card--tight">
-            <SectionHead title={translate("Quiz scores")} to="/student/quizzes" />
-            {recentQuiz.length === 0 ? (
-              <EmptyState compact title={translate("No attempts yet")} />
-            ) : (
-              <div className="sl-quizzes">
-                {recentQuiz.map(({ q, a, score }) => {
-                  const p = score.percent;
-                  return (
-                    <Link key={a.id} to={`/student/quizzes/${q.quiz.id}/results`} className="sl-quiz">
-                      <Ring value={p} size={66} thickness={7} label={bare(q.quiz.title)} />
-                      <span>{bare(q.quiz.title)}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </div>
         </div>
       </section>
     </>

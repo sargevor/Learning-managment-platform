@@ -1,12 +1,12 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Calendar, CalendarRange, ChartColumn, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Clock, Download, FileQuestionMark, FileSpreadsheet, FileText, Layers, Printer, Target, TrendingDown, TrendingUp, User, UserPlus, Users, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calendar, CalendarRange, ChartColumn, ChevronRight, CircleAlert, CircleCheck, ClipboardList, Clock, Download, FileSpreadsheet, FileText, Layers, ListChecks, Printer, Target, TrendingDown, TrendingUp, User, UserPlus, Users, X } from 'lucide-react';
 
 import { enrollmentTrend, trendLabels } from '../../data/analytics';
-import { coursePerformance as computePerformance, downloadText, studentRecords as computeRecords, useLms } from '../../lib/lms';
+import { assignments, coursePerformance as computePerformance, downloadText, enrolledStudentIds, studentRecords as computeRecords, submissionRows, teacherQuizList, useLms } from '../../lib/lms';
 import { getCourse } from '../../data/courses';
-import { shortTitle, getTeacherCourses } from '../../data/teacherView';
+import { quizResultSummary, shortTitle, getTeacherCourses } from '../../data/teacherView';
 import { fullName, getUser } from '../../data/users';
 import { useToast } from '../../context/ToastContext';
 import { ShellTitle } from '../../components/layout/AppShell';
@@ -14,11 +14,12 @@ import { BarChart, CHART_COLORS } from '../../components/charts/Charts';
 import { DataTable } from '../../components/ui/DataTable';
 import { Avatar, DemoFlag, EmptyState } from '../../components/ui/Misc';
 import { Dropdown } from '../../components/ui/Overlay';
+import { SelectMenu } from '../../components/ui/SelectMenu';
 import { StatusBadge } from '../../components/ui/Badge';
 import { StatCard } from '../../components/ui/StatCard';
 import { Meter } from '../../components/ui/Visual';
-import { average, cx, formatDate, formatNumber, formatShortDate } from '../../lib/format';
-import { CourseIcon, reasonSummary, shortAgo } from './TeacherStudentsPage';
+import { average, cx, formatDate, formatNumber, formatShortDate, shortAge } from '../../lib/format';
+import { CourseIcon, reasonSummary } from './TeacherStudentsPage';
 
 const RANGE_MONTHS = { '30': 2, '90': 3, '365': 12, custom: 6 };
 const RANGES = [
@@ -32,7 +33,7 @@ const SAVED = [
   { id: 'r1', kind: 'monthly', title: 'September summary', icon: FileText, created: '2026-10-01' },
   { id: 'r2', kind: 'risk', title: 'At-risk students', icon: CircleAlert, created: '2026-10-14' },
   { id: 'r3', kind: 'assignments', title: 'Task results', icon: ClipboardList, created: '2026-10-10' },
-  { id: 'r4', kind: 'quizzes', title: 'Quiz results', icon: FileQuestionMark, created: '2026-10-08' },
+  { id: 'r4', kind: 'quizzes', title: 'Quiz results', icon: ListChecks, created: '2026-10-08' },
 ];
 
 const sum = (v) => v.reduce((a, b) => a + b, 0);
@@ -72,8 +73,8 @@ export function ReportsPage() {
   const prev = months * 2 <= monthly.length ? monthly.slice(-2 * months, -months) : null;
   const growth = prev ? Math.round((sum(win) / sum(prev) - 1) * 100) : Math.round((win[win.length - 1] / win[0] - 1) * 100);
   const newEnrollments = sum(win);
-  const title = `Enrolments ${growth >= 0 ? 'up' : 'down'} ${Math.abs(growth)}% ${rangeInfo.when}`;
-  const period = range === 'custom' ? `${formatShortDate(from, language)} to ${formatShortDate(to, language)} ${to.slice(0, 4)}` : `${trendLabels[12 - months]} to ${trendLabels[11]} 2026`;
+  const title = translate(growth >= 0 ? "Enrolments up {pct}% {when}" : "Enrolments down {pct}% {when}", { pct: Math.abs(growth), when: translate(rangeInfo.when) });
+  const period = range === 'custom' ? `${formatShortDate(from, language)} – ${formatShortDate(to, language)} ${to.slice(0, 4)}` : `${translate(trendLabels[12 - months])} – ${translate(trendLabels[11])} 2026`;
 
   const exportAs = (fmt) => {
     if (fmt === 'CSV') {
@@ -88,7 +89,7 @@ export function ReportsPage() {
       window.print();
       return;
     }
-    toast.info(`Export as ${fmt}`, 'Demo only: use CSV.');
+    toast.info(translate("Export as {format}", { format: fmt }), translate("Demo only: use CSV."));
   };
   const actions = (
     <>
@@ -134,18 +135,55 @@ export function ReportsPage() {
   /* Course comparison */
   const perfRows = perf.map((p) => ({ ...p, avg: Math.round((p.avgAssignment + p.avgQuiz) / 2) }));
   const lagging = [...perfRows].sort((a, b) => a.completionRate - b.completionRate)[0];
-  const compTitle = perfRows.length > 1 && lagging ? `${shortTitle(lagging.courseId)} completion lags` : lagging ? `${shortTitle(lagging.courseId)}: ${lagging.completionRate}% complete` : 'Courses';
+  const compTitle = perfRows.length > 1 && lagging ? translate("{course}: completion lags", { course: shortTitle(lagging.courseId) }) : lagging ? translate("{course}: {pct}% complete", { course: shortTitle(lagging.courseId), pct: lagging.completionRate }) : translate("Courses");
 
   /* Score distribution */
   const buckets = [
     { label: '<60', title: 'under 60', test: (s) => s < 60 },
-    { label: '60s', title: '60s', test: (s) => s >= 60 && s < 70 },
-    { label: '70s', title: '70s', test: (s) => s >= 70 && s < 80 },
-    { label: '80s', title: '80s', test: (s) => s >= 80 && s < 90 },
+    { label: '60s', title: '60–69', test: (s) => s >= 60 && s < 70 },
+    { label: '70s', title: '70–79', test: (s) => s >= 70 && s < 80 },
+    { label: '80s', title: '80–89', test: (s) => s >= 80 && s < 90 },
     { label: '90+', title: '90+', test: (s) => s >= 90 },
   ].map((b) => ({ ...b, n: records.filter((r) => b.test(r.avgScore)).length }));
   const maxN = Math.max(1, ...buckets.map((b) => b.n));
   const topBucket = buckets.reduce((a, b) => (b.n > a.n ? b : a), buckets[0]);
+
+  /* Course breakdown: one row per course in the filter. */
+  const breakdown = perfRows.map((p) => {
+    const ids = enrolledStudentIds(p.courseId);
+    const subs = submissionRows({ courseId: p.courseId });
+    const expected = assignments.filter((a) => a.courseId === p.courseId).length * ids.length;
+    return {
+      ...p,
+      toGrade: subs.filter((r) => r.submission.status === 'submitted').length,
+      handedIn: expected ? Math.round((subs.length / expected) * 100) : 0,
+      atRisk: studentRecords.filter((r) => r.status === 'at-risk' && r.courseIds.includes(p.courseId)).length,
+    };
+  });
+  const courseIdsShown = perf.map((p) => p.courseId);
+
+  /* Task results: handed in and average score per task. */
+  const taskRows = assignments
+    .filter((a) => courseIdsShown.includes(a.courseId))
+    .map((a) => {
+      const subs = submissionRows({ assignmentId: a.id });
+      const graded = subs.filter((r) => r.submission.status === 'graded');
+      const students = enrolledStudentIds(a.courseId).length;
+      return {
+        id: a.id,
+        title: a.title,
+        courseId: a.courseId,
+        handed: subs.length,
+        students,
+        avg: graded.length ? average(graded.map((r) => Math.round(((r.submission.score ?? 0) / a.maxScore) * 100))) : null,
+        toGrade: subs.filter((r) => r.submission.status === 'submitted').length,
+      };
+    });
+
+  /* Quiz results: attempts, average and pass rate per quiz. */
+  const quizRows = teacherQuizList()
+    .filter((q) => courseIdsShown.includes(q.courseId) && q.status === 'published')
+    .map((q) => ({ id: q.id, title: q.title, courseId: q.courseId, pass: q.passPercent, ...quizResultSummary(q) }));
 
   /* Top students */
   const top = [...records].sort((a, b) => b.avgScore - a.avgScore).slice(0, 5);
@@ -158,13 +196,13 @@ export function ReportsPage() {
         meta={
           <>
             <ChartColumn aria-hidden="true" />
-            <b>{rangeInfo.report}</b>
+            <b>{translate(rangeInfo.report)}</b>
             <span className="tp-dot" aria-hidden="true" />
             {period}
           </>
         }
       />
-      <div className="report-print-only small muted">{translate("Usaran report:")} {period}, created {formatDate('2026-10-15', true, language)}</div>
+      <div className="report-print-only small muted">{translate("Usaran report:")} {period}, {translate("created")} {formatDate('2026-10-15', true, language)}</div>
 
       <div className="tp-controls no-print">
         <div role="group" aria-label={translate("Period")} className="tp-seg">
@@ -189,22 +227,33 @@ export function ReportsPage() {
             </label>
           </>
         )}
-        <label className="tp-pick">
-          <span className="sr-only">{translate("Course")}</span>
-          <Layers aria-hidden="true" />
-          <select value={course} onChange={(e) => setCourse(e.target.value)}>
-            <option value="all">{coursePerformance.length} {translate("courses")}</option>
-            {getTeacherCourses().filter((c) => c.status === 'published').map((c) => <option key={c.id} value={c.id}>{shortTitle(c.id)}</option>)}
-          </select>
-        </label>
-        <label className="tp-pick">
-          <span className="sr-only">{translate("Student")}</span>
-          <User aria-hidden="true" />
-          <select value={student} onChange={(e) => setStudent(e.target.value)}>
-            <option value="all">{translate("All students")}</option>
-            {studentRecords.map((r) => <option key={r.userId} value={r.userId}>{fullName(getUser(r.userId))}</option>)}
-          </select>
-        </label>
+        <SelectMenu
+          className="tp-selmenu"
+          label={translate("Course")}
+          icon={<Layers />}
+          value={course}
+          onChange={setCourse}
+          options={[
+            { value: 'all', label: `${coursePerformance.length} ${translate("courses")}`, icon: <Layers /> },
+            ...getTeacherCourses().filter((c) => c.status === 'published').map((c) => ({ value: c.id, label: shortTitle(c.id), hint: c.title, icon: <CourseIcon id={c.id} /> })),
+          ]}
+        />
+        <SelectMenu
+          className="tp-selmenu tp-selmenu--wide"
+          label={translate("Student")}
+          icon={<User />}
+          value={student}
+          onChange={setStudent}
+          searchable
+          searchPlaceholder={translate("Search students")}
+          width={320}
+          options={[
+            { value: 'all', label: translate("All students"), icon: <Users />, hint: `${studentRecords.length} ${translate("students")}` },
+            ...studentRecords
+              .map((r) => ({ value: r.userId, label: fullName(getUser(r.userId)), hint: r.courseIds.map(shortTitle).join(', ') }))
+              .sort((a, b) => a.label.localeCompare(b.label)),
+          ]}
+        />
         {filtered && (
           <button type="button" className="tp-clear" onClick={() => { setCourse('all'); setStudent('all'); setRange('90'); }}>
             <X aria-hidden="true" />{translate("Clear")}
@@ -216,7 +265,7 @@ export function ReportsPage() {
 
       <section aria-label={translate("Key figures")} className="tp-tiles">
         <StatCard label={translate("New enrolments")} value={formatNumber(newEnrollments)} icon={growth >= 0 ? <UserPlus /> : <TrendingDown />} trend={growth > 0 ? `+${growth}%` : undefined} />
-        <StatCard label={translate("Active, last 7 days")} value={formatNumber(sum(perf.map((p) => p.activeLast7)))} icon={<Users />} />
+        <StatCard label={translate("At risk")} value={records.filter((r) => r.status === 'at-risk').length} unit={`/${records.length}`} icon={<CircleAlert />} to="/teacher/students" />
         <StatCard label={translate("Completion")} value={average(perf.map((p) => p.completionRate))} unit="%" icon={<CircleCheck />} />
         <StatCard label={translate("Average score")} value={average(perfRows.map((p) => p.avg))} unit="%" icon={<Target />} />
       </section>
@@ -257,7 +306,7 @@ export function ReportsPage() {
             </div>
             <div className="tp-chart__x" aria-hidden="true">
               {trendLabels.map((m, i) => (
-                <span key={m} style={{ left: `${(i / (trendLabels.length - 1)) * 100}%` }}>{m}</span>
+                <span key={m} style={{ left: `${(i / (trendLabels.length - 1)) * 100}%` }}>{translate(m)}</span>
               ))}
             </div>
           </div>
@@ -300,7 +349,7 @@ export function ReportsPage() {
 
         <div className="tp-card tp-dist">
           <div className="tp-head">
-            <h2 className="tp-h2">{records.length ? `Most score ${topBucket.title}` : translate("Scores")}</h2>
+            <h2 className="tp-h2">{records.length ? translate("Most score {range}", { range: translate(topBucket.title) }) : translate("Scores")}</h2>
             <span className="tp-count"><Users aria-hidden="true" />{records.length}</span>
           </div>
           {records.length === 0 ? (
@@ -319,6 +368,92 @@ export function ReportsPage() {
                 {buckets.map((b) => <span key={b.label}>{translate(b.label)}</span>)}
               </div>
             </>
+          )}
+        </div>
+      </section>
+
+
+      <section className="tp-card tp-card--flush" aria-label={translate("Course breakdown")}>
+        <div className="tp-head tp-head--pad">
+          <h2 className="tp-h2">{translate("Course breakdown")}</h2>
+          <span className="tp-count"><Layers aria-hidden="true" />{breakdown.length}</span>
+        </div>
+        <div className="tp-tablefit">
+          <DataTable
+            caption={translate("Course breakdown")}
+            rows={breakdown}
+            rowKey={(p) => p.courseId}
+            columns={[
+              { key: 'c', header: 'Course', sortValue: (p) => shortTitle(p.courseId), render: (p) => <span className="tp-person" style={{ fontSize: 14 }}><span className="tp-box tp-box--sm"><CourseIcon id={p.courseId} /></span>{shortTitle(p.courseId)}</span> },
+              { key: 's', header: 'Students', align: 'right', sortValue: (p) => p.students, render: (p) => formatNumber(p.students) },
+              { key: 'f', header: 'Finished', align: 'right', sortValue: (p) => p.fullyCompleted, render: (p) => formatNumber(p.fullyCompleted) },
+              { key: 'r', header: 'Completion', align: 'right', sortValue: (p) => p.completionRate, render: (p) => `${p.completionRate}%` },
+              { key: 'h', header: 'Handed in', align: 'right', sortValue: (p) => p.handedIn, render: (p) => `${p.handedIn}%` },
+              { key: 'a', header: 'Tasks', align: 'right', sortValue: (p) => p.avgAssignment, render: (p) => `${p.avgAssignment}%` },
+              { key: 'q', header: 'Quizzes', align: 'right', sortValue: (p) => p.avgQuiz, render: (p) => `${p.avgQuiz}%` },
+              { key: 'g', header: 'To grade', align: 'right', sortValue: (p) => p.toGrade, render: (p) => (p.toGrade ? <Link to="/teacher/grading" className="tp-chip tp-chip--blue">{p.toGrade}</Link> : '0') },
+              { key: 'k', header: 'At risk', align: 'right', sortValue: (p) => p.atRisk, render: (p) => (p.atRisk ? <span className="tp-chip tp-chip--red">{p.atRisk}</span> : '0') },
+            ]}
+          />
+        </div>
+      </section>
+
+      <section className="tp-split tp-split--even">
+        <div className="tp-card">
+          <div className="tp-head">
+            <h2 className="tp-h2">{translate("Task results")}</h2>
+            <span className="tp-count"><ClipboardList aria-hidden="true" />{taskRows.length}</span>
+          </div>
+          {taskRows.length === 0 ? (
+            <EmptyState compact title={translate("No tasks")} />
+          ) : (
+            <div className="tp-results">
+              {taskRows.map((t) => (
+                <Link key={t.id} to={`/teacher/assignments/${t.id}/submissions`} className="tp-result">
+                  <span className="tp-box tp-box--sm" aria-hidden="true"><CourseIcon id={t.courseId} /></span>
+                  <span className="tp-result__main">
+                    <b className="tp-ellipsis">{t.title}</b>
+                    <span className="tp-result__meter">
+                      <Meter value={t.students ? Math.round((t.handed / t.students) * 100) : 0} height={8} label={`${t.title}: handed in`} />
+                      <small>{t.handed}/{t.students} {translate("handed in")}</small>
+                    </span>
+                  </span>
+                  <span className="tp-result__side">
+                    <span className="tp-chip tp-chip--blue">{t.avg === null ? '–' : `${t.avg}%`}</span>
+                    {t.toGrade > 0 && <small className="tp-result__note">{t.toGrade} {translate("to grade")}</small>}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="tp-card">
+          <div className="tp-head">
+            <h2 className="tp-h2">{translate("Quiz results")}</h2>
+            <span className="tp-count"><ListChecks aria-hidden="true" />{quizRows.length}</span>
+          </div>
+          {quizRows.length === 0 ? (
+            <EmptyState compact title={translate("No quizzes")} />
+          ) : (
+            <div className="tp-results">
+              {quizRows.map((q) => (
+                <Link key={q.id} to={`/teacher/quizzes/${q.id}/edit`} className="tp-result">
+                  <span className="tp-box tp-box--sm" aria-hidden="true"><CourseIcon id={q.courseId} /></span>
+                  <span className="tp-result__main">
+                    <b className="tp-ellipsis">{q.title}</b>
+                    <span className="tp-result__meter">
+                      <Meter value={q.passRate} height={8} color="var(--navy-900)" label={`${q.title}: pass rate`} />
+                      <small>{q.passRate}% {translate("passed")} · {q.students} {translate("students")}</small>
+                    </span>
+                  </span>
+                  <span className="tp-result__side">
+                    <span className="tp-chip tp-chip--blue">{q.students ? `${q.avg}%` : '–'}</span>
+                    {q.pending > 0 && <small className="tp-result__note">{q.pending} {translate("to grade")}</small>}
+                  </span>
+                </Link>
+              ))}
+            </div>
           )}
         </div>
       </section>
@@ -362,7 +497,7 @@ export function ReportsPage() {
                   <span className="tp-box tp-box--lg" aria-hidden="true"><r.icon /></span>
                   <ChevronRight aria-hidden="true" className="tp-chev" />
                 </span>
-                <span className="tp-saved__title">{r.title}</span>
+                <span className="tp-saved__title">{translate(r.title)}</span>
                 <span className="tp-chip tp-chip--soft"><Calendar aria-hidden="true" />{formatShortDate(r.created, language)}</span>
               </button>
             ))}
@@ -383,13 +518,13 @@ function ReportDetail({ report, onBack, actions, coursePerformance, studentRecor
   const gap = average(coursePerformance.map((p) => p.avgAssignment)) - average(coursePerformance.map((p) => p.avgQuiz));
   const values =
     report.kind === 'monthly'
-      ? [{ name: 'Completion', values: coursePerformance.map((p) => p.completionRate) }, { name: 'Average', values: coursePerformance.map((p) => Math.round((p.avgAssignment + p.avgQuiz) / 2)) }]
-      : [{ name: 'Average', values: coursePerformance.map((p) => (report.kind === 'quizzes' ? p.avgQuiz : p.avgAssignment)) }];
+      ? [{ name: translate('Completion'), values: coursePerformance.map((p) => p.completionRate) }, { name: translate('Average'), values: coursePerformance.map((p) => Math.round((p.avgAssignment + p.avgQuiz) / 2)) }]
+      : [{ name: translate('Average'), values: coursePerformance.map((p) => (report.kind === 'quizzes' ? p.avgQuiz : p.avgAssignment)) }];
 
   return (
     <>
       <ShellTitle
-        title={report.title}
+        title={translate(report.title)}
         meta={
           <>
             <report.icon aria-hidden="true" />
@@ -425,7 +560,7 @@ function ReportDetail({ report, onBack, actions, coursePerformance, studentRecor
                       <Avatar name={name} size={42} />
                       <span className="tp-top__main">
                         <span className="tp-ellipsis tp-top__name">{name}</span>
-                        <span className="tp-top__sub"><Clock aria-hidden="true" />{shortAgo(r.lastActive)} · {r.progress}% · {r.avgScore}%</span>
+                        <span className="tp-top__sub"><Clock aria-hidden="true" />{shortAge(r.lastActive)} · {r.progress}% · {r.avgScore}%</span>
                         {why && <span className="fc-reason" title={why.all}>{why.first}{why.more > 0 && ` +${why.more}`}</span>}
                       </span>
                       <StatusBadge status={r.status} />
@@ -445,7 +580,7 @@ function ReportDetail({ report, onBack, actions, coursePerformance, studentRecor
                     </div>
                   )}
                 </div>
-                <BarChart labels={coursePerformance.map((p) => shortTitle(p.courseId))} series={values} max={100} suffix="%" ariaLabel="Report chart by course" />
+                <BarChart labels={coursePerformance.map((p) => shortTitle(p.courseId))} series={values} max={100} suffix="%" ariaLabel={translate("Report chart by course")} />
               </div>
               <div className="tp-card tp-card--flush">
                 <DataTable
@@ -468,7 +603,7 @@ function ReportDetail({ report, onBack, actions, coursePerformance, studentRecor
         <div className="tp-card">
           <h2 className="tp-h2">{translate("Details")}</h2>
           <div className="tp-facts">
-            <span><span className="tp-box tp-box--sm"><report.icon /></span>{KIND_LABEL[report.kind]}</span>
+            <span><span className="tp-box tp-box--sm"><report.icon /></span>{translate(KIND_LABEL[report.kind])}</span>
             <span><span className="tp-box tp-box--sm"><Calendar /></span>{formatDate(report.created, true, language)}</span>
             <span><span className="tp-box tp-box--sm"><Layers /></span>{coursePerformance.length} {translate("courses")}</span>
             <span><span className="tp-box tp-box--sm"><Users /></span>{studentRecords.length} {translate("students")}</span>
@@ -477,7 +612,7 @@ function ReportDetail({ report, onBack, actions, coursePerformance, studentRecor
           <div className="tp-facts">
             <span><span className="tp-box tp-box--sm"><TrendingUp /></span>{shortTitle(best.courseId)}{translate(": best completion")}</span>
             <span><span className="tp-box tp-box--sm tp-box--red"><CircleAlert /></span>{shortTitle(quiet.courseId)}{translate(": low activity")}</span>
-            <span><span className="tp-box tp-box--sm"><FileQuestionMark /></span>{translate("Quizzes")} {Math.abs(gap)} {translate("pts")} {gap >= 0 ? translate("below") : translate("above")} {translate("tasks")}</span>
+            <span><span className="tp-box tp-box--sm"><ListChecks /></span>{translate("Quizzes")} {Math.abs(gap)} {translate("pts")} {gap >= 0 ? translate("below") : translate("above")} {translate("tasks")}</span>
           </div>
         </div>
       </section>

@@ -12,10 +12,9 @@ import { ShellTitle } from '../../components/layout/AppShell';
 import { Avatar } from '../../components/ui/Misc';
 import { StatCard } from '../../components/ui/StatCard';
 import { SCENES } from '../../lib/visual';
-import { average, cx } from '../../lib/format';
+import { average, cx, dateText, longDayLabel } from '../../lib/format';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function ProfilePage({ role }) {
   const { t: translate } = useLanguage();
@@ -135,7 +134,7 @@ export function ProfilePage({ role }) {
             <div className="tp-chips">
               <span className="tp-chip tp-chip--lg tp-chip--blue">{role === 'student' ? <GraduationCap aria-hidden="true" /> : <Briefcase aria-hidden="true" />}{role === 'student' ? translate("Student") : translate("Teacher")}</span>
               {user.city && <span className="tp-chip tp-chip--lg tp-chip--plain"><MapPin aria-hidden="true" />{user.city}</span>}
-              <span className="tp-chip tp-chip--lg tp-chip--plain"><Calendar aria-hidden="true" />{translate("Since")} {MONTHS[joined.getMonth()]} {joined.getFullYear()}</span>
+              <span className="tp-chip tp-chip--lg tp-chip--plain"><Calendar aria-hidden="true" />{translate("Since")} {dateText(joined, { month: 'short', year: 'numeric' })}</span>
             </div>
           </div>
           <div className="tp-actions">

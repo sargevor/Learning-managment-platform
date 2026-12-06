@@ -587,3 +587,34 @@ button.quick-link {
 .role-picker .grid-3 .role-option {
   padding: 14px 12px;
 }
+
+/* ---------- Admin: course preview in the student view ---------- */
+.adm-previewbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+  padding: 12px 14px 12px 18px;
+  border-radius: 22px;
+  background: var(--navy-900);
+  color: #fff;
+}
+.adm-previewbar__back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #fff; text-decoration: none; }
+.adm-previewbar__back:hover { text-decoration: underline; color: #fff; }
+.adm-previewbar__back svg { width: 16px; height: 16px; }
+.adm-previewbar__label { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 280px; min-width: 0; font-size: 14px; color: rgba(255, 255, 255, 0.85); }
+.adm-previewbar__label b { color: #fff; }
+.adm-previewbar__label svg { width: 18px; height: 18px; flex: none; }
+.adm-previewbar__actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.adm-preview-about { padding: 0; overflow: hidden; }
+.adm-preview-about img { display: block; width: 100%; height: 140px; object-fit: cover; }
+.adm-preview-about__body { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; }
+.adm-preview-about__body h2 { margin: 0; font-size: 16px; }
+.adm-preview-about__body p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.adm-preview-about__facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-weight: 700; color: var(--navy-900); }
+.adm-preview-about__facts span { display: inline-flex; align-items: center; gap: 6px; }
+.adm-preview-about__facts svg { width: 15px; height: 15px; color: var(--accent-600); }
+.adm-preview-about__sent { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.adm-previewbar .btn--primary { background: var(--accent-600); border-color: var(--accent-600); color: #fff; }
+.adm-previewbar .btn--primary:hover { background: var(--accent-700, var(--accent-600)); filter: brightness(1.08); }

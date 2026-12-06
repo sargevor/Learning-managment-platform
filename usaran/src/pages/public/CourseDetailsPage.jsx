@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Award, BookOpen, ChartColumn, Check, ChevronDown, ChevronsUpDown, CirclePlay, ClipboardList, Clock, FileQuestionMark, FileText, Globe, GraduationCap, Layers, Lock, Paperclip, Play, Plus, Presentation, RotateCcw, Star, Users, Video } from 'lucide-react';
+import { ArrowLeft, Award, BookOpen, ChartColumn, Check, ChevronDown, ChevronsUpDown, CirclePlay, ClipboardList, Clock, FileText, Globe, GraduationCap, Layers, ListChecks, Lock, Paperclip, Play, Plus, Presentation, RotateCcw, Star, Users, Video } from 'lucide-react';
 import { difficultyLabel, getCourse, lessonCount, publishedCourses } from '../../data/courses';
 import { assignments } from '../../data/assignments';
 import { allQuizzes, useLms } from '../../lib/lms';
@@ -19,7 +19,7 @@ const TYPE_ICON = {
   video: Video,
   text: FileText,
   resource: Paperclip,
-  quiz: FileQuestionMark,
+  quiz: ListChecks,
   assignment: ClipboardList,
 };
 const TYPE_ORDER = ['video', 'text', 'resource', 'quiz', 'assignment'];
@@ -88,14 +88,14 @@ function CourseDetails({ id }) {
   const heroChips = [
     { icon: Star, label: course.rating.toFixed(1), aria: 'Rating' },
     { icon: Users, label: formatNumber(course.enrolled), aria: 'Students' },
-    { icon: Clock, label: `${course.durationHours} ${translate("h")}`, aria: 'Duration' },
+    { icon: ClipboardList, label: `${courseAssignments.length} ${translate("tasks")}`, aria: 'Tasks' },
     { icon: ChartColumn, label: translate(difficultyLabel[course.difficulty]), aria: 'Level' },
     { icon: Globe, label: translate(course.language), aria: 'Language' },
   ];
   const included = [
     { icon: Video, label: 'Video', v: formatMinutes(videoMin, language) },
     { icon: ClipboardList, label: 'Graded tasks', v: String(courseAssignments.length) },
-    { icon: FileQuestionMark, label: 'Quizzes', v: String(courseQuizzes.length) },
+    { icon: ListChecks, label: 'Quizzes', v: String(courseQuizzes.length) },
     { icon: Award, label: 'Certificate', check: true },
   ];
 
@@ -266,7 +266,7 @@ function CourseDetails({ id }) {
                       <b>{r.title}</b>
                       <span className="cat-mini__meta">
                         <span className="cat-mini__rate"><Star aria-hidden="true" />{r.rating.toFixed(1)}</span>
-                        <span><Clock aria-hidden="true" />{r.durationHours} {translate("h")}</span>
+                        <span><ClipboardList aria-hidden="true" />{assignments.filter((a) => a.courseId === r.id).length} {translate("tasks")}</span>
                       </span>
                     </span>
                   </Link>
@@ -331,7 +331,7 @@ function CourseDetails({ id }) {
         <ul className="cat-confirm">
           <li><span className="cat-included__icon" aria-hidden="true"><BookOpen /></span>{lessonCount(course)} {translate("lessons")}</li>
           <li><span className="cat-included__icon" aria-hidden="true"><ClipboardList /></span>{courseAssignments.length} {translate("tasks")}</li>
-          <li><span className="cat-included__icon" aria-hidden="true"><FileQuestionMark /></span>{courseQuizzes.length} {translate("quizzes")}</li>
+          <li><span className="cat-included__icon" aria-hidden="true"><ListChecks /></span>{courseQuizzes.length} {translate("quizzes")}</li>
         </ul>
       </Modal>
 

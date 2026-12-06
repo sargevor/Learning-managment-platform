@@ -1565,3 +1565,111 @@ a.list-row:hover + .list-row {
   color: var(--text-muted);
   border-top: 1px solid var(--border);
 }
+
+/* ---------- SelectMenu: styled dropdown (replaces native select lists) ---------- */
+.selmenu { position: relative; display: inline-flex; min-width: 0; }
+.selmenu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy-900);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.selmenu--sm .selmenu__button { height: 36px; padding: 0 12px; border-radius: 18px; font-size: 13px; background: var(--surface-sunken); border-color: transparent; }
+.selmenu__button:hover { border-color: var(--accent-600); }
+.selmenu__button:focus-visible { outline: none; box-shadow: var(--focus); border-color: var(--accent-600); }
+.selmenu.is-open .selmenu__button { border-color: var(--accent-600); box-shadow: var(--focus); }
+.selmenu__lead { display: inline-flex; flex: none; }
+.selmenu__lead svg { width: 16px; height: 16px; color: var(--accent-600); }
+.selmenu__value { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selmenu__chev { width: 16px; height: 16px; flex: none; color: var(--text-muted); transition: transform 0.15s; }
+.selmenu.is-open .selmenu__chev { transform: rotate(180deg); color: var(--accent-600); }
+
+.selmenu__pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  min-width: max(100%, 220px);
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  animation: selmenu-in 0.12s ease-out;
+}
+.selmenu__pop--right { left: auto; right: 0; }
+@keyframes selmenu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .selmenu__pop { animation: none; } }
+
+.selmenu__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin-bottom: 4px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--surface-sunken);
+}
+.selmenu__search svg { width: 16px; height: 16px; color: var(--text-muted); flex: none; }
+.selmenu__search input { flex: 1; min-width: 0; height: 36px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: var(--navy-900); }
+.selmenu__search:focus-within { box-shadow: var(--focus); }
+
+.selmenu__list { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; outline: none; }
+.selmenu__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy-900);
+  cursor: pointer;
+}
+.selmenu__option.is-active { background: var(--surface-muted, var(--bg)); }
+.selmenu__option.is-selected { background: var(--accent-100); color: var(--navy-900); font-weight: 700; }
+.selmenu__icon { display: inline-flex; flex: none; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 9px; background: var(--surface-sunken); }
+.selmenu__icon svg { width: 15px; height: 15px; color: var(--accent-600); }
+.selmenu__option.is-selected .selmenu__icon { background: var(--surface); }
+.selmenu__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.selmenu__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selmenu__hint { font-size: 12px; font-weight: 600; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selmenu__check { width: 16px; height: 16px; flex: none; color: var(--accent-600); }
+.selmenu__empty { padding: 12px 10px; font-size: 13px; color: var(--text-muted); }
+
+/* The title keeps at least ~200px; the actions wrap below it rather than squeezing it. */
+.card__header > .grow {
+  flex: 1 1 200px;
+}
+
+/* Armenian and Russian headers are long: no capitals or letter-spacing, and they may wrap. */
+:lang(hy) .table th,
+:lang(ru) .table th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.tp-tablefit .table th {
+  white-space: normal;
+  padding: 12px 12px;
+  vertical-align: bottom;
+}
+.tp-tablefit .table td {
+  padding: 12px 12px;
+}

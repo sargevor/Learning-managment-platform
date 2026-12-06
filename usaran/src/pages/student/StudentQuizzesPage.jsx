@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, CalendarX, CircleCheck, CircleX, Clock, Eye, FileCheck, FileQuestionMark, Hourglass, Layers, ListChecks, Lock, Play, RotateCcw, Timer, Trophy } from 'lucide-react';
+import { Calendar, CalendarX, CircleCheck, CircleX, Clock, Eye, FileCheck, Hourglass, Layers, ListChecks, Lock, Play, RotateCcw, Timer, Trophy } from 'lucide-react';
 
 import { attemptsLeft, nowStamp, studentQuizzes, useLms } from '../../lib/lms';
 import { categoryName } from '../../data/courses';
@@ -24,7 +24,7 @@ export function StudentQuizzesPage() {
   const { t: translate } = useLanguage();
   useLms();
   const all = studentQuizzes();
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState('available');
   const list = all.filter((q) => filter === 'all' || q.state === filter);
   const taken = all.filter((q) => q.bestPercent !== undefined);
   const count = (s) => all.filter((q) => q.state === s).length;
@@ -49,7 +49,6 @@ export function StudentQuizzesPage() {
           value={filter}
           onChange={setFilter}
           items={[
-            { key: 'all', label: translate("All"), count: all.length, icon: <Layers /> },
             {
               key: 'available',
               label: translate("Available"),
@@ -86,13 +85,14 @@ export function StudentQuizzesPage() {
               count: count('locked'),
               icon: <Lock />,
             },
+            { key: 'all', label: translate("All"), count: all.length, icon: <Layers /> },
           ]}
         />
       </div>
 
       {list.length === 0 ? (
         <div className="card">
-          <EmptyState icon={<FileQuestionMark size={24} />} title={translate("No quizzes here")} />
+          <EmptyState icon={<ListChecks size={24} />} title={translate("No quizzes here")} />
         </div>
       ) : (
         <section aria-label={translate("Quizzes")} className="sr-quiz-grid">
@@ -117,7 +117,7 @@ function QuizTile({ q }) {
   const canRetake = tried && left > 0 && !closed;
   const days = daysUntil(quiz.dueDate);
   const urgent = !tried && !locked && !closed && days <= 2;
-  const CatIcon = CATEGORY_ICONS[course?.category] ?? FileQuestionMark;
+  const CatIcon = CATEGORY_ICONS[course?.category] ?? ListChecks;
   const quizUrl = `/student/quizzes/${quiz.id}`;
   const resultsUrl = `${quizUrl}/results`;
   const lastDate = tried ? attempts[attempts.length - 1].completedAt : quiz.dueDate;
@@ -131,7 +131,7 @@ function QuizTile({ q }) {
           {translate(SHORT_CAT[course?.category] ?? categoryName(course?.category))}
         </span>
         <span className={cx('sr-qcard__icon', locked || (closed && !tried) ? 'is-locked' : tried ? 'is-done' : 'is-open')} aria-hidden="true">
-          {locked ? <Lock /> : closed && !tried ? <CalendarX /> : pending ? <Hourglass /> : tried ? <FileCheck /> : <FileQuestionMark />}
+          {locked ? <Lock /> : closed && !tried ? <CalendarX /> : pending ? <Hourglass /> : tried ? <FileCheck /> : <ListChecks />}
         </span>
         {done && (
           <Link to={resultsUrl} className="sr-qcard__ring" aria-label={`Best score ${bestPercent}%, see results`}>

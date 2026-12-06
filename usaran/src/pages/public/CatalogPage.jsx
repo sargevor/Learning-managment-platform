@@ -17,7 +17,6 @@ const SORTS = [
   { value: 'popular', label: 'Most popular' },
   { value: 'rating', label: 'Top rated' },
   { value: 'newest', label: 'Newest' },
-  { value: 'short', label: 'Shortest' },
   { value: 'title', label: 'A to Z' },
 ];
 
@@ -62,7 +61,6 @@ export function CatalogPage() {
       popular: (a, b) => b.enrolled - a.enrolled,
       rating: (a, b) => b.rating - a.rating,
       newest: (a, b) => b.updatedAt.localeCompare(a.updatedAt),
-      short: (a, b) => a.durationHours - b.durationHours,
       title: (a, b) => a.title.localeCompare(b.title, 'en'),
     };
     return [...list].sort(sorters[sort]);

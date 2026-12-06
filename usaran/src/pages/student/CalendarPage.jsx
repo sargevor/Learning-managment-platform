@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, FileQuestion, Layers } from 'lucide-react';
+import { BookOpen, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Layers, ListChecks } from 'lucide-react';
 
 import { enrolledCourses, nowDate, studentDeadlines, useLms } from '../../lib/lms';
 import { ShellTitle } from '../../components/layout/AppShell';
@@ -26,7 +26,7 @@ const timeOf = (stamp) => stamp.slice(11, 16) || '00:00';
 
 function Item({ item, full }) {
   const { t: translate, language } = useLanguage();
-  const Icon = item.kind === 'quiz' ? FileQuestion : ClipboardList;
+  const Icon = item.kind === 'quiz' ? ListChecks : ClipboardList;
   const kindLabel = item.kind === 'quiz' ? 'Quiz' : 'Task';
   return (
     <Link
@@ -195,7 +195,7 @@ export function CalendarPage() {
         {shownCount === 0 && <p className="fw-muted fw-cal__none">{translate(view === "month" ? "Nothing due this month." : "Nothing due this week.")}</p>}
         <p className="fw-cal__legend">
           <span><ClipboardList aria-hidden="true" />{translate("Task")}</span>
-          <span><FileQuestion aria-hidden="true" />{translate("Quiz")}</span>
+          <span><ListChecks aria-hidden="true" />{translate("Quiz")}</span>
           <span><CalendarClock aria-hidden="true" />{translate("Deadline extended for you")}</span>
         </p>
       </section>

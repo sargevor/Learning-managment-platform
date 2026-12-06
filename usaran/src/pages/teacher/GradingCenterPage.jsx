@@ -1,12 +1,12 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, ChevronDown, Clock, Inbox, Layers, MessageSquare, PartyPopper, Search, SquareCheckBig, Undo2 } from 'lucide-react';
-import { getTeacherCourses } from '../../data/teacherView';
+import { Check, ChevronDown, ClipboardList, Clock, Inbox, Layers, MessageSquare, PartyPopper, Search, SquareCheckBig, Undo2 } from 'lucide-react';
 import { fullName } from '../../data/users';
 import { ageShort, CourseIcon, courseShort, GradingPanel, hasUnreadQuestion, nextUngraded, todayLabel } from '../../components/course/GradingPanel';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { Avatar, EmptyState } from '../../components/ui/Misc';
+import { SelectMenu } from '../../components/ui/SelectMenu';
 import { cx } from '../../lib/format';
 import { assignments, submissionRows, teacherCourseIds, useLms } from '../../lib/lms';
 
@@ -21,7 +21,6 @@ export function GradingCenterPage() {
   useLms();
   const [params, setParams] = useSearchParams();
   const all = submissionRows();
-  const [course, setCourse] = useState('all');
   const [assignment, setAssignment] = useState('all');
   const [q, setQ] = useState('');
   const [tab, setTab] = useState(() => tabOf(all.find((r) => r.submission.id === params.get('submission'))?.submission.status));
@@ -30,7 +29,6 @@ export function GradingCenterPage() {
 
   const filtered = all.filter(
     (r) =>
-      (course === 'all' || r.course.id === course) &&
       (assignment === 'all' || r.assignment.id === assignment) &&
       (!q.trim() || fullName(r.student).toLowerCase().includes(q.trim().toLowerCase())),
   );
@@ -40,8 +38,13 @@ export function GradingCenterPage() {
   const selectedIndex = selected ? queue.indexOf(selected) : -1;
   // Keep the open submission visible even when it sits past the "more" cut-off.
   const visible = queue.slice(0, Math.max(limit, selectedIndex + 1));
-  const assignmentOptions = assignments.filter((a) => teacherCourseIds().includes(a.courseId) && (course === 'all' || a.courseId === course));
-  const chipCourses = getTeacherCourses().filter((c) => c.status === 'published');
+  /* One dropdown for the task filter: "All tasks", then every task with its course. */
+  const taskOptions = [
+    { value: 'all', label: translate("All tasks"), icon: <Layers />, hint: `${all.length} ${translate("submissions")}` },
+    ...assignments
+      .filter((a) => teacherCourseIds().includes(a.courseId))
+      .map((a) => ({ value: a.id, label: a.title, icon: <CourseIcon id={a.courseId} size={15} />, hint: courseShort(a.courseId) })),
+  ];
   const pendingAll = all.filter((r) => r.submission.status === 'submitted' && r.submission.submittedAt);
   const oldest = pendingAll.reduce((m, r) => (!m || r.submission.submittedAt < m ? r.submission.submittedAt : m), undefined);
 
@@ -88,7 +91,7 @@ export function GradingCenterPage() {
         meta={
           <>
             <Clock aria-hidden="true" />
-            <b>{oldest ? `Oldest ${ageShort(oldest)}` : translate("All graded")}</b>
+            <b>{oldest ? translate("Oldest: {age}", { age: ageShort(oldest) }) : translate("All graded")}</b>
             <span className="tw-dot" aria-hidden="true" />
             {todayLabel()}
           </>
@@ -107,24 +110,18 @@ export function GradingCenterPage() {
           <Search aria-hidden="true" />
           <input type="search" aria-label={translate("Search students")} placeholder={translate("Student name")} value={q} onChange={(e) => { setQ(e.target.value); resetQueue(); }} />
         </label>
-        <div className="tw-chipbar" role="group" aria-label={translate("Course")}>
-          <button type="button" className="tw-fchip tw-fchip--plain" aria-pressed={course === 'all'} onClick={() => { setCourse('all'); setAssignment('all'); resetQueue(); }}>
-            <Layers aria-hidden="true" />{translate("All")}
-          </button>
-          {chipCourses.map((c) => (
-            <button key={c.id} type="button" className="tw-fchip tw-fchip--plain" aria-pressed={course === c.id} title={c.title} onClick={() => { setCourse(c.id); setAssignment('all'); resetQueue(); }}>
-              <CourseIcon id={c.id} size={16} />{courseShort(c.id)}
-            </button>
-          ))}
-        </div>
-        <label className="tw-selectpill">
-          <span className="tw-sr">{translate("Task")}</span>
-          <select value={assignment} onChange={(e) => { setAssignment(e.target.value); resetQueue(); }}>
-            <option value="all">{translate("All tasks")}</option>
-            {assignmentOptions.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
-          </select>
-          <ChevronDown aria-hidden="true" />
-        </label>
+        <SelectMenu
+          className="fg-taskmenu"
+          label={translate("Task")}
+          icon={<ClipboardList />}
+          value={assignment}
+          onChange={(v) => { setAssignment(v); resetQueue(); }}
+          options={taskOptions}
+          searchable
+          searchPlaceholder={translate("Search tasks")}
+          align="right"
+          width={340}
+        />
       </section>
 
       <div className="tw-split">

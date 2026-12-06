@@ -2,8 +2,8 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, Award, Calendar, Check, ChevronDown, CircleCheck, Clock, CloudUpload, Eye, FileText, Globe, Image, Languages,
-  LibraryBig, Link as LinkIcon, Lock, Plus, Save, Send, SlidersHorizontal, Target, Trash2, Upload, UserPlus, X,
+  ArrowLeft, Award, Calendar, Check, ChevronDown, CircleCheck, CloudUpload, Eye, FileText, Globe, Image, Languages,
+  LibraryBig, Link as LinkIcon, Plus, Save, Send, SlidersHorizontal, Tag, Target, Trash2, Upload, UserPlus, X,
 } from 'lucide-react';
 
 import { categories, difficultyLabel, getCourse } from '../../data/courses';
@@ -14,7 +14,7 @@ import { EmptyState, Thumb } from '../../components/ui/Misc';
 import { IconBox } from '../../components/ui/Visual';
 import { CATEGORY_ICONS, categoryImage, SCENES } from '../../lib/visual';
 import { cx } from '../../lib/format';
-import { currentTeacherId } from '../../lib/lms';
+import { addCourseCategory, courseCategories, currentTeacherId, useLms } from '../../lib/lms';
 
 /** Suggested covers: local category photos and a study scene. */
 const COVERS = [
@@ -31,10 +31,10 @@ const SHORT_CAT = {
 };
 
 
+/* No "Locked" option: a course that is not published yet is a draft, and only its teacher can see it. */
 const VISIBILITY = [
   { key: 'public', name: 'Public', icon: Globe, hint: 'Catalog', hintIcon: LibraryBig },
   { key: 'link', name: 'Unlisted', icon: LinkIcon, hint: 'Link only', hintIcon: LinkIcon },
-  { key: 'private', name: 'Locked', icon: Lock, hint: 'Invite only', hintIcon: UserPlus },
 ];
 
 /** Accessible on/off switch (44px target). */
@@ -57,6 +57,7 @@ function SectionTitle({ id, icon, children }) {
 
 export function CourseFormPage() {
   const { t: translate, language } = useLanguage();
+  useLms();
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -69,7 +70,6 @@ export function CourseFormPage() {
     description: existing?.description ?? '',
     category: (existing?.category ?? 'programming') ,
     difficulty: (existing?.difficulty ?? 'beginner') ,
-    durationHours: String(existing?.durationHours ?? ''),
     language: existing?.language ?? 'English',
     image: existing?.image ?? COVERS[0].src,
     startDate: '2026-11-02',
@@ -80,6 +80,7 @@ export function CourseFormPage() {
   const [certificate, setCertificate] = useState(true);
   const [errors, setErrors] = useState({});
   const [dragOver, setDragOver] = useState(false);
+  const [newCat, setNewCat] = useState(null); // { name, error } while the "new category" field is open
   const objectUrl = useRef(null);
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -106,8 +107,6 @@ export function CourseFormPage() {
     const n = {};
     if (form.title.trim().length < 5) n.title = 'At least 5 characters';
     if (form.shortDescription.trim().length < 20) n.shortDescription = 'At least 20 characters';
-    const h = Number(form.durationHours);
-    if (!h || h < 1 || h > 200) n.durationHours = '1 to 200 hours';
     if (objectives.filter((o) => o.trim()).length === 0) n.objectives = 'Add at least one goal';
     setErrors(n);
     return Object.keys(n).length === 0;
@@ -123,7 +122,16 @@ export function CourseFormPage() {
     navigate(isEdit ? `/teacher/courses/${id}` : '/teacher/courses');
   };
 
-  const CatIcon = CATEGORY_ICONS[form.category];
+  const CatIcon = CATEGORY_ICONS[form.category] ?? Tag;
+  const allCategories = courseCategories(categories);
+
+  const saveCategory = () => {
+    const res = addCourseCategory(newCat?.name ?? '', categories);
+    if (res.error) return setNewCat({ ...newCat, error: res.error });
+    set('category', res.category.id);
+    setNewCat(null);
+    toast.success('Category added', res.category.name);
+  };
   const covers = existing && !COVERS.some((c) => c.src === existing.image) ? [{ src: existing.image, label: 'Current cover' }, ...COVERS] : COVERS;
   const updated = existing ? new Date(existing.updatedAt) : null;
   const live = existing?.status === 'published';
@@ -163,18 +171,49 @@ export function CourseFormPage() {
           <div role="group" aria-labelledby="l-cat" className="tc-field">
             <span id="l-cat" className="tc-field__label">{translate("Category")}</span>
             <div className="tc-picks">
-              {categories.map((c) => {
-                const Icon = CATEGORY_ICONS[c.id];
+              {allCategories.map((c) => {
+                const Icon = CATEGORY_ICONS[c.id] ?? Tag;
                 const on = form.category === c.id;
                 return (
                   <button key={c.id} type="button" className={cx('tc-pick', on && 'is-on')} aria-pressed={on} onClick={() => set('category', c.id)} title={translate(c.name)}>
                     <span className="tc-pick__icon"><Icon aria-hidden="true" /></span>
-                    <span className="tc-grow tc-pick__name">{translate(SHORT_CAT[c.id])}</span>
+                    <span className="tc-grow tc-pick__name">{SHORT_CAT[c.id] ? translate(SHORT_CAT[c.id]) : c.name}</span>
                     {on && <CircleCheck aria-hidden="true" className="tc-pick__check" />}
                   </button>
                 );
               })}
+              {!newCat && (
+                <button type="button" className="tc-pick tc-pick--add" onClick={() => setNewCat({ name: '', error: '' })}>
+                  <span className="tc-pick__icon"><Plus aria-hidden="true" /></span>
+                  <span className="tc-grow tc-pick__name">{translate("New category")}</span>
+                </button>
+              )}
             </div>
+            {newCat && (
+              <div className="tc-newcat">
+                <span className="tc-iconfield tc-grow">
+                  <Tag aria-hidden="true" />
+                  <input
+                    className="input tc-input"
+                    type="text"
+                    autoFocus
+                    maxLength={40}
+                    value={newCat.name}
+                    aria-label={translate("Category name")}
+                    aria-invalid={!!newCat.error}
+                    placeholder={translate("Category name")}
+                    onChange={(e) => setNewCat({ name: e.target.value, error: '' })}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') { e.preventDefault(); saveCategory(); }
+                      if (e.key === 'Escape') setNewCat(null);
+                    }}
+                  />
+                </span>
+                <button type="button" className="btn btn--primary" onClick={saveCategory}><Plus aria-hidden="true" />{translate("Add")}</button>
+                <button type="button" className="tc-iconbtn" aria-label={translate("Cancel")} onClick={() => setNewCat(null)}><X /></button>
+                {newCat.error && <span className="field__error tc-newcat__error">{translate(newCat.error)}</span>}
+              </div>
+            )}
           </div>
           <div role="group" aria-labelledby="l-level" className="tc-field">
             <span id="l-level" className="tc-field__label">{translate("Level")}</span>
@@ -248,14 +287,6 @@ export function CourseFormPage() {
           <SectionTitle id="s-details" icon={<SlidersHorizontal />}>{translate("Details")}</SectionTitle>
           <div className="tc-cols">
             <label className="tc-field">
-              <span className="tc-field__label">{translate("Hours")}</span>
-              <span className="tc-iconfield">
-                <Clock aria-hidden="true" />
-                <input className="input tc-input" type="number" min={1} max={200} value={form.durationHours} onChange={(e) => set('durationHours', e.target.value)} aria-invalid={!!errors.durationHours} />
-              </span>
-              {errors.durationHours && <span className="field__error">{errors.durationHours}</span>}
-            </label>
-            <label className="tc-field">
               <span className="tc-field__label">{translate("Language")}</span>
               <span className="tc-iconfield">
                 <Languages aria-hidden="true" />
@@ -289,6 +320,10 @@ export function CourseFormPage() {
               );
             })}
           </div>
+          <p className="tc-vis-note">
+            <FileText aria-hidden="true" />
+            {live ? translate("This course is published.") : translate("Until you publish it, the course is a draft that only you can see.")}
+          </p>
           <div className="tc-switches">
             <div className="tc-switchrow">
               <IconBox icon={<UserPlus />} size="sm" />

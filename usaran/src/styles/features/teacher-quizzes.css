@@ -149,3 +149,22 @@
 /* Quiz list */
 .fz-tograde { margin-top: 4px; text-decoration: none; align-self: flex-start; }
 .fz-tograde svg { width: 12px; height: 12px; }
+
+/* Settings: dropdowns and the passing score. */
+.tw-set__label--col { display: flex; align-items: center; gap: 12px; }
+.fz-select--block { display: flex; width: 100%; }
+.fz-select--block .selmenu__button { background: var(--surface-sunken); border-color: transparent; }
+.fz-pass { flex-wrap: wrap; padding-left: 44px; border-top: 0; padding-top: 0; }
+.fz-pass__note { flex-basis: 100%; }
+.fz-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--surface-sunken);
+  font-weight: 800;
+  color: var(--navy-900);
+}
+.fz-locked svg { width: 14px; height: 14px; color: var(--text-muted); }

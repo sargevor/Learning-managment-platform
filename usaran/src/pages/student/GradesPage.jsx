@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Award, Check, CircleCheck, CircleX, ClipboardList, Clock, FileQuestionMark, Layers, MessageSquare, MessageSquareText, RotateCcw, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, Award, Check, CircleCheck, CircleX, ClipboardList, Clock, Layers, ListChecks, MessageSquare, MessageSquareText, RotateCcw, Search } from 'lucide-react';
 import { courseGrade, overallGrade, studentCourseIds, useLms, DEMO_STUDENT_ID } from '../../lib/lms';
 import { getCourse } from '../../data/courses';
 import { ShellTitle } from '../../components/layout/AppShell';
@@ -29,7 +29,7 @@ const SHOWN = ['graded', 'pending', 'returned'];
 export function GradesPage() {
   const { language, t: translate } = useLanguage();
   useLms();
-  const [kind, setKind] = useState('all');
+  const [kind, setKind] = useState('assignment');
   const [course, setCourse] = useState('all');
   const [q, setQ] = useState('');
   const [sort, setSort] = useState({ key: 'date', dir: 'desc' });
@@ -171,9 +171,9 @@ export function GradesPage() {
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={translate("Search")} />
           </label>
           <div className="sr-seg" role="group" aria-label={translate("Type")}>
-            <button type="button" aria-pressed={kind === 'all'} onClick={() => setKind('all')}><Layers aria-hidden="true" />{translate("All")}</button>
             <button type="button" aria-pressed={kind === 'assignment'} onClick={() => setKind('assignment')}><ClipboardList aria-hidden="true" />{translate("Tasks")}</button>
-            <button type="button" aria-pressed={kind === 'quiz'} onClick={() => setKind('quiz')}><FileQuestionMark aria-hidden="true" />{translate("Quizzes")}</button>
+            <button type="button" aria-pressed={kind === 'quiz'} onClick={() => setKind('quiz')}><ListChecks aria-hidden="true" />{translate("Quizzes")}</button>
+            <button type="button" aria-pressed={kind === 'all'} onClick={() => setKind('all')}><Layers aria-hidden="true" />{translate("All")}</button>
           </div>
         </div>
 
@@ -200,7 +200,7 @@ export function GradesPage() {
                 return (
                   <div key={r.kind + r.id} role="row" className="sr-trow fw-trow">
                     <span role="cell" className="sr-tcell-item">
-                      <span className="sr-ibox" aria-hidden="true">{r.kind === 'quiz' ? <FileQuestionMark /> : <ClipboardList />}</span>
+                      <span className="sr-ibox" aria-hidden="true">{r.kind === 'quiz' ? <ListChecks /> : <ClipboardList />}</span>
                       <Link to={r.to} className="sr-ellipsis sr-strong fw-trow__link">{r.title}</Link>
                       {r.feedback && (
                         <span className="sr-fb" title={r.feedback}>
@@ -229,7 +229,7 @@ export function GradesPage() {
                     </span>
                     <span role="cell" className="fw-trow__act">
                       {r.state === 'graded' && (
-                        <button type="button" className="fw-ask-btn" onClick={() => setAsk(r)} aria-label={`Ask about the grade for ${r.title}`}>
+                        <button type="button" className="fw-ask-btn" onClick={() => setAsk(r)} aria-label={translate("Ask about the grade for {title}", { title: r.title })}>
                           <MessageSquare aria-hidden="true" />
                           {translate("Ask")}
                         </button>

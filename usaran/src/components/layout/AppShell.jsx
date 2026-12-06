@@ -3,8 +3,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  BarChart3, Bell, BookOpen, CalendarDays, ClipboardList, FileQuestion, GraduationCap, House, LibraryBig, LogOut, Presentation, Repeat,
-  Search, Settings, SquareCheckBig, TrendingUp, User, Users, X, ShieldCheck, BookCheck,
+  BarChart3, Bell, BookCheck, BookOpen, CalendarDays, ClipboardList, GraduationCap, House, LibraryBig, ListChecks, LogOut,
+  MessagesSquare, Presentation, Repeat, Search, Settings, ShieldCheck, SquareCheckBig, TrendingUp, User, Users, X,
 } from 'lucide-react';
 
 import { BrandMark } from './Brand';
@@ -17,6 +17,7 @@ import {
   currentTeacherId, setCurrentTeacher, studentCourseIds, teacherCourseIds, unansweredThreads, useLms,
 } from '../../lib/lms';
 import { fullName, teachers } from '../../data/users';
+import { chatUnreadTotal } from '../../lib/chat';
 import { LESSON_ICONS } from '../course/CourseBits';
 import { useDemoSession } from '../../context/DemoSession';
 import { useAdminData } from '../../context/AdminData';
@@ -56,12 +57,14 @@ function useNav(role) {
   const courseQueue = pendingCourses.length;
   const applicationQueue = pendingApplications.length;
   return useMemo(() => {
+    const messages = { to: `/${role}/messages`, label: 'Messages', icon: MessagesSquare, badge: chatUnreadTotal(role) };
     if (role === 'admin') {
       return [
         { to: '/admin/dashboard', label: 'Home', icon: House, end: true },
         { to: '/admin/users', label: 'Users', icon: Users, badge: applicationQueue },
         { to: '/admin/courses', label: 'Approval', icon: BookCheck, badge: courseQueue },
         { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+        messages,
         { to: '/courses', label: 'Catalog', icon: LibraryBig },
       ];
     }
@@ -74,8 +77,9 @@ function useNav(role) {
         { to: '/student/dashboard', label: 'Home', icon: House, end: true },
         { to: '/student/courses', label: 'Courses', icon: BookOpen },
         { to: '/student/assignments', label: 'Tasks', icon: ClipboardList, badge: open },
-        { to: '/student/quizzes', label: 'Quizzes', icon: FileQuestion },
+        { to: '/student/quizzes', label: 'Quizzes', icon: ListChecks },
         { to: '/student/calendar', label: 'Calendar', icon: CalendarDays },
+        messages,
         { to: '/student/grades', label: 'Grades', icon: GraduationCap },
         { to: '/student/progress', label: 'Progress', icon: TrendingUp },
         { to: '/courses', label: 'Catalog', icon: LibraryBig },
@@ -86,9 +90,10 @@ function useNav(role) {
       { to: '/teacher/dashboard', label: 'Home', icon: House, end: true },
       { to: '/teacher/courses', label: 'Courses', icon: BookOpen },
       { to: '/teacher/assignments', label: 'Tasks', icon: ClipboardList },
-      { to: '/teacher/quizzes', label: 'Quizzes', icon: FileQuestion },
+      { to: '/teacher/quizzes', label: 'Quizzes', icon: ListChecks },
       { to: '/teacher/grading', label: 'Grading', icon: SquareCheckBig, badge: pending },
       { to: '/teacher/students', label: 'Students', icon: Users },
+      messages,
       { to: '/teacher/reports', label: 'Reports', icon: BarChart3 },
     ];
     // `version` re-runs this when shared records change (badges stay live).

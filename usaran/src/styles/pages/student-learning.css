@@ -249,8 +249,17 @@
   line-height: 1;
   font-weight: 800;
 }
-.sl-week__ring small {
-  font-size: 15px;
+.sl-week__ring .sl-week__unit {
+  max-width: 84px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sl-week__ring > span {
   font-size: 12px;

@@ -1,6 +1,6 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, CheckCircle2, Clock, Eye, Hourglass, Inbox, Undo2, X, XCircle } from 'lucide-react';
 
 import { useAdminData } from '../../context/AdminData';
@@ -28,7 +28,9 @@ export function AdminCoursesPage() {
   const [tab, setTab] = useState('pending');
   const [category, setCategory] = useState('all');
   const [selectedId, setSelectedId] = useState(params.get('review'));
-  const [previewing, setPreviewing] = useState(null);
+  const navigate = useNavigate();
+  /* The admin opens the whole course the way a student will see it before deciding. */
+  const openPreview = (r) => navigate(`/admin/courses/review/${r.id}`);
   const [rejecting, setRejecting] = useState(null);
   const [confirming, setConfirming] = useState(null);
 
@@ -136,7 +138,7 @@ export function AdminCoursesPage() {
                     </div>
                   </div>
                   <div className="adm-review__actions" onClick={(e) => e.stopPropagation()}>
-                    <Button variant="ghost" iconOnly icon={<Eye />} aria-label={`Preview ${r.title}`} onClick={() => setPreviewing(r)} />
+                    <Button variant="ghost" iconOnly icon={<Eye />} aria-label={`Preview ${r.title} as a student`} title={translate("Student view")} onClick={() => openPreview(r)} />
                     {r.status === 'pending' ? (
                       <>
                         <Button variant="secondary" size="sm" onClick={() => setRejecting(r)}>{translate("Reject")}</Button>
@@ -173,6 +175,7 @@ export function AdminCoursesPage() {
           <ReviewPanel
             key={selected.id}
             review={selected}
+            onPreview={() => openPreview(selected)}
             onPublish={(comment) => approve(selected, comment)}
             onReturn={(comment) => {
               decideReview(selected.id, 'returned', comment);
@@ -181,8 +184,6 @@ export function AdminCoursesPage() {
           />
         )}
       </div>
-
-      <PreviewModal review={previewing} onClose={() => setPreviewing(null)} onApprove={(r) => { setPreviewing(null); approve(r); }} />
 
       <RejectModal
         review={rejecting}
@@ -206,7 +207,7 @@ export function AdminCoursesPage() {
   );
 }
 
-function ReviewPanel({ review, onPublish, onReturn }) {
+function ReviewPanel({ review, onPreview, onPublish, onReturn }) {
   const { language, t: translate } = useLanguage();
   const [comment, setComment] = useState('');
   const [error, setError] = useState();
@@ -226,6 +227,8 @@ function ReviewPanel({ review, onPublish, onReturn }) {
           </div>
           <ProgressBar value={(done / review.checklist.length) * 100} showValue={false} autoTone={false} label={translate("Readiness")} />
         </div>
+
+        <Button variant="secondary" icon={<Eye />} block onClick={onPreview}>{translate("Open the course as a student")}</Button>
 
         <div className="stack" style={{ ['--gap' ]: '12px' }}>
           <h2 style={{ fontSize: 'var(--fs-md)' }}>{translate("Checklist")}</h2>
@@ -287,46 +290,6 @@ function ReviewPanel({ review, onPublish, onReturn }) {
   );
 }
 
-function PreviewModal({ review, onClose, onApprove }) {
-  const { language, t: translate } = useLanguage();
-  if (!review) return null;
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      size="lg"
-      title={review.title}
-      description={`${review.kind === 'new' ? 'New course' : 'Course update'} by ${review.teacher}, sent ${relativeTime(review.submittedAt, language)}`}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>{translate("Close")}</Button>
-          {review.status === 'pending' && <Button variant="primary" icon={<Check />} onClick={() => onApprove(review)}>{translate("Approve")}</Button>}
-        </>
-      }
-    >
-      <div className="stack" style={{ ['--gap' ]: '18px' }}>
-        <p className="secondary" style={{ margin: 0 }}>{review.description}</p>
-        <dl className="kv" style={{ margin: 0 }}>
-          <dt>{translate("Category")}</dt>
-          <dd>{translate(categoryName(review.category))}</dd>
-          <dt>{translate("Lessons")}</dt>
-          <dd>{review.lessons}</dd>
-          <dt>{translate("Quizzes")}</dt>
-          <dd>{review.quizzes || '—'}</dd>
-          <dt>{translate("Status")}</dt>
-          <dd><ReviewBadge status={review.status} /></dd>
-        </dl>
-        <div className="stack" style={{ ['--gap' ]: '8px' }}>
-          <span className="adm-subhead">{translate("Modules")}</span>
-          <ol className="small" style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {review.modules.map((m) => <li key={m}>{m}</li>)}
-          </ol>
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
 function RejectModal({ review, onClose, onReject }) {
   const { t: translate } = useLanguage();
   const [reason, setReason] = useState('');
@@ -341,7 +304,7 @@ function RejectModal({ review, onClose, onReject }) {
     <Modal
       open
       onClose={close}
-      title={`Reject "${review.title}"?`}
+      title={translate("Reject \"{title}\"?", { title: review.title })}
       description={translate("The teacher sees the reason. To ask for changes instead, use Return in the review panel.")}
       footer={
         <>

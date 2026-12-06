@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlignLeft, ArrowDown, ArrowLeft, ArrowUp, BookmarkPlus, BookOpen, Calendar, ChartColumn, Check, CircleAlert, CircleCheck, ClipboardCheck, Copy, Eye,
-  FileText, GripVertical, Hash, Info, Library, ListChecks, Minus, Plus, RotateCcw, Save, Send, Shuffle, SlidersHorizontal, Target, TextCursorInput, Timer,
+  FileText, GripVertical, Hash, Info, Library, ListChecks, Lock, Minus, Plus, RotateCcw, Save, Send, Shuffle, SlidersHorizontal, Target, TextCursorInput, Timer,
   ToggleLeft, Trash2, Type, Users, X,
 } from 'lucide-react';
 
@@ -24,6 +24,7 @@ import { ConfirmDialog, Modal } from '../../components/ui/Overlay';
 import { StatusBadge } from '../../components/ui/Badge';
 import { StatCard } from '../../components/ui/StatCard';
 import { cx } from '../../lib/format';
+import { SelectMenu } from '../../components/ui/SelectMenu';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -208,6 +209,7 @@ function QuizEditor({ id }) {
       return;
     }
     const clean = { ...quiz, title: quiz.title.trim(), instructions: quiz.instructions.filter((r) => r.trim()), questions: quiz.questions.map(cleanQuestion) };
+    if (clean.passEnabled) clean.attemptsAllowed = 1; // a passing score allows a single attempt
     if (publish) clean.status = 'published';
     const savedId = saveQuiz(clean);
     toast.success(publish ? 'Quiz published' : 'Quiz saved', 'Saved in this browser.');
@@ -302,14 +304,15 @@ function QuizEditor({ id }) {
               <>
                 <div className="tw-qhead">
                   <h2 className="tw-h2 tw-qhead__title"><span className="tw-numdot">{aIndex + 1}</span>{translate("Question")}</h2>
-                  <label className="fz-kind">
-                    <KindIcon kind={aq.kind} />
-                    <span className="sr-only">{translate("Question type")}</span>
-                    <select value={aq.kind} onChange={(e) => setKind(aq.id, e.target.value)}>
-                      {QUESTION_KINDS.map((k) => <option key={k.key} value={k.key}>{translate(k.label)}</option>)}
-                    </select>
-                  </label>
-                  <Stepper label={translate("Points")} value={aq.points} min={1} max={20} unit="pts" onChange={(v) => patchQ(aq.id, { points: v })} />
+                  <SelectMenu
+                    size="sm"
+                    label={translate("Question type")}
+                    value={aq.kind}
+                    onChange={(v) => setKind(aq.id, v)}
+                    icon={<KindIcon kind={aq.kind} />}
+                    options={QUESTION_KINDS.map((k) => ({ value: k.key, label: translate(k.label), icon: <KindIcon kind={k.key} /> }))}
+                  />
+                  <Stepper label={translate("Points")} value={aq.points} min={1} max={20} unit={translate("pts")} onChange={(v) => patchQ(aq.id, { points: v })} />
                   <span className="tw-qhead__tools">
                     <button type="button" className="tw-iconbtn" aria-label={translate("Move up")} disabled={aIndex === 0} onClick={() => moveQ(aIndex, -1)}><ArrowUp aria-hidden="true" /></button>
                     <button type="button" className="tw-iconbtn" aria-label={translate("Move down")} disabled={aIndex === quiz.questions.length - 1} onClick={() => moveQ(aIndex, 1)}><ArrowDown aria-hidden="true" /></button>
@@ -342,10 +345,14 @@ function QuizEditor({ id }) {
               <input id="s-title" className="tw-input" value={quiz.title} placeholder={translate("e.g. Module 2 quiz")} onChange={(e) => patch({ title: e.target.value })} />
             </div>
             <div className="tw-set tw-set--col">
-              <label htmlFor="s-course"><span className="tw-ibox tw-ibox--sm"><BookOpen aria-hidden="true" /></span>{translate("Course")}</label>
-              <select id="s-course" className="tw-input" value={quiz.courseId} onChange={(e) => patch({ courseId: e.target.value })}>
-                {getTeacherCourses().map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-              </select>
+              <span className="tw-set__label tw-set__label--col"><span className="tw-ibox tw-ibox--sm"><BookOpen aria-hidden="true" /></span>{translate("Course")}</span>
+              <SelectMenu
+                className="fz-select--block"
+                label={translate("Course")}
+                value={quiz.courseId}
+                onChange={(v) => patch({ courseId: v })}
+                options={getTeacherCourses().map((c) => ({ value: c.id, label: c.title }))}
+              />
             </div>
             <div className="tw-set">
               <span className="tw-ibox tw-ibox--sm"><Timer aria-hidden="true" /></span>
@@ -358,16 +365,33 @@ function QuizEditor({ id }) {
             <div className="tw-set">
               <span className="tw-ibox tw-ibox--sm"><RotateCcw aria-hidden="true" /></span>
               <span className="tw-set__label">{translate("Attempts")}</span>
-              <Stepper label={translate("Attempts")} value={quiz.attemptsAllowed} min={1} max={10} onChange={(v) => patch({ attemptsAllowed: v })} />
+              {quiz.passEnabled ? (
+                <span className="fz-locked" title={translate("Only 1 attempt while a passing score is set")}><Lock aria-hidden="true" />1</span>
+              ) : (
+                <Stepper label={translate("Attempts")} value={quiz.attemptsAllowed} min={1} max={10} onChange={(v) => patch({ attemptsAllowed: v })} />
+              )}
             </div>
             <div className="tw-set">
               <span className="tw-ibox tw-ibox--sm"><Target aria-hidden="true" /></span>
-              <label htmlFor="s-pass" className="tw-set__label">{translate("Pass mark")}</label>
-              <span className="tw-unitbox">
-                <input id="s-pass" type="number" min={1} max={100} value={quiz.passPercent} onChange={(e) => patch({ passPercent: Number(e.target.value) })} />
-                <span>%</span>
-              </span>
+              <label htmlFor="s-pass-on" className="tw-set__label">{translate("Passing score")}</label>
+              <input
+                id="s-pass-on"
+                type="checkbox"
+                className="fz-switch"
+                checked={!!quiz.passEnabled}
+                onChange={(e) => patch(e.target.checked ? { passEnabled: true, attemptsAllowed: 1 } : { passEnabled: false })}
+              />
             </div>
+            {quiz.passEnabled && (
+              <div className="tw-set fz-pass">
+                <label htmlFor="s-pass" className="tw-set__label">{translate("Pass mark")}</label>
+                <span className="tw-unitbox">
+                  <input id="s-pass" type="number" min={1} max={100} value={quiz.passPercent} onChange={(e) => patch({ passPercent: Number(e.target.value) })} />
+                  <span>%</span>
+                </span>
+                <small className="tw-muted fz-pass__note">{translate("With a passing score, students get only 1 attempt.")}</small>
+              </div>
+            )}
             <div className="tw-set tw-set--col">
               <label htmlFor="s-due"><span className="tw-ibox tw-ibox--sm"><Calendar aria-hidden="true" /></span>{translate("Open until")}</label>
               <input id="s-due" className="tw-input" type="datetime-local" value={quiz.dueDate} onChange={(e) => patch({ dueDate: e.target.value })} />

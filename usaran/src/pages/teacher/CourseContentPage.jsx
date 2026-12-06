@@ -2,8 +2,8 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, ChevronDown, CirclePlay, ClipboardList, Clock, Eye, FileQuestionMark, FileText, GripVertical, Layers, Paperclip,
-  Pencil, Plus, Save, Trash2, UploadCloud, Video,
+  ArrowLeft, ChevronDown, CirclePlay, ClipboardList, Clock, Eye, FileText, GripVertical, Layers, ListChecks, Paperclip, Pencil,
+  Plus, Save, Trash2, UploadCloud, Video,
 } from 'lucide-react';
 
 import { getCourse } from '../../data/courses';
@@ -21,7 +21,7 @@ const TYPE = {
   video: { name: 'Video', icon: Video },
   text: { name: 'Reading', icon: FileText },
   assignment: { name: 'Task', icon: ClipboardList },
-  quiz: { name: 'Quiz', icon: FileQuestionMark },
+  quiz: { name: 'Quiz', icon: ListChecks },
   resource: { name: 'Resource', icon: Paperclip },
 };
 const TYPES = ['video', 'text', 'assignment', 'quiz', 'resource'];

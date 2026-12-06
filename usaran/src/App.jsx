@@ -28,6 +28,7 @@ import { CertificatePage } from './pages/student/CertificatePage';
 
 import { ProfilePage } from './pages/shared/ProfilePage';
 import { SettingsPage } from './pages/shared/SettingsPage';
+import { MessagesPage } from './pages/shared/MessagesPage';
 
 import { TeacherDashboard } from './pages/teacher/TeacherDashboard';
 import { TeacherCoursesPage } from './pages/teacher/TeacherCoursesPage';
@@ -46,6 +47,7 @@ import { ReportsPage } from './pages/teacher/ReportsPage';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminCoursesPage } from './pages/admin/AdminCoursesPage';
+import { AdminCoursePreviewPage } from './pages/admin/AdminCoursePreviewPage';
 import { AdminReportsPage } from './pages/admin/AdminReportsPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
 
@@ -82,6 +84,7 @@ function AppRoutes() {
                 <Route path="quizzes/:id/results" element={<QuizResultsPage />} />
                 <Route path="grades" element={<GradesPage />} />
                 <Route path="progress" element={<ProgressPage />} />
+                <Route path="messages" element={<MessagesPage role="student" />} />
                 <Route path="profile" element={<ProfilePage role="student" />} />
                 <Route path="settings" element={<SettingsPage role="student" />} />
                 <Route path="*" element={<NotFoundPage inApp />} />
@@ -103,6 +106,7 @@ function AppRoutes() {
                 <Route path="students/:id" element={<TeacherStudentDetailPage />} />
                 <Route path="grading" element={<GradingCenterPage />} />
                 <Route path="reports" element={<ReportsPage />} />
+                <Route path="messages" element={<MessagesPage role="teacher" />} />
                 <Route path="profile" element={<ProfilePage role="teacher" />} />
                 <Route path="settings" element={<SettingsPage role="teacher" />} />
                 <Route path="*" element={<NotFoundPage inApp />} />
@@ -113,7 +117,9 @@ function AppRoutes() {
                 <Route path="dashboard" element={<AdminDashboard />} />
                 <Route path="users" element={<AdminUsersPage />} />
                 <Route path="courses" element={<AdminCoursesPage />} />
+                <Route path="courses/review/:reviewId" element={<AdminCoursePreviewPage />} />
                 <Route path="reports" element={<AdminReportsPage />} />
+                <Route path="messages" element={<MessagesPage role="admin" />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
                 <Route path="*" element={<NotFoundPage inApp />} />
               </Route>

@@ -2,8 +2,9 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowRight, Award, Check, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock, Download, FileArchive, FileQuestion, FileText, Layers,
-  Link2, Megaphone, MessageCircle, Paperclip, Pencil, Play, RotateCcw, Send, TrendingUp, Trophy, Video,
+  AlertTriangle, ArrowRight, Award, Check, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Clock, Download, FileArchive,
+  FileText, Layers, Link2, ListChecks, Megaphone, MessageCircle, Paperclip, Pencil, Play, RotateCcw, Send, TrendingUp, Trophy,
+  Video,
 } from 'lucide-react';
 
 import { allLessons, categoryName, getCourse } from '../../data/courses';
@@ -26,7 +27,7 @@ const TYPE_ICON = {
   text: FileText,
   resource: Paperclip,
   assignment: ClipboardList,
-  quiz: FileQuestion,
+  quiz: ListChecks,
 };
 const TYPE_LABEL = {
   video: 'Video',
@@ -43,7 +44,7 @@ const RULE_TEXT = {
 const STEP_ICON = {
   watch: Video,
   read: FileText,
-  quiz: FileQuestion,
+  quiz: ListChecks,
   assignment: ClipboardList,
   unlinked: AlertTriangle,
 };

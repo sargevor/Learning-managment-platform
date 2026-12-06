@@ -2,9 +2,9 @@ import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, Award, BookOpen, ChartColumn, Check, ChevronRight, CircleCheck, ClipboardList, Clock, Download, Ellipsis, Eye, EyeOff,
-  FileQuestionMark, FileText, Languages, Layers, LayoutDashboard, LibraryBig, Megaphone, MessageSquare, MessagesSquare, Pencil, Plus, Save, Send,
-  Settings, Sheet, Star, Target, Trash2, TrendingUp, Undo2, UserPlus, Users,
+  ArrowLeft, Award, BookOpen, ChartColumn, Check, ChevronRight, CircleCheck, ClipboardList, Clock, Ellipsis, Eye,
+  EyeOff, FileText, Languages, Layers, LayoutDashboard, LibraryBig, ListChecks, Megaphone, MessageSquare, MessagesSquare, Pencil,
+  Plus, Save, Send, Settings, Star, Target, Trash2, TrendingUp, Undo2, UserPlus, Users,
 } from 'lucide-react';
 import { categoryName, difficultyLabel, getCourse, lessonCount } from '../../data/courses';
 import { assignments } from '../../data/assignments';
@@ -12,8 +12,8 @@ import { enrollmentTrend } from '../../data/analytics';
 import { studentsInCourse } from '../../data/teacherView';
 import { fullName, getUser } from '../../data/users';
 import {
-  addReply, announcements, currentTeacherId, courseGrade, courseProgress, coursePerformance, coursePosts, courseSettings, deleteAnnouncement, downloadText,
-  gradebook, gradebookCsv, postAnnouncement, setCourseSettings, setWeights, getWeights, submissionRows, teacherQuizList, useLms,
+  addReply, announcements, currentTeacherId, courseGrade, courseProgress, coursePerformance, coursePosts, courseSettings, deleteAnnouncement,
+  postAnnouncement, setCourseSettings, submissionRows, teacherQuizList, useLms,
 } from '../../lib/lms';
 import { reasonSummary } from './TeacherStudentsPage';
 import { useToast } from '../../context/ToastContext';
@@ -26,19 +26,14 @@ import { StatusBadge } from '../../components/ui/Badge';
 import { StatCard } from '../../components/ui/StatCard';
 import { DateBlock, IconBox, Meter } from '../../components/ui/Visual';
 import { CATEGORY_ICONS, photoFor } from '../../lib/visual';
-import { cx, daysUntil, formatDateTime, formatNumber, relativeTime, TODAY } from '../../lib/format';
+import { cx, daysUntil, formatDateTime, formatNumber, TODAY, dateText, longDayLabel, monthShort, shortAge } from '../../lib/format';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** Labels for the 12 months of `enrollmentTrend`, ending with the current month. */
-const TREND_LABELS = Array.from({ length: 12 }, (_, i) => MONTHS[(TODAY.getMonth() - 11 + i + 12) % 12].slice(0, 3));
+const trendLabels = () => Array.from({ length: 12 }, (_, i) => monthShort((TODAY.getMonth() - 11 + i + 12) % 12));
 
 function ago(v) {
-  const min = Math.max(1, Math.round((TODAY.getTime() - new Date(v).getTime()) / 60000));
-  if (min < 60) return `${min} min`;
-  const h = Math.round(min / 60);
-  return h < 24 ? `${h} h` : `${Math.round(h / 24)} d`;
+  return shortAge(v);
 }
 
 function Face({ name, size = 40 }) {
@@ -73,7 +68,7 @@ function TrendChart({ values }) {
         {[3, 2, 1, 0].map((k) => <span key={k}>{step * k}</span>)}
       </div>
       <div className="tc-grow">
-        <div className="tc-chart__plot" role="img" aria-label={`New students per month, from ${values[0]} in ${TREND_LABELS[0]} to ${values[values.length - 1]} in ${TREND_LABELS[11]}`}>
+        <div className="tc-chart__plot" role="img" aria-label={`New students per month, from ${values[0]} in ${trendLabels()[0]} to ${values[values.length - 1]} in ${trendLabels()[11]}`}>
           <div className="tc-chart__grid" aria-hidden="true"><span /><span /><span /><span /></div>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d={`${line} L100,100 L0,100 Z`} className="tc-chart__area" />
@@ -85,14 +80,22 @@ function TrendChart({ values }) {
           <span className="tc-chart__tip" style={{ top: `${last.y}%` }}><TrendingUp aria-hidden="true" />{values[values.length - 1]}</span>
         </div>
         <div className="tc-chart__x" aria-hidden="true">
-          {TREND_LABELS.map((m) => <span key={m}>{m}</span>)}
+          {trendLabels().map((m) => <span key={m}>{m}</span>)}
         </div>
       </div>
     </div>
   );
 }
 
-const TAB_KEYS = ['overview', 'students', 'work', 'gradebook', 'discussions', 'announcements', 'settings'];
+const TAB_KEYS = ['overview', 'students', 'work', 'discussions', 'announcements', 'settings'];
+
+/* Student filter on the Students tab: at-risk students first, "All" last. */
+const STUDENT_FILTERS = [
+  { key: 'at-risk', label: 'At risk' },
+  { key: 'active', label: 'Active' },
+  { key: 'inactive', label: 'Inactive' },
+  { key: 'all', label: 'All' },
+];
 
 export function TeacherCourseDetailPage() {
   const { language, t: translate } = useLanguage();
@@ -107,6 +110,7 @@ export function TeacherCourseDetailPage() {
   const [status, setStatus] = useState(course?.status ?? 'draft');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmPublish, setConfirmPublish] = useState(false);
+  const [studentFilter, setStudentFilter] = useState('at-risk');
 
   if (!course || course.teacherId !== currentTeacherId()) {
     return <div className="tc-card"><EmptyState title={translate("Course not found")} action={<ButtonLink to="/teacher/courses">{translate("My courses")}</ButtonLink>} /></div>;
@@ -141,7 +145,7 @@ export function TeacherCourseDetailPage() {
     <div className="tc-page">
       <ShellTitle
         title={translate("Course overview")}
-        meta={<><Clock aria-hidden="true" /><b>{translate("Updated")} {updated.getDate()} {MONTHS[updated.getMonth()]}</b><span className="tc-dot" aria-hidden="true" />{`${WEEKDAYS[TODAY.getDay()]}, ${TODAY.getDate()} ${MONTHS[TODAY.getMonth()]}`}</>}
+        meta={<><Clock aria-hidden="true" /><b>{translate("Updated")} {dateText(updated, { day: 'numeric', month: 'long' })}</b><span className="tc-dot" aria-hidden="true" />{longDayLabel(TODAY)}</>}
       />
 
       <Link to="/teacher/courses" className="tc-back tc-back--tight"><ArrowLeft aria-hidden="true" />{translate("Courses")}</Link>
@@ -160,7 +164,7 @@ export function TeacherCourseDetailPage() {
             <div className="tc-photohero__facts">
               <span><Layers aria-hidden="true" />{course.modules.length} {translate("modules")}</span>
               <span><BookOpen aria-hidden="true" />{lessonCount(course)} {translate("lessons")}</span>
-              <span><Clock aria-hidden="true" />{course.durationHours} {translate("h")}</span>
+              <span><ClipboardList aria-hidden="true" />{courseAssignments.length} {translate("tasks")}</span>
               <span><Languages aria-hidden="true" />{translate(course.language)}</span>
             </div>
           </div>
@@ -206,7 +210,6 @@ export function TeacherCourseDetailPage() {
             { key: 'overview', label: translate("Overview"), icon: <LayoutDashboard /> },
             { key: 'students', label: translate("Students"), count: students.length, icon: <Users /> },
             { key: 'work', label: translate("Tasks"), count: courseAssignments.length + courseQuizzes.length, icon: <ClipboardList /> },
-            { key: 'gradebook', label: translate("Gradebook"), icon: <Sheet /> },
             { key: 'discussions', label: translate("Discussions"), count: unanswered || undefined, icon: <MessagesSquare /> },
             { key: 'announcements', label: translate("Announcements"), count: annCount || undefined, icon: <Megaphone /> },
             { key: 'settings', label: translate("Settings"), icon: <Settings /> },
@@ -311,10 +314,20 @@ export function TeacherCourseDetailPage() {
 
       {tab === 'students' && (
         <div className="tc-card tc-card--flush">
+          <div className="fc-studentfilter">
+            <div className="tw-seg" role="tablist" aria-label={translate("Student type")}>
+              {STUDENT_FILTERS.map((f) => (
+                <button key={f.key} type="button" role="tab" aria-selected={studentFilter === f.key} onClick={() => setStudentFilter(f.key)}>
+                  {translate(f.label)}
+                  <span className="tw-seg__n">{f.key === 'all' ? students.length : students.filter((r) => r.status === f.key).length}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="tc-scroll">
             <DataTable
               caption={translate("Course students")}
-              rows={students}
+              rows={studentFilter === 'all' ? students : students.filter((r) => r.status === studentFilter)}
               rowKey={(r) => r.userId}
               onRowClick={(r) => navigate(`/teacher/students/${r.userId}`)}
               empty={<EmptyState compact icon={<Users size={22} />} title={translate("No students yet")} />}
@@ -329,13 +342,12 @@ export function TeacherCourseDetailPage() {
                     const why = r.status === 'at-risk' ? reasonSummary(r) : null;
                     return (
                       <span className="fc-statuscell" title={why?.all}>
-                        <StatusBadge status={r.status} />
+                        {r.status === 'at-risk' && <StatusBadge status={r.status} />}
                         {why && <span className="fc-reason">{why.first}{why.more > 0 && ` +${why.more}`}</span>}
                       </span>
                     );
                   },
                 },
-                { key: 'l', header: 'Active', sortValue: (r) => r.lastActive, render: (r) => <span className="tc-mini nowrap"><Clock aria-hidden="true" />{relativeTime(r.lastActive, language)}</span> },
               ]}
             />
           </div>
@@ -376,15 +388,15 @@ export function TeacherCourseDetailPage() {
               <Link to="/teacher/quizzes/new/edit" className="tc-iconbtn tc-iconbtn--grey" aria-label={translate("Add quiz")}><Plus /></Link>
             </div>
             {courseQuizzes.length === 0 ? (
-              <EmptyState compact icon={<FileQuestionMark size={22} />} title={translate("No quizzes")} />
+              <EmptyState compact icon={<ListChecks size={22} />} title={translate("No quizzes")} />
             ) : (
               <div className="tc-rows">
                 {courseQuizzes.map((q) => (
                   <Link key={q.id} to={`/teacher/quizzes/${q.id}/edit`} className="tc-taskrow">
-                    <IconBox icon={<FileQuestionMark />} size="sm" />
+                    <IconBox icon={<ListChecks />} size="sm" />
                     <span className="tc-grow">
                       <b className="tc-ellipsis">{q.title}</b>
-                      <span className="tc-mini"><FileQuestionMark aria-hidden="true" />{q.questions.length}<Clock aria-hidden="true" />{q.timeLimitMin} {translate("min")}</span>
+                      <span className="tc-mini"><ListChecks aria-hidden="true" />{q.questions.length}<Clock aria-hidden="true" />{q.timeLimitMin} {translate("min")}</span>
                     </span>
                     <StatusBadge status={q.status} />
                   </Link>
@@ -395,7 +407,6 @@ export function TeacherCourseDetailPage() {
         </section>
       )}
 
-      {tab === 'gradebook' && <GradebookTab course={course} />}
       {tab === 'discussions' && <DiscussionsTab course={course} enabled={settings.discussions} onOpenSettings={() => setTab('settings')} />}
       {tab === 'announcements' && <AnnouncementsTab course={course} />}
 
@@ -459,136 +470,6 @@ export function TeacherCourseDetailPage() {
     </div>
   );
 }
-
-/* ---------- Gradebook (T9) ---------- */
-
-const CELL = {
-  pending: { label: 'Pending grading', cls: 'fc-cell--pending' },
-  'not-submitted': { label: 'Not submitted', cls: 'fc-cell--missing' },
-  'not-attempted': { label: 'Not attempted', cls: 'fc-cell--missing' },
-  returned: { label: 'Needs revision', cls: 'fc-cell--returned' },
-};
-
-function GradeCell({ item }) {
-  if (!item) return <span className="fc-cell fc-cell--missing">—</span>;
-  if (item.state === 'graded') {
-    return (
-      <span className="fc-cell fc-cell--graded">
-        <b>{item.score}</b>/{item.max}
-      </span>
-    );
-  }
-  const c = CELL[item.state] ?? { label: item.state, cls: '' };
-  return <span className={cx('fc-cell', c.cls)}>{c.label}</span>;
-}
-
-function GradebookTab({ course }) {
-  const { t: translate } = useLanguage();
-  useLms();
-  const toast = useToast();
-  const [weights, setWeightsForm] = useState(() => getWeights(course.id));
-  const [error, setError] = useState(null);
-  const book = gradebook(course.id);
-  const total = (Number(weights.assignments) || 0) + (Number(weights.quizzes) || 0);
-  const saved = getWeights(course.id);
-  const changed = String(saved.assignments) !== String(weights.assignments) || String(saved.quizzes) !== String(weights.quizzes);
-  const comp = (row, key) => row.grade.components.find((c) => c.key === key)?.percent;
-
-  const saveWeights = (e) => {
-    e.preventDefault();
-    const err = setWeights(course.id, weights);
-    setError(err);
-    if (!err) toast.success('Weights saved', `Assignments ${weights.assignments}%, quizzes ${weights.quizzes}%`);
-  };
-
-  return (
-    <section className="fc-stack" aria-label={translate("Gradebook")}>
-      <form className="tc-card fc-weights" onSubmit={saveWeights} noValidate>
-        <div className="fc-weights__text">
-          <h3>{translate("Grade weights")}</h3>
-          <span className="fc-note">{translate("Used for the overall grade here and on the student grades page. Must add up to 100%.")}</span>
-        </div>
-        <label className="fc-weight">
-          <span>{translate("Assignments")}</span>
-          <span className="fc-weight__box">
-            <input className="input" type="number" min={0} max={100} step={1} value={weights.assignments} onChange={(e) => { setWeightsForm((w) => ({ ...w, assignments: e.target.value })); setError(null); }} aria-invalid={!!error} />
-            %
-          </span>
-        </label>
-        <label className="fc-weight">
-          <span>{translate("Quizzes")}</span>
-          <span className="fc-weight__box">
-            <input className="input" type="number" min={0} max={100} step={1} value={weights.quizzes} onChange={(e) => { setWeightsForm((w) => ({ ...w, quizzes: e.target.value })); setError(null); }} aria-invalid={!!error} />
-            %
-          </span>
-        </label>
-        <span className={cx('tc-tag', total === 100 ? 'tc-tag--blue' : 'tc-tag--red')} aria-live="polite">{translate("Total")} {total}%</span>
-        <button type="submit" className="btn btn--primary" disabled={!changed}><Save aria-hidden="true" />{translate("Save")}</button>
-        {error && <span className="field__error fc-weights__error" role="alert">{error}</span>}
-      </form>
-
-      <div className="tc-card tc-card--flush">
-        <div className="fc-gbhead">
-          <h3>{translate("Gradebook")}</h3>
-          <span className="fc-note">{book.rows.length} {translate("students ·")} {book.columns.length} {translate("items")}</span>
-          <span className="tc-grow" />
-          <button type="button" className="btn btn--secondary" onClick={() => downloadText(`${course.id}-gradebook.csv`, gradebookCsv(course.id))}>
-            <Download aria-hidden="true" />{translate("Download CSV")}
-          </button>
-        </div>
-        {book.rows.length === 0 ? (
-          <EmptyState compact icon={<Users size={22} />} title={translate("No students yet")} />
-        ) : (
-          <div className="fc-gbscroll" tabIndex={0} role="region" aria-label={translate("Gradebook table, scrolls sideways")}>
-            <table className="fc-gb">
-              <caption className="sr-only">{translate("Gradebook for")} {course.title}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="fc-gb__name">{translate("Student")}</th>
-                  {book.columns.map((c) => (
-                    <th key={`${c.kind}-${c.id}`} scope="col">
-                      <span className="fc-gb__col" title={c.title}>
-                        {c.kind === 'quiz' ? <FileQuestionMark aria-hidden="true" /> : <ClipboardList aria-hidden="true" />}
-                        <span className="fc-gb__title">{c.title}</span>
-                      </span>
-                      <span className="fc-gb__max">{c.kind === 'quiz' ? translate("Quiz") : translate("Task")} · /{c.max}</span>
-                    </th>
-                  ))}
-                  <th scope="col" className="fc-gb__sum">{translate("Assignments")}<span className="fc-gb__max">{book.weights.assignments}%</span></th>
-                  <th scope="col" className="fc-gb__sum">{translate("Quizzes")}<span className="fc-gb__max">{book.weights.quizzes}%</span></th>
-                  <th scope="col" className="fc-gb__sum">{translate("Overall")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {book.rows.map((r) => {
-                  const a = comp(r, 'assignments');
-                  const q = comp(r, 'quizzes');
-                  return (
-                    <tr key={r.studentId}>
-                      <th scope="row" className="fc-gb__name"><Link to={`/teacher/students/${r.studentId}`}>{r.name}</Link></th>
-                      {r.cells.map((cell, i) => (
-                        <td key={`${book.columns[i].kind}-${book.columns[i].id}`}><GradeCell item={cell} /></td>
-                      ))}
-                      <td className="fc-gb__sum">{a == null ? '—' : `${a}%`}</td>
-                      <td className="fc-gb__sum">{q == null ? '—' : `${q}%`}</td>
-                      <td className="fc-gb__sum">
-                        <b>{r.grade.percent == null ? '—' : `${r.grade.percent}%`}</b>
-                        {r.grade.provisional && <span className="fc-prov" title={translate("Some scores are missing or pending")}>{translate("Provisional")}</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="fc-note fc-gbfoot">{translate("Overall = weighted average of the graded parts. Marked Provisional while any score is missing or pending.")}</p>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Lesson discussions, teacher side (S9) ---------- */
 
 function DiscussionsTab({ course, enabled, onOpenSettings }) {
   const { language, t: translate } = useLanguage();

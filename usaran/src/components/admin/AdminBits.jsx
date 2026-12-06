@@ -3,7 +3,7 @@ import { Server, ShieldCheck } from 'lucide-react';
 
 import { Badge } from '../ui/Badge';
 import { Avatar } from '../ui/Misc';
-import { TODAY, formatNumber, relativeTime } from '../../lib/format';
+import { TODAY, formatNumber, relativeTime, shortAge } from '../../lib/format';
 
 /** "Administrator · …" line under admin page titles. */
 export function AdminMeta({ children }) {
@@ -57,12 +57,7 @@ export function ReviewBadge({ status }) {
 
 /** Compact age for pills: "35 min", "2 h", "3 d". */
 export function shortAgo(iso) {
-  const min = Math.max(0, Math.round((TODAY.getTime() - new Date(iso).getTime()) / 60000));
-  if (min < 1) return 'now';
-  if (min < 60) return `${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `${h} h`;
-  return `${Math.round(h / 24)} d`;
+  return shortAge(iso);
 }
 
 /** Labelled horizontal bars, each scaled against `max`. */
@@ -90,6 +85,7 @@ export function ShareBars({ items, max, dense }) {
 
 /** One row of the activity log. */
 export function EventRow({ event }) {
+  const { t: translate } = useLanguage();
   return (
     <div className="list-row" style={{ alignItems: 'flex-start' }}>
       {event.system ? (
@@ -98,7 +94,7 @@ export function EventRow({ event }) {
         <Avatar name={event.actor} size={34} />
       )}
       <div className="grow small">
-        <span className="strong" style={{ color: 'var(--navy-900)' }}>{event.actor}</span> {event.text}
+        <span className="strong" style={{ color: 'var(--navy-900)' }}>{event.system ? translate(event.actor) : event.actor}</span> {translate(event.text)}
       </div>
       <span className="xs muted nowrap">{relativeTime(event.time)}</span>
     </div>

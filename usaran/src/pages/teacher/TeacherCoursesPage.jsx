@@ -15,7 +15,7 @@ import { ButtonLink } from '../../components/ui/Button';
 import { EmptyState, Tabs, Thumb } from '../../components/ui/Misc';
 import { ConfirmDialog, Dropdown } from '../../components/ui/Overlay';
 import { CATEGORY_ICONS } from '../../lib/visual';
-import { formatNumber, TODAY } from '../../lib/format';
+import { formatNumber, TODAY, longDayLabel } from '../../lib/format';
 
 const dayMonth = (value, language) => new Date(value).toLocaleDateString(language === "en" ? "en-GB" : language, { day: "numeric", month: "short" });
 
@@ -26,7 +26,8 @@ export function TeacherCoursesPage() {
   const [params, setParams] = useSearchParams();
   const toast = useToast();
   const [list, setList] = useState(getTeacherCourses());
-  const [tab, setTab] = useState('all');
+  // Start on the published courses; a search from the top bar looks through all of them.
+  const [tab, setTab] = useState(params.get('q') ? 'all' : 'published');
   const [q, setQ] = useState(params.get('q') ?? '');
   const [level, setLevel] = useState('all');
   const [toDelete, setToDelete] = useState(null);
@@ -63,7 +64,7 @@ export function TeacherCoursesPage() {
     <div className="tc-page">
       <ShellTitle
         title={translate("My courses")}
-        meta={<><Users aria-hidden="true" /><b>{formatNumber(enrolled)} {translate("students")}</b><span className="tc-dot" aria-hidden="true" />{new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long" }).format(TODAY)}</>}
+        meta={<><Users aria-hidden="true" /><b>{formatNumber(enrolled)} {translate("students")}</b><span className="tc-dot" aria-hidden="true" />{longDayLabel(TODAY)}</>}
       />
 
       <section aria-label={translate("Filters")} className="tc-toolbar">
@@ -72,9 +73,9 @@ export function TeacherCoursesPage() {
           value={tab}
           onChange={setTab}
           items={[
-            { key: 'all', label: translate("All"), count: list.length, icon: <Layers /> },
             { key: 'published', label: translate("Published"), count: count('published'), icon: <Eye /> },
             { key: 'draft', label: translate("Draft"), count: count('draft'), icon: <FileText /> },
+            { key: 'all', label: translate("All"), count: list.length, icon: <Layers /> },
           ]}
         />
         <span className="tc-grow" />

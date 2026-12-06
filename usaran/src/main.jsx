@@ -1,3 +1,4 @@
+import './lib/intl-hy';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -31,6 +32,7 @@ import './styles/features/work.css';
 import './styles/features/teacher-grading.css';
 import './styles/features/teacher-quizzes.css';
 import './styles/features/teacher-courses.css';
+import './styles/features/messages.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

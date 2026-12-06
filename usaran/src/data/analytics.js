@@ -23,6 +23,18 @@ export const studentWeeklyTrend = [
   ['Sep 8', 260], ['Sep 15', 310], ['Sep 22', 280], ['Sep 29', 345], ['Oct 6', 290], ['Oct 13', 335],
 ].map(([label, value]) => ({ label: String(label), value: Number(value) }));
 
+/**
+ * Activity counted in actions instead of time: lessons finished, quizzes taken and
+ * tasks handed in. Illustrative: one action for roughly every 15 study minutes.
+ */
+export const minutesToActions = (min) => Math.round(min / 15);
+
+/** Actions per day this week (Mon..Sun). */
+export const studentWeeklyActions = studentWeeklyMinutes.map((p) => ({ label: p.label, value: minutesToActions(p.value) }));
+
+/** Actions per week over the last 12 weeks. */
+export const studentActionTrend = studentWeeklyTrend.map((p) => ({ label: p.label, value: minutesToActions(p.value) }));
+
 export const studentScoreTrend = [
   ['Jul', 84], ['Aug', 90], ['Sep', 86], ['Oct', 88],
 ].map(([label, value]) => ({ label: String(label), value: Number(value) }));

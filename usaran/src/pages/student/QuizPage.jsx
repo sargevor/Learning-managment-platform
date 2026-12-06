@@ -1,7 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { AlignLeft, ArrowLeft, Bookmark, Calendar, Check, ChevronLeft, ChevronRight, CircleCheck, CircleDot, Clock, Eye, Hash, ListChecks, Lock, Play, RotateCcw, Send, Star, Target, Timer, ToggleLeft, TriangleAlert, Type } from 'lucide-react';
+import { AlignLeft, ArrowLeft, Bookmark, Calendar, Check, ChevronRight, CircleCheck, CircleDot, Clock, Eye, Hash, Info, ListChecks, Lock, Play, RotateCcw, Send, Star, Target, Timer, ToggleLeft, TriangleAlert, Type, Undo2 } from 'lucide-react';
 import {
   DEMO_STUDENT_ID,
   QUESTION_KINDS,
@@ -74,6 +74,8 @@ function QuizRunner({ id }) {
   });
   const [phase, setPhase] = useState(initial?.phase ?? 'intro');
   const [current, setCurrent] = useState(initial?.current ?? 0);
+  /* How far the student has moved through the quiz. Questions before it can only be reopened if flagged. */
+  const [furthest, setFurthest] = useState(initial?.furthest ?? initial?.current ?? 0);
   const [answers, setAnswers] = useState(initial?.answers ?? {});
   const [flagged, setFlagged] = useState(() => new Set(initial?.flagged ?? []));
   const [order, setOrder] = useState(initial?.order);
@@ -106,8 +108,8 @@ function QuizRunner({ id }) {
   // Auto-save the draft for this tab.
   useEffect(() => {
     if (!running || submitted.current) return;
-    sessionSet(key, { answers, flagged: [...flagged], current, order, endsAt, startedAt, phase });
-  }, [running, key, answers, flagged, current, order, endsAt, startedAt, phase]);
+    sessionSet(key, { answers, flagged: [...flagged], current, furthest, order, endsAt, startedAt, phase });
+  }, [running, key, answers, flagged, current, furthest, order, endsAt, startedAt, phase]);
 
   // Clock tick while the quiz is running.
   useEffect(() => {
@@ -151,6 +153,28 @@ function QuizRunner({ id }) {
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const ss = String(secondsLeft % 60).padStart(2, '0');
   const attemptNo = Math.min(prev.length + 1, quiz.attemptsAllowed);
+  /* A question the student has moved past is closed for good unless it was flagged. */
+  const isLocked = (i) => i < furthest && !flagged.has(questions[i]?.id);
+  const revisiting = current < furthest;
+
+  /** Move on to the next question; the one being left is closed unless flagged. */
+  const goNext = () => {
+    const n = current + 1;
+    setCurrent(n);
+    setFurthest((f) => Math.max(f, n));
+  };
+
+  /** After the last question, every question has been passed: go to the review list. */
+  const toReview = () => {
+    setFurthest(total);
+    setPhase('review');
+  };
+
+  const openFlagged = (i) => {
+    if (isLocked(i)) return;
+    setCurrent(i);
+    setPhase('taking');
+  };
 
   function start() {
     if (blocked) return;
@@ -160,6 +184,7 @@ function QuizRunner({ id }) {
     setAnswers({});
     setFlagged(new Set());
     setCurrent(0);
+    setFurthest(0);
     setStartedAt(t);
     setEndsAt(t + quiz.timeLimitMin * 60000);
     setNow(t);
@@ -289,15 +314,15 @@ function QuizRunner({ id }) {
         {questions.map((x, i) => {
           const answered = isAnswered(x.id);
           const isCurrent = phase === 'taking' && i === current;
+          /* Only flagged questions can be reopened, and only once the student reached the end. */
+          const canOpen = !isCurrent && furthest >= total && !isLocked(i);
           return (
             <button
               key={x.id}
               type="button"
-              className={cx('sr-qdot', answered && 'is-answered', isCurrent && 'is-current')}
-              onClick={() => {
-                setPhase('taking');
-                setCurrent(i);
-              }}
+              className={cx('sr-qdot', answered && 'is-answered', isCurrent && 'is-current', !canOpen && !isCurrent && 'is-closed')}
+              disabled={!canOpen && !isCurrent}
+              onClick={() => openFlagged(i)}
               aria-label={`Question ${i + 1}${answered ? ', answered' : ''}${flagged.has(x.id) ? ', flagged' : ''}`}
               aria-current={isCurrent ? 'step' : undefined}
             >
@@ -425,15 +450,18 @@ function QuizRunner({ id }) {
             {input}
 
             <div className="sr-qfoot">
-              <Button variant="secondary" icon={<ChevronLeft />} disabled={current === 0} onClick={() => setCurrent((c) => c - 1)}>{translate("Previous")}</Button>
+              {revisiting ? (
+                <span className="fq-hint fq-flag-hint"><Bookmark aria-hidden="true" />{translate("Unflag this question to lock your answer.")}</span>
+              ) : (
+                <span className="fq-hint fq-flag-hint"><Info aria-hidden="true" />{translate("You can't go back. Flag a question to answer it again at the end.")}</span>
+              )}
               <div className="sr-qfoot__right">
-                {current < total - 1 ? (
-                  <>
-                    <Button variant="secondary" icon={<Send />} onClick={() => setPhase('review')}>{translate("Finish")}</Button>
-                    <Button variant="primary" iconRight={<ChevronRight />} onClick={() => setCurrent((c) => c + 1)}>{translate("Next")}</Button>
-                  </>
+                {revisiting ? (
+                  <Button variant="primary" icon={<Undo2 />} onClick={() => setPhase('review')}>{translate("Back to review")}</Button>
+                ) : current < total - 1 ? (
+                  <Button variant="primary" iconRight={<ChevronRight />} onClick={goNext}>{translate("Next")}</Button>
                 ) : (
-                  <Button variant="primary" icon={<Send />} onClick={() => setPhase('review')}>{translate("Finish")}</Button>
+                  <Button variant="primary" icon={<Send />} onClick={toReview}>{translate("Finish")}</Button>
                 )}
               </div>
             </div>
@@ -453,19 +481,19 @@ function QuizRunner({ id }) {
               {questions.map((x, i) => {
                 const g = answers[x.id] ?? [];
                 const answered = hasAnswer(g);
+                const locked = isLocked(i);
                 return (
                   <button
                     key={x.id}
                     type="button"
-                    className="sr-review__row"
-                    onClick={() => {
-                      setCurrent(i);
-                      setPhase('taking');
-                    }}
+                    className={cx('sr-review__row', locked && 'is-locked')}
+                    disabled={locked}
+                    title={locked ? translate("Only flagged questions can be changed") : undefined}
+                    onClick={() => openFlagged(i)}
                   >
                     <span className={cx('sr-num', answered ? 'sr-num--navy' : 'sr-num--red')}>{i + 1}</span>
                     <span className="sr-review__q">{x.text}</span>
-                    {flagged.has(x.id) && <Bookmark className="sr-review__flag" aria-label={translate("Flagged")} />}
+                    {flagged.has(x.id) ? <Bookmark className="sr-review__flag" aria-label={translate("Flagged")} /> : <Lock className="sr-review__lock" aria-label={translate("Locked")} />}
                     {!answered ? (
                       <span className="sr-chip sr-chip--red">{translate("Empty")}</span>
                     ) : isChoiceKind(x.kind) ? (
@@ -482,7 +510,10 @@ function QuizRunner({ id }) {
               })}
             </div>
             <div className="sr-qfoot">
-              <Button variant="secondary" icon={<ChevronLeft />} onClick={() => setPhase('taking')}>{translate("Questions")}</Button>
+              <span className="fq-hint fq-flag-hint">
+                <Bookmark aria-hidden="true" />
+                {flagged.size > 0 ? translate("Open a flagged question to change its answer.") : translate("No flagged questions.")}
+              </span>
               <Button variant="primary" icon={<Send />} onClick={() => setConfirm(true)}>{translate("Submit")}</Button>
             </div>
           </section>

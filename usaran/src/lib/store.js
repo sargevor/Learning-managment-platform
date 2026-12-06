@@ -23,6 +23,9 @@ const PERSISTENT = {
   manualGrades: {}, // T7: { [attemptId]: { [questionId]: points } }
   extensions: {}, // T8: { [assignmentId]: { [studentId]: 'YYYY-MM-DDTHH:mm' } }
   weights: {}, // T9: { [courseId]: { assignments, quizzes } }
+  customCategories: [], // course categories teachers added: [{ id, name }]
+  chatMessages: [], // Messages tab: [{ id, from, to, text, time }] sent in the browser (seed chats are in data/chats.js)
+  chatRead: {}, // Messages tab: { [`${readerId}:${peerId}`]: time the reader last opened that chat }
   teacherId: 't1', // the teacher signed in on the teacher pages
 };
 
@@ -38,6 +41,7 @@ const SESSION = {
   threads: [], // S5: [{ id, kind, itemId, studentId, about, messages: [{ id, from, text, time }] }]
   posts: [], // S9: [{ id, lessonId, courseId, authorId, text, time, replies: [...] }]
   weeklyGoalMin: 360, // S6
+  weeklyGoalTasks: 25, // weekly goal counted in finished tasks
   riskNotified: {}, // T10: { [reasonKey]: { title, text, to, time } }
   readNotifications: {}, // ids of dynamic notifications the user has opened
 };

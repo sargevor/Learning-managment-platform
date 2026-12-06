@@ -409,3 +409,10 @@ hr {
   width: 45%;
   height: 45%;
 }
+
+/* Narrow phones: stat cards need the full width for long Armenian/Russian labels. */
+@media (max-width: 480px) {
+  .grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

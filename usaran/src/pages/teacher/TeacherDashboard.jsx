@@ -1,32 +1,22 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BookOpen, Check, ChevronRight, CircleAlert, ClipboardList, FileQuestionMark, Plus, Presentation, Send,
-  SquareCheckBig, Star, Target, Users, Video,
+  ArrowRight, BookOpen, CircleAlert, ClipboardList, ListChecks, Presentation, SquareCheckBig,
+  Star, Target, Users, Video,
 } from 'lucide-react';
 
 import { shortTitle, getTeacherCourses } from '../../data/teacherView';
-import { recentActivity } from '../../data/analytics';
-import { coursePerformance, studentRecords, submissionRows, teacherCourseIds, useLms } from '../../lib/lms';
+import { coursePerformance, studentRecords, submissionRows, useLms } from '../../lib/lms';
 import { getCourse } from '../../data/courses';
 import { fullName, getUser } from '../../data/users';
 import { useDemoSession } from '../../context/DemoSession';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { StatCard } from '../../components/ui/StatCard';
 import { IconBox } from '../../components/ui/Visual';
-import { DemoFlag } from '../../components/ui/Misc';
 import { reasonSummary } from './TeacherStudentsPage';
 import { CATEGORY_ICONS, photoFor } from '../../lib/visual';
-import { average, cx, formatNumber, TODAY } from '../../lib/format';
+import { average, cx, formatNumber, TODAY, longDayLabel } from '../../lib/format';
 
-
-/** Short "ago" chip text: 40 min, 2 h, 1 d. */
-function ago(v) {
-  const min = Math.max(1, Math.round((TODAY.getTime() - new Date(v).getTime()) / 60000));
-  if (min < 60) return `${min} min`;
-  const h = Math.round(min / 60);
-  return h < 24 ? `${h} h` : `${Math.round(h / 24)} d`;
-}
 
 function initials(name) {
   const p = name.trim().split(/\s+/);
@@ -42,17 +32,6 @@ function Face({ name, size = 40, className }) {
     </span>
   );
 }
-
-const ACTIVITY_ICON = { submission: Send, quiz: FileQuestionMark, lesson: Check, enroll: Plus };
-
-/** English labels for the sample activity texts in data/analytics.ts (stored in Armenian there). */
-const ACTIVITY_WHAT = {
-  e1: 'Component Library',
-  e2: 'Lists and keys',
-  e3: 'pandas Fundamentals',
-  e5: 'Query Collection',
-  e6: 'React Core Concepts',
-};
 
 export function TeacherDashboard() {
   const { t: translate, language } = useLanguage();
@@ -76,13 +55,11 @@ export function TeacherDashboard() {
   const lead = [...perf].sort((a, b) => b.avgAssignment + b.avgQuiz - (a.avgAssignment + a.avgQuiz))[0];
   const lag = [...perf].sort((a, b) => a.completionRate - b.completionRate)[0];
   const atRisk = studentRecords().filter((s) => s.status === 'at-risk');
-  const mine = teacherCourseIds();
-  const activity = recentActivity.filter((e) => mine.includes(e.courseId));
 
   const create = [
     { label: 'New course', icon: BookOpen, to: '/teacher/courses/create' },
     { label: 'New task', icon: ClipboardList, to: '/teacher/assignments?new=1' },
-    { label: 'New quiz', icon: FileQuestionMark, to: '/teacher/quizzes/new/edit' },
+    { label: 'New quiz', icon: ListChecks, to: '/teacher/quizzes/new/edit' },
     { label: 'New lesson', icon: Video, to: `/teacher/courses/${getTeacherCourses()[0]?.id}/content` },
   ];
 
@@ -90,7 +67,7 @@ export function TeacherDashboard() {
     <div className="tc-page">
       <ShellTitle
         title={translate("Good morning, {name}", { name: teacher.firstName })}
-        meta={<><Presentation aria-hidden="true" /><b>{getTeacherCourses().length} {translate("courses")}</b><span className="tc-dot" aria-hidden="true" />{new Intl.DateTimeFormat(language, { weekday: "long", day: "numeric", month: "long" }).format(TODAY)}</>}
+        meta={<><Presentation aria-hidden="true" /><b>{getTeacherCourses().length} {translate("courses")}</b><span className="tc-dot" aria-hidden="true" />{longDayLabel(TODAY)}</>}
       />
 
       <section className="tc-hero-row">
@@ -140,7 +117,7 @@ export function TeacherDashboard() {
         <StatCard label={translate("Course rating")} value={rating.toFixed(1)} icon={<Star />} to="/teacher/reports" />
       </section>
 
-      <section className="tc-split">
+      <section className="tc-split tc-split--single">
         <div className="tc-split__main">
           <div className="tc-card">
             <div className="tc-card__head">
@@ -200,36 +177,6 @@ export function TeacherDashboard() {
           )}
         </div>
 
-        <div className="tc-card tc-feed">
-          <div className="tc-card__head">
-            <h2>{translate("Activity")}</h2>
-            <DemoFlag />
-            <Link to="/teacher/students" className="v-more">{translate("All")}<ChevronRight aria-hidden="true" /></Link>
-          </div>
-          <div className="tc-feed__list">
-            {!activity.length && <p className="tc-feed__empty">{translate("No recent activity in your courses.")}</p>}
-            {activity.map((e) => {
-              const Icon = ACTIVITY_ICON[e.kind];
-              const name = fullName(getUser(e.studentId));
-              const course = getCourse(e.courseId);
-              const score = e.kind === 'quiz' ? e.text.match(/(\d+)%/)?.[1] : undefined;
-              const what = e.kind === 'enroll' ? translate("Joined {course}", { course: course?.title ?? "" }) : ACTIVITY_WHAT[e.id] ?? course?.title ?? '';
-              return (
-                <Link key={e.id} to={`/teacher/students/${e.studentId}`} className="tc-feed__row">
-                  <span className="tc-feed__av">
-                    <Face name={name} size={44} className="tc-face--soft" />
-                    <span className="tc-feed__badge" aria-hidden="true"><Icon /></span>
-                  </span>
-                  <span className="tc-grow">
-                    <b className="tc-ellipsis">{name}</b>
-                    <span className="tc-ellipsis tc-sub">{what}</span>
-                  </span>
-                  <span className={cx('tc-tag', score && 'tc-tag--blue')}>{score ? `${score}%` : ago(e.time)}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
       </section>
     </div>
   );

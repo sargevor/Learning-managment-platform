@@ -7,7 +7,7 @@ import { fullName } from '../../data/users';
 import { useToast } from '../../context/ToastContext';
 import { StatusBadge } from '../ui/Badge';
 import { Avatar } from '../ui/Misc';
-import { cx, formatFileSize, percent, TODAY } from '../../lib/format';
+import { cx, formatFileSize, percent, TODAY, longDayLabel, shortDateTimeText, shortAge } from '../../lib/format';
 import { dueFor, getSubmissionById, publishGrade, returnForRevision, saveGradeDraft, threadFor, useLms } from '../../lib/lms';
 import { Conversation } from './Conversation';
 
@@ -27,30 +27,23 @@ export function courseShort(id) {
   return COURSE_SHORT[id] ?? getCourse(id)?.title ?? id;
 }
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const pad = (n) => String(n).padStart(2, '0');
 
 /** "18 Oct, 23:59" */
 export function shortDateTime(v) {
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return '—';
-  return `${d.getDate()} ${MON[d.getMonth()]}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return shortDateTimeText(d);
 }
 
 /** "Thursday, 15 October" for the demo's fixed today. */
 export function todayLabel() {
-  return `${DAY[TODAY.getDay()]}, ${TODAY.getDate()} ${MONTH[TODAY.getMonth()]}`;
+  return longDayLabel(TODAY);
 }
 
 /** Age chip text: "40 min", "4 h", "47 d". */
 export function ageShort(v) {
-  const min = Math.max(0, Math.round((TODAY.getTime() - new Date(v).getTime()) / 60000));
-  if (min < 60) return `${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `${h} h`;
-  return `${Math.round(h / 24)} d`;
+  return shortAge(v);
 }
 
 /** True when the student's last message in the assignment conversation has no reply yet (S5). */

@@ -191,4 +191,51 @@
 @media (max-width: 640px) {
   .fw-agenda__list li { grid-template-columns: 1fr; gap: 4px; }
   .fw-agenda__date { padding-top: 0; }
+
+  /* Phone month view: the grid fits the screen; each deadline is a small icon tile
+     (the full list is in "Upcoming" below and in the tile's title). */
+  .fw-cal__scroll { overflow: visible; }
+  .fw-cal__grid { min-width: 0; border-radius: 12px; }
+  .fw-cal__wd { padding: 6px 0; text-align: center; font-size: 10px; letter-spacing: 0; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+  .fw-cal__cell { min-height: 54px; padding: 3px; align-items: center; gap: 3px; }
+  .fw-cal__day { align-self: center; padding: 1px 6px; font-size: 12px; }
+  .fw-cal__grid:not(.fw-cal__grid--week) .fw-cal__items { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; }
+  .fw-cal__grid:not(.fw-cal__grid--week) .fw-cal-item { padding: 3px; border-radius: 6px; }
+  .fw-cal__grid:not(.fw-cal__grid--week) .fw-cal-item__top time,
+  .fw-cal__grid:not(.fw-cal__grid--week) .fw-cal-item__title,
+  .fw-cal__grid:not(.fw-cal__grid--week) .fw-cal-item > :not(.fw-cal-item__top) { display: none; }
+  .fw-cal__grid:not(.fw-cal__grid--week) .fw-cal__day { font-size: 11px; }
+
+  /* Phone week view: one day per row. */
+  .fw-cal__grid--week .fw-cal__row { grid-template-columns: 1fr; }
+  .fw-cal__grid--week .fw-cal__cell { min-height: 0; align-items: stretch; padding: 8px; }
+  .fw-cal__grid--week .fw-cal__cell + .fw-cal__cell { border-left: 0; border-top: 1px solid var(--border); }
+  .fw-cal__grid--week .fw-cal__day { align-self: flex-start; }
+  .fw-cal__tools { width: 100%; }
 }
+
+/* Phone: the grades table becomes one card per row. */
+@media (max-width: 640px) {
+  .fw-grades .sr-table { min-width: 0; padding: 0; }
+  .fw-grades .sr-table-wrap { overflow: visible; margin: 0; }
+  .fw-grades .sr-trow--head { display: none; }
+  .fw-grades .fw-trow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'item item' 'course date' 'score status' 'act act';
+    gap: 8px 12px;
+    padding: 14px 0;
+  }
+  .fw-grades .fw-trow > :nth-child(1) { grid-area: item; }
+  .fw-grades .fw-trow > :nth-child(2) { grid-area: course; }
+  .fw-grades .fw-trow > :nth-child(3) { grid-area: date; justify-self: end; font-size: 13px; color: var(--text-muted); }
+  .fw-grades .fw-trow > :nth-child(4) { grid-area: score; }
+  .fw-grades .fw-trow > :nth-child(5) { grid-area: status; justify-self: end; }
+  .fw-grades .fw-trow > :nth-child(6) { grid-area: act; justify-content: flex-start; }
+  .fw-grades .fw-trow > :nth-child(6):empty { display: none; }
+  .sr-toolbar { flex-wrap: wrap; }
+  .sr-toolbar .sr-search { flex: 1 1 100%; }
+}
+
+/* Course name keeps its room; the "Provisional" tag drops below it when space runs out. */
+.fw-bycourse .sr-bycourse__top { flex-wrap: wrap; row-gap: 4px; }
+.fw-bycourse .sr-bycourse__top > .sr-ellipsis { flex: 1 1 140px; min-width: 0; }

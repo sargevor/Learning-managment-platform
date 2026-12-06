@@ -35,7 +35,8 @@ export function AdminUsersPage() {
   const toast = useToast();
   const { users, updateUser, log } = useAdminData();
   const [params, setParams] = useSearchParams();
-  const [tab, setTab] = useState('all');
+  // Start on students; links that look for one person (?q=, ?user=) search everyone. "All" is the last tab.
+  const [tab, setTab] = useState(() => (params.get('q') || params.get('user') ? 'all' : 'student'));
   const [q, setQ] = useState(params.get('q') ?? '');
   const [status, setStatus] = useState('all');
   const [page, setPage] = useState(1);
@@ -158,11 +159,11 @@ export function AdminUsersPage() {
             setPage(1);
           }}
           items={[
-            { key: 'all', label: translate("All"), count: counts.all },
             { key: 'student', label: translate("Students"), count: counts.student },
             { key: 'teacher', label: translate("Teachers"), count: counts.teacher },
             { key: 'admin', label: translate("Admins"), count: counts.admin },
             { key: 'blocked', label: translate("Blocked"), count: counts.blocked },
+            { key: 'all', label: translate("All"), count: counts.all },
           ]}
         />
       </div>
@@ -402,7 +403,7 @@ function UserCard({ user, onClose, onChangeRole, onBlock, onUnblock }) {
               {user.activity.slice(0, 4).map((a) => (
                 <div key={a.text + a.time}>
                   <i aria-hidden="true" />
-                  <span>{a.text}</span>
+                  <span>{translate(a.text)}</span>
                   <span>{relativeTime(a.time, language)}</span>
                 </div>
               ))}
