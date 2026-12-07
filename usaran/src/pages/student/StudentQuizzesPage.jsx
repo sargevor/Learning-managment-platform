@@ -1,9 +1,9 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, CalendarX, CircleCheck, CircleX, Clock, Eye, FileCheck, Hourglass, Layers, ListChecks, Lock, Play, RotateCcw, Timer, Trophy } from 'lucide-react';
+import { Calendar, CircleCheck, CircleX, Clock, Eye, FileCheck, Hourglass, Layers, ListChecks, Lock, Play, RotateCcw, Timer, Trophy } from 'lucide-react';
 
-import { attemptsLeft, nowStamp, studentQuizzes, useLms } from '../../lib/lms';
+import { attemptsLeft, studentQuizzes, useLms } from '../../lib/lms';
 import { categoryName } from '../../data/courses';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { EmptyState, Tabs } from '../../components/ui/Misc';
@@ -74,12 +74,6 @@ export function StudentQuizzesPage() {
               icon: <Hourglass />,
             },
             {
-              key: 'closed',
-              label: translate("Closed"),
-              count: count('closed'),
-              icon: <CalendarX />,
-            },
-            {
               key: 'locked',
               label: translate("Locked"),
               count: count('locked'),
@@ -112,11 +106,10 @@ function QuizTile({ q }) {
   const done = bestPercent !== undefined;
   const pending = state === 'pending';
   const locked = state === 'locked';
-  const closed = nowStamp() > quiz.dueDate;
   const left = attemptsLeft(quiz);
-  const canRetake = tried && left > 0 && !closed;
+  const canRetake = tried && left > 0;
   const days = daysUntil(quiz.dueDate);
-  const urgent = !tried && !locked && !closed && days <= 2;
+  const urgent = !tried && !locked && days <= 2;
   const CatIcon = CATEGORY_ICONS[course?.category] ?? ListChecks;
   const quizUrl = `/student/quizzes/${quiz.id}`;
   const resultsUrl = `${quizUrl}/results`;
@@ -125,13 +118,13 @@ function QuizTile({ q }) {
   return (
     <article className="sr-qcard v-lift">
       <div className="sr-qcard__media">
-        {course?.image && <img src={course.image} alt="" className={cx((locked || (closed && !tried)) && 'is-locked')} />}
+        {course?.image && <img src={course.image} alt="" className={cx(locked && 'is-locked')} />}
         <span className="sr-qcard__cat">
           <CatIcon aria-hidden="true" />
           {translate(SHORT_CAT[course?.category] ?? categoryName(course?.category))}
         </span>
-        <span className={cx('sr-qcard__icon', locked || (closed && !tried) ? 'is-locked' : tried ? 'is-done' : 'is-open')} aria-hidden="true">
-          {locked ? <Lock /> : closed && !tried ? <CalendarX /> : pending ? <Hourglass /> : tried ? <FileCheck /> : <ListChecks />}
+        <span className={cx('sr-qcard__icon', locked ? 'is-locked' : tried ? 'is-done' : 'is-open')} aria-hidden="true">
+          {locked ? <Lock /> : pending ? <Hourglass /> : tried ? <FileCheck /> : <ListChecks />}
         </span>
         {done && (
           <Link to={resultsUrl} className="sr-qcard__ring" aria-label={`Best score ${bestPercent}%, see results`}>
@@ -166,25 +159,19 @@ function QuizTile({ q }) {
           </span>
         </div>
         <div className="sr-qcard__foot">
-          <span className={cx('sr-chip', 'sr-chip--lg', tried ? 'sr-chip--blue' : urgent || closed ? 'sr-chip--red' : '')}>
+          <span className={cx('sr-chip', 'sr-chip--lg', tried ? 'sr-chip--blue' : urgent ? 'sr-chip--red' : '')}>
             {tried ? <CircleCheck aria-hidden="true" /> : urgent ? <Clock aria-hidden="true" /> : <Calendar aria-hidden="true" />}
-            {tried ? formatShortDate(lastDate, language) : closed ? `Closed ${formatShortDate(quiz.dueDate, language)}` : `Due ${formatShortDate(quiz.dueDate, language)}`}
-            {!tried && !closed && <span className="sr-chip__sub">· {days < 0 ? translate("late") : `${days} d`}</span>}
+            {tried ? formatShortDate(lastDate, language) : `Due ${formatShortDate(quiz.dueDate, language)}`}
+            {!tried && <span className="sr-chip__sub">· {days < 0 ? translate("late") : `${days} d`}</span>}
           </span>
           {locked ? (
             <Button variant="secondary" disabled icon={<Lock />}>
               {translate("Locked")}
             </Button>
           ) : !tried ? (
-            closed ? (
-              <Button variant="secondary" disabled icon={<CalendarX />}>
-                {translate("Closed")}
-              </Button>
-            ) : (
-              <ButtonLink to={quizUrl} variant="primary" icon={<Play />}>
-                {translate("Start")}
-              </ButtonLink>
-            )
+            <ButtonLink to={quizUrl} variant="primary" icon={<Play />}>
+              {translate("Start")}
+            </ButtonLink>
           ) : canRetake ? (
             <span className="fq-tile-actions">
               <ButtonLink to={resultsUrl} variant="secondary" icon={<Eye />} iconOnly aria-label={translate("Results")} title={translate("Results")} />

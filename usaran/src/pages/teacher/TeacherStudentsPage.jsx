@@ -34,8 +34,7 @@ export function shortAgo(v) {
 /** Risk reasons are written to the student ("Your grade…"); reword them for the teacher. */
 export function teacherReason(text) {
   return text
-    .replace(/^Your grade in /, 'Grade in ')
-    .replace(/^You did not reach (.*) and have no attempts left\./, 'Did not reach $1 and has no attempts left.');
+    .replace(/^Your grade in /, 'Grade in ');
 }
 
 /** One-line summary of why a student is at risk, plus the full list for a tooltip. */
@@ -51,8 +50,8 @@ export function TeacherStudentsPage() {
   const toast = useToast();
   const [q, setQ] = useState('');
   const [course, setCourse] = useState('all');
-  // At-risk students first; "All" is the last filter.
-  const [status, setStatus] = useState('at-risk');
+  // At-risk students first when there are any; otherwise everyone.
+  const [status, setStatus] = useState(() => (computeRecords().some((r) => r.status === 'at-risk') ? 'at-risk' : 'all'));
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState(null);
 

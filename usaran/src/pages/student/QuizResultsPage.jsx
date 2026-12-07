@@ -11,7 +11,6 @@ import {
   getQuiz,
   isChoiceKind,
   isManualQuestion,
-  nowStamp,
   questionResult,
   useLms,
 } from '../../lib/lms';
@@ -100,7 +99,6 @@ export function QuizResultsPage() {
   const passed = !score.pending && p >= quiz.passPercent;
   const reveal = answersRevealed(quiz);
   const left = attemptsLeftFor(quiz);
-  const closed = nowStamp() > quiz.dueDate;
   const attemptNo = list.indexOf(attempt) + 1;
 
   const questions = orderedQuestions(quiz, attempt.order);
@@ -179,7 +177,7 @@ export function QuizResultsPage() {
               ))}
             </div>
             <div className="sr-hero__actions">
-              {left > 0 && !closed && (
+              {left > 0 && (
                 <Link to={`/student/quizzes/${quiz.id}`} className="sr-btn-white"><RotateCcw aria-hidden="true" />{translate("Retake")}</Link>
               )}
               <Link to="/student/quizzes" className="sr-btn-ghost"><ArrowLeft aria-hidden="true" />{translate("Back")}</Link>

@@ -40,8 +40,7 @@ const SESSION = {
   gradeDrafts: {}, // teacher drafts not yet published: { [submissionId]: { score, feedback } }
   threads: [], // S5: [{ id, kind, itemId, studentId, about, messages: [{ id, from, text, time }] }]
   posts: [], // S9: [{ id, lessonId, courseId, authorId, text, time, replies: [...] }]
-  weeklyGoalMin: 360, // S6
-  weeklyGoalTasks: 25, // weekly goal counted in finished tasks
+  weeklyGoalTasks: 25, // S6: weekly goal in activity points
   riskNotified: {}, // T10: { [reasonKey]: { title, text, to, time } }
   readNotifications: {}, // ids of dynamic notifications the user has opened
 };

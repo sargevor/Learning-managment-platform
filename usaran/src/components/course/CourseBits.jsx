@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, CalendarClock, ChartColumn, CheckCircle2, ClipboardList, FileText, HelpCircle, ListChecks, Lock, Paperclip, PlayCircle, Star, Timer, Users } from 'lucide-react';
 
 import { categoryName, difficultyLabel } from '../../data/courses';
+import { useCatalogBase } from '../../lib/catalogBase';
 import { fullName, getUser } from '../../data/users';
 import { cx, daysUntil, formatDate, formatNumber, relativeDue } from '../../lib/format';
 import { StatusBadge } from '../ui/Badge';
@@ -50,8 +51,9 @@ export function CourseCard({ course, to, progress }) {
   const [img, setImg] = useState(course.image || categoryImage(course.category));
   useEffect(() => setImg(course.image || categoryImage(course.category)), [course.image, course.category]);
   const fallback = categoryImage(course.category);
+  const base = useCatalogBase();
   return (
-    <Link to={to ?? `/courses/${course.id}`} className="cat-card v-lift">
+    <Link to={to ?? `${base}/${course.id}`} className="cat-card v-lift">
       <div className="cat-card__media">
         <img src={img} alt="" loading="lazy" onError={() => img !== fallback && setImg(fallback)} />
         <span className="cat-card__cat">

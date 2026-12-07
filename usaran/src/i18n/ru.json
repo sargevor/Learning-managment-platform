@@ -1415,5 +1415,15 @@
   "You:": "Вы:",
   "You: ": "Вы: ",
   "{count} contacts from your courses": "Контактов из ваших курсов: {count}",
-  "{count} unread": "Непрочитанных: {count}"
+  "{count} unread": "Непрочитанных: {count}",
+  "points this week": "баллов за неделю",
+  "Total points": "Всего баллов",
+  "activity points": "баллов активности",
+  "Activity points per day this week": "Баллы активности по дням за эту неделю",
+  "Lower weekly goal by one point": "Уменьшить цель на неделю на один балл",
+  "Raise weekly goal by one point": "Увеличить цель на неделю на один балл",
+  "Lesson 1 · quiz 2 · assignment 3": "Урок 1 · тест 2 · задание 3",
+  "Students whose course grade is below this are marked at risk": "Студенты с оценкой ниже этого порога отмечаются как группа риска",
+  "Use a whole number from 1 to 100": "Введите целое число от 1 до 100",
+  "Pass mark: {value}%": "Проходной балл: {value}%"
 }

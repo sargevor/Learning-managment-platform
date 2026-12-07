@@ -1,6 +1,7 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useCatalogBase } from '../../lib/catalogBase';
 import { ArrowLeft, Award, BookOpen, ChartColumn, Check, ChevronDown, ChevronsUpDown, CirclePlay, ClipboardList, Clock, FileText, Globe, GraduationCap, Layers, ListChecks, Lock, Paperclip, Play, Plus, Presentation, RotateCcw, Star, Users, Video } from 'lucide-react';
 import { difficultyLabel, getCourse, lessonCount, publishedCourses } from '../../data/courses';
 import { assignments } from '../../data/assignments';
@@ -34,6 +35,7 @@ export function CourseDetailsPage() {
 
 function CourseDetails({ id }) {
   const { language, t: translate } = useLanguage();
+  const base = useCatalogBase();
   useLms();
   const course = getCourse(id);
   const toast = useToast();
@@ -51,7 +53,7 @@ function CourseDetails({ id }) {
             <EmptyState
               icon={<BookOpen size={26} />}
               title={translate("Course not found")}
-              action={<ButtonLink to="/courses" variant="primary" icon={<ArrowLeft />}>{translate("Courses")}</ButtonLink>}
+              action={<ButtonLink to={base} variant="primary" icon={<ArrowLeft />}>{translate("Courses")}</ButtonLink>}
             />
           </div>
         </div>
@@ -109,11 +111,11 @@ function CourseDetails({ id }) {
             <div className="cat-hero-card__scrim" aria-hidden="true" />
             <div className="cat-hero-card__inner">
               <div className="cat-hero-card__top">
-                <Link to="/courses" className="cat-glass-chip cat-glass-chip--link">
+                <Link to={base} className="cat-glass-chip cat-glass-chip--link">
                   <ArrowLeft aria-hidden="true" />
                   {translate("Courses")}
                 </Link>
-                <Link to={`/courses?category=${course.category}`} className="cat-white-chip">
+                <Link to={`${base}?category=${course.category}`} className="cat-white-chip">
                   <CatIcon aria-hidden="true" />
                   {translate(CATEGORY_SHORT[course.category])}
                 </Link>
@@ -260,7 +262,7 @@ function CourseDetails({ id }) {
               <h2 className="cat-h2">{translate("Related")}</h2>
               <div className="cat-related__grid">
                 {related.map((r) => (
-                  <Link key={r.id} to={`/courses/${r.id}`} className="cat-mini v-lift">
+                  <Link key={r.id} to={`${base}/${r.id}`} className="cat-mini v-lift">
                     <img src={r.image || categoryImage(r.category)} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = categoryImage(r.category); }} />
                     <span className="cat-mini__text">
                       <b>{r.title}</b>

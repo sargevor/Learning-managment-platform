@@ -3,37 +3,33 @@ import { WEEKDAYS_SHORT } from '../lib/format';
 /* ---------- Demo student activity ---------- */
 
 /**
- * Minutes the demo student studied this week (Mon–Sun), per course. A teacher
- * only sees the minutes spent in their own courses.
+ * Activity is measured in points, never in time spent:
+ * a finished lesson is 1 point, a quiz attempt 2 points, a handed-in assignment 3 points.
+ * (Video lengths and quiz time limits are still shown in minutes: those describe content, not activity.)
  */
-export const studentCourseMinutes = {
-  react: [25, 40, 15, 50, 30, 10, 0],
-  ux: [10, 25, 0, 30, 15, 15, 0],
-  ml: [10, 15, 15, 15, 15, 0, 0],
-};
-
-/** All courses together: 45, 80, 30, 95, 60, 25, 0. */
-export const studentWeeklyMinutes = WEEKDAYS_SHORT.map((label, i) => ({
-  label,
-  value: Object.values(studentCourseMinutes).reduce((n, days) => n + days[i], 0),
-}));
-
-export const studentWeeklyTrend = [
-  ['Jul 28', 180], ['Aug 4', 240], ['Aug 11', 210], ['Aug 18', 300], ['Aug 25', 150], ['Sep 1', 120],
-  ['Sep 8', 260], ['Sep 15', 310], ['Sep 22', 280], ['Sep 29', 345], ['Oct 6', 290], ['Oct 13', 335],
-].map(([label, value]) => ({ label: String(label), value: Number(value) }));
+export const ACTIVITY_POINTS = { lesson: 1, quiz: 2, assignment: 3 };
 
 /**
- * Activity counted in actions instead of time: lessons finished, quizzes taken and
- * tasks handed in. Illustrative: one action for roughly every 15 study minutes.
+ * Points the demo student earned this week (Mon–Sun), per course. A teacher
+ * only sees the points earned in their own courses.
  */
-export const minutesToActions = (min) => Math.round(min / 15);
+export const studentCoursePoints = {
+  react: [2, 3, 1, 3, 2, 1, 0],
+  ux: [1, 2, 0, 2, 1, 1, 0],
+  ml: [1, 1, 1, 1, 1, 0, 0],
+};
 
-/** Actions per day this week (Mon..Sun). */
-export const studentWeeklyActions = studentWeeklyMinutes.map((p) => ({ label: p.label, value: minutesToActions(p.value) }));
+/** Points per day this week (Mon–Sun), all courses together: 4, 6, 2, 6, 4, 2, 0. */
+export const studentWeeklyPoints = WEEKDAYS_SHORT.map((label, i) => ({
+  label,
+  value: Object.values(studentCoursePoints).reduce((n, days) => n + days[i], 0),
+}));
 
-/** Actions per week over the last 12 weeks. */
-export const studentActionTrend = studentWeeklyTrend.map((p) => ({ label: p.label, value: minutesToActions(p.value) }));
+/** Points per week over the last 12 weeks; the last week is this week (24). */
+export const studentPointsTrend = [
+  ['Jul 28', 12], ['Aug 4', 16], ['Aug 11', 14], ['Aug 18', 20], ['Aug 25', 10], ['Sep 1', 8],
+  ['Sep 8', 17], ['Sep 15', 21], ['Sep 22', 19], ['Sep 29', 23], ['Oct 6', 19], ['Oct 13', 24],
+].map(([label, value]) => ({ label: String(label), value: Number(value) }));
 
 export const studentScoreTrend = [
   ['Jul', 84], ['Aug', 90], ['Sep', 86], ['Oct', 88],
@@ -84,7 +80,7 @@ function buildRecords() {
     quizAvg: 87,
     lastActive: '2026-10-15T09:40',
     status: 'active',
-    weeklyMinutes: [45, 80, 30, 95, 60, 25, 0],
+    weeklyPoints: [4, 6, 2, 6, 4, 2, 0],
   };
   const list = [fixed];
   for (let i = 2; i <= 14; i++) {
@@ -95,7 +91,7 @@ function buildRecords() {
     const total = 2 + nCourses * 2;
     const done = Math.min(total, Math.round(total * (progress / 100) + rand()));
     const daysAgo = Math.floor(rand() * 20);
-    const status = daysAgo > 12 ? 'inactive' : avgScore < 68 || progress < 20 ? 'at-risk' : 'active';
+    const status = daysAgo > 12 ? 'inactive' : avgScore < 50 ? 'at-risk' : 'active';
     const last = new Date('2026-10-15T12:00');
     last.setDate(last.getDate() - daysAgo);
     last.setHours(8 + Math.floor(rand() * 13));
@@ -109,7 +105,7 @@ function buildRecords() {
       quizAvg: Math.round(55 + rand() * 42),
       lastActive: last.toISOString().slice(0, 16),
       status,
-      weeklyMinutes: Array.from({ length: 7 }, () => (status === 'inactive' ? Math.round(rand() * 10) : Math.round(rand() * 110))),
+      weeklyPoints: Array.from({ length: 7 }, () => (status === 'inactive' ? Math.round(rand() * 0.6) : Math.round(rand() * 7))),
     });
   }
   // Most class students also take courses with other teachers. A separate

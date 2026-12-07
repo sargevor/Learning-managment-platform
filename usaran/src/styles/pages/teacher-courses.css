@@ -2293,3 +2293,16 @@
   .tc-tabs-wrap .tabs { flex-wrap: nowrap; overflow-x: auto; border-radius: var(--r-full); }
   .tc-tabs-wrap .tabs__tab { flex: none; }
 }
+
+/* Pass mark field in the course Settings tab */
+.tc-passmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.tc-passmark .tc-input {
+  width: 76px;
+  text-align: right;
+}

@@ -36,9 +36,9 @@ export function TeacherStudentDetailPage() {
   const name = fullName(user);
   const subs = submissionRows().filter((r) => r.student.id === user.id);
   const quizzes = teacherQuizList().filter((q) => q.status === 'published' && record.courseIds.includes(q.courseId));
-  const totalMin = record.weeklyMinutes.reduce((a, b) => a + b, 0);
-  const maxMin = Math.max(1, ...record.weeklyMinutes);
-  const peak = record.weeklyMinutes.indexOf(maxMin);
+  const weekPoints = record.weeklyPoints.reduce((a, b) => a + b, 0);
+  const maxPoints = Math.max(1, ...record.weeklyPoints);
+  const peak = record.weeklyPoints.indexOf(maxPoints);
   const joined = new Date(user.joinedAt);
   const StatusMark = record.status === 'active' ? Check : record.status === 'at-risk' ? CircleAlert : Minus;
   const statusLabel = record.status === 'active' ? 'Active' : record.status === 'at-risk' ? 'At risk' : 'Inactive';
@@ -107,14 +107,14 @@ export function TeacherStudentDetailPage() {
         <div className="tp-week">
           <div className="tp-week__head">
             <span>{translate("This week")}</span>
-            <b>{Math.round((totalMin / 60) * 10) / 10}<small> {translate("h")}</small></b>
+            <b title={translate("Lesson 1 · quiz 2 · assignment 3")}>{weekPoints}<small> {translate("pts")}</small></b>
           </div>
-          <div className="tp-week__bars" role="img" aria-label={`Minutes per day: ${record.weeklyMinutes.join(', ')}`}>
-            {record.weeklyMinutes.map((m, i) => (
+          <div className="tp-week__bars" role="img" aria-label={`Activity points per day: ${record.weeklyPoints.join(', ')}`}>
+            {record.weeklyPoints.map((m, i) => (
               <div key={i} className="tp-week__day">
                 <div
                   className={cx('tp-week__bar', i === peak && m > 0 && 'tp-week__bar--peak', m === 0 && 'tp-week__bar--zero')}
-                  style={{ height: `${Math.max(6, Math.round((m / maxMin) * 100))}%` }}
+                  style={{ height: `${Math.max(6, Math.round((m / maxPoints) * 100))}%` }}
                 />
                 <span>{DAY_LETTERS[i]}</span>
               </div>

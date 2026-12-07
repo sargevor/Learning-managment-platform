@@ -161,7 +161,7 @@ export function CourseContentPage() {
         </Link>
         <span className="tc-grow" />
         {dirty && <span className="tc-tag tc-tag--grey">{translate("Unsaved")}</span>}
-        <ButtonLink to={`/courses/${course.id}`} variant="secondary" icon={<Eye />}>{translate("Preview")}</ButtonLink>
+        <ButtonLink to={`/teacher/catalog/${course.id}`} variant="secondary" icon={<Eye />}>{translate("Preview")}</ButtonLink>
         <Button variant="primary" icon={<Save />} disabled={!dirty} onClick={() => { setDirty(false); toast.success('Structure saved', 'Demo: kept only on this page.'); }}>{translate("Save")}</Button>
       </div>
 

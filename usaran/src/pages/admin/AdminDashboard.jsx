@@ -159,7 +159,7 @@ export function AdminDashboard() {
         <Card title={translate("Top courses")} subtitle={translate("By number of students")} actions={<ButtonLink to="/admin/reports" variant="ghost" size="sm">{translate("Report")}</ButtonLink>} padded={false}>
           <div className="list">
             {topCourses.map(({ course, completion }, i) => (
-              <Link key={course.id} to={`/courses/${course.id}`} className="list-row">
+              <Link key={course.id} to={`/admin/catalog/${course.id}`} className="list-row">
                 <span className={i === 0 ? 'adm-rank adm-rank--top' : 'adm-rank'}>{i + 1}</span>
                 <div className="grow">
                   <div className="list-row__title">{course.title}</div>

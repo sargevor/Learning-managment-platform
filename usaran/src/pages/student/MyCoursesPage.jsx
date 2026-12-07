@@ -6,7 +6,7 @@ import { BookOpen, Check, CircleCheck, Clock, Flame, Layers, Play, RotateCcw, Sl
 import { enrolledCourses, isLessonComplete, useLms } from '../../lib/lms';
 import { allLessons, categoryName } from '../../data/courses';
 import { fullName, getUser } from '../../data/users';
-import { studentWeeklyMinutes } from '../../data/analytics';
+import { studentWeeklyPoints } from '../../data/analytics';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { ButtonLink } from '../../components/ui/Button';
 import { Avatar, EmptyState, Tabs } from '../../components/ui/Misc';
@@ -55,7 +55,7 @@ export function MyCoursesPage() {
 
   const todayIndex = (TODAY.getDay() + 6) % 7;
   let streak = 0;
-  for (let i = todayIndex; i >= 0 && studentWeeklyMinutes[i]?.value > 0; i--) streak++;
+  for (let i = todayIndex; i >= 0 && studentWeeklyPoints[i]?.value > 0; i--) streak++;
 
   return (
     <>
@@ -108,7 +108,7 @@ export function MyCoursesPage() {
                   {translate("Clear")}
                 </button>
               ) : (
-                <ButtonLink to="/courses" icon={<BookOpen />}>{translate("Catalog")}</ButtonLink>
+                <ButtonLink to="/student/catalog" icon={<BookOpen />}>{translate("Catalog")}</ButtonLink>
               )
             }
           />

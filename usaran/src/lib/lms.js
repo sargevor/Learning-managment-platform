@@ -16,7 +16,7 @@ import { allLessons, courses, findLesson, getCourse } from '../data/courses';
 import { assignments as seedAssignments, submissions as seedSubmissions } from '../data/assignments';
 import { quizzes as seedQuizzes, quizAttempts as seedAttempts } from '../data/quizzes';
 import { studentEnrollments } from '../data/enrollments';
-import { studentCourseMinutes, studentRecords as seedRecords } from '../data/analytics';
+import { studentCoursePoints, studentRecords as seedRecords } from '../data/analytics';
 import { DEMO_STUDENT_ID, DEMO_TEACHER_ID, fullName, getUser, teachers } from '../data/users';
 
 export { DEMO_STUDENT_ID, DEMO_TEACHER_ID };
@@ -590,12 +590,11 @@ export function bestAttempt(quizId, studentId = DEMO_STUDENT_ID) {
   return list[list.length - 1];
 }
 
-/** 'available' | 'passed' | 'failed' | 'pending' | 'locked' | 'closed' */
+/** 'available' | 'passed' | 'failed' | 'pending' | 'locked'. A past deadline does not close a quiz: it can still be taken late. */
 export function quizState(quiz, studentId = DEMO_STUDENT_ID) {
   const best = bestAttempt(quiz.id, studentId);
   if (best && !best.pending) return best.percent >= quiz.passPercent ? 'passed' : 'failed';
   if (best?.pending) return 'pending';
-  if (isPast(quiz.dueDate)) return 'closed';
   const e = enrolledCourse(quiz.courseId, studentId);
   if (e && e.done === 0) return 'locked';
   return 'available';
@@ -835,7 +834,9 @@ export function remainingSteps(courseId) {
    Course settings, announcements, discussions (T5, T6, S9)
    ====================================================================== */
 
-const DEFAULT_SETTINGS = { discussions: true, certificate: true, enroll: true };
+/** passMark: the course grade (%) a student needs; below it the student is marked at risk. */
+export const DEFAULT_PASS_MARK = 50;
+const DEFAULT_SETTINGS = { discussions: true, certificate: true, enroll: true, passMark: DEFAULT_PASS_MARK };
 
 export function courseSettings(courseId) {
   return { ...DEFAULT_SETTINGS, ...(S().courseSettings[courseId] ?? {}) };
@@ -1087,8 +1088,9 @@ export function downloadText(filename, text, type = 'text/csv') {
    ====================================================================== */
 
 /**
- * Why a student is at risk, in the given courses. Same rules for the teacher
- * list and the student's notifications.
+ * Why a student is at risk, in the given courses. The only rule: the course
+ * grade is below the pass mark the teacher set for that course (Settings tab,
+ * 50% by default). Same rule for the teacher list and the student's notifications.
  * [{ key, text, courseId, to }]
  */
 export function riskReasons(studentId = DEMO_STUDENT_ID, courseIds = studentCourseIds(studentId)) {
@@ -1096,17 +1098,9 @@ export function riskReasons(studentId = DEMO_STUDENT_ID, courseIds = studentCour
   for (const cid of courseIds) {
     const course = getCourse(cid);
     if (!course) continue;
-    for (const a of seedAssignments.filter((x) => x.courseId === cid)) {
-      const st = assignmentStatus(a, studentId);
-      if (st === 'overdue') out.push({ key: `overdue:${a.id}`, courseId: cid, text: `“${a.title}” is past its deadline and has not been handed in.`, to: `/student/assignments/${a.id}` });
-    }
-    for (const q of allQuizzes().filter((x) => x.courseId === cid && x.status === 'published')) {
-      if (quizState(q, studentId) === 'failed' && attemptsLeft(q, studentId) === 0) {
-        out.push({ key: `quiz:${q.id}`, courseId: cid, text: `You did not reach the pass mark in “${q.title}” and have no attempts left.`, to: `/student/quizzes/${q.id}/results` });
-      }
-    }
+    const mark = courseSettings(cid).passMark;
     const g = courseGrade(cid, studentId);
-    if (g.percent !== null && g.percent < 65) out.push({ key: `grade:${cid}`, courseId: cid, text: `Your grade in ${course.title} is ${g.percent}%, below 65%.`, to: '/student/grades' });
+    if (g.percent !== null && g.percent < mark) out.push({ key: `grade:${cid}:${mark}`, courseId: cid, text: `Your grade in ${course.title} is ${g.percent}%, below the ${mark}% pass mark.`, to: '/student/grades' });
   }
   return out;
 }
@@ -1135,10 +1129,10 @@ export function lastActiveIn(studentId, courseIds) {
     .pop();
 }
 
-/** Minutes per day this week (Mon–Sun) spent in the given courses only. */
-export function weeklyMinutesIn(studentId, courseIds) {
+/** Activity points per day this week (Mon–Sun) earned in the given courses only. */
+export function weeklyPointsIn(studentId, courseIds) {
   if (studentId === DEMO_STUDENT_ID) {
-    return [0, 1, 2, 3, 4, 5, 6].map((i) => courseIds.reduce((n, cid) => n + (studentCourseMinutes[cid]?.[i] ?? 0), 0));
+    return [0, 1, 2, 3, 4, 5, 6].map((i) => courseIds.reduce((n, cid) => n + (studentCoursePoints[cid]?.[i] ?? 0), 0));
   }
   const seed = seedRecords.find((r) => r.userId === studentId);
   if (!seed) return [0, 0, 0, 0, 0, 0, 0];
@@ -1148,12 +1142,12 @@ export function weeklyMinutesIn(studentId, courseIds) {
   const weight = (cid) => 1 + (hash(studentId + ':' + cid) % 3);
   const total = all.reduce((n, cid) => n + weight(cid), 0) || 1;
   const share = courseIds.filter((cid) => all.includes(cid)).reduce((n, cid) => n + weight(cid), 0) / total;
-  return seed.weeklyMinutes.map((m) => Math.round(m * share));
+  return seed.weeklyPoints.map((m) => Math.round(m * share));
 }
 
 /**
  * Teacher-side summary of one student, limited to the signed-in teacher's
- * published courses: progress, grades, activity and study time come from those
+ * published courses: progress, grades and activity points come from those
  * courses only. Undefined when the student takes none of them.
  */
 export function studentRecord(studentId, teacherId = currentTeacherId()) {
@@ -1174,7 +1168,7 @@ export function studentRecord(studentId, teacherId = currentTeacherId()) {
   const lastActive = lastActiveIn(studentId, courseIds);
   const idleDays = Math.floor((nowDate().getTime() - new Date(lastActive).getTime()) / 86400000);
   const progress = percent(done, total);
-  const status = idleDays > 12 ? 'inactive' : reasons.length || progress < 20 ? 'at-risk' : 'active';
+  const status = idleDays > 12 ? 'inactive' : reasons.length ? 'at-risk' : 'active';
   return {
     userId: studentId,
     courseIds,
@@ -1184,9 +1178,9 @@ export function studentRecord(studentId, teacherId = currentTeacherId()) {
     assignmentsTotal: tasks.length,
     quizAvg: quizzesTaken.length ? Math.round(quizzesTaken.reduce((n, i) => n + i.percent, 0) / quizzesTaken.length) : 0,
     lastActive,
-    weeklyMinutes: weeklyMinutesIn(studentId, courseIds),
+    weeklyPoints: weeklyPointsIn(studentId, courseIds),
     status,
-    reasons: progress < 20 && !reasons.length ? [{ key: 'progress', text: `Only ${progress}% of lessons completed.` }] : reasons,
+    reasons,
   };
 }
 
@@ -1272,14 +1266,6 @@ export function searchLessons(query, studentId = DEMO_STUDENT_ID, limit = 8) {
    Weekly goal (S6) and notifications (T10)
    ====================================================================== */
 
-export function weeklyGoalMin() {
-  return S().weeklyGoalMin;
-}
-
-export function setWeeklyGoalMin(min) {
-  update('weeklyGoalMin', () => Math.max(30, Math.min(40 * 60, Math.round(min))));
-}
-
 /* ======================================================================
    Course categories added by teachers
    ====================================================================== */
@@ -1303,7 +1289,7 @@ export function addCourseCategory(name, builtIn) {
   return { category };
 }
 
-/** Weekly goal counted in finished tasks (lessons, quizzes, assignments). */
+/** Weekly goal in activity points (lesson 1, quiz attempt 2, assignment 3). */
 export function weeklyGoalTasks() {
   return S().weeklyGoalTasks;
 }

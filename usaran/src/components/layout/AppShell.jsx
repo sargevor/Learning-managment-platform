@@ -65,7 +65,7 @@ function useNav(role) {
         { to: '/admin/courses', label: 'Approval', icon: BookCheck, badge: courseQueue },
         { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
         messages,
-        { to: '/courses', label: 'Catalog', icon: LibraryBig },
+        { to: '/admin/catalog', label: 'Catalog', icon: LibraryBig },
       ];
     }
     if (role === 'student') {
@@ -82,7 +82,7 @@ function useNav(role) {
         messages,
         { to: '/student/grades', label: 'Grades', icon: GraduationCap },
         { to: '/student/progress', label: 'Progress', icon: TrendingUp },
-        { to: '/courses', label: 'Catalog', icon: LibraryBig },
+        { to: '/student/catalog', label: 'Catalog', icon: LibraryBig },
       ];
     }
     const pending = pendingSubmissionCount() + unansweredThreads().length;

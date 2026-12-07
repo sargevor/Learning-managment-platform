@@ -1,5 +1,5 @@
 import { useLanguage } from '../../i18n/LanguageProvider';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, Award, BookOpen, ChartColumn, Check, ChevronRight, CircleCheck, ClipboardList, Clock, Ellipsis, Eye,
@@ -110,7 +110,8 @@ export function TeacherCourseDetailPage() {
   const [status, setStatus] = useState(course?.status ?? 'draft');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmPublish, setConfirmPublish] = useState(false);
-  const [studentFilter, setStudentFilter] = useState('at-risk');
+  // Open on at-risk students when there are any, otherwise on everyone.
+  const [studentFilter, setStudentFilter] = useState(() => (course && studentsInCourse(course.id).some((r) => r.status === 'at-risk') ? 'at-risk' : 'all'));
 
   if (!course || course.teacherId !== currentTeacherId()) {
     return <div className="tc-card"><EmptyState title={translate("Course not found")} action={<ButtonLink to="/teacher/courses">{translate("My courses")}</ButtonLink>} /></div>;
@@ -179,7 +180,7 @@ export function TeacherCourseDetailPage() {
             >
               {(close) => (
                 <>
-                  {live && <Link className="dropdown__item" to={`/courses/${course.id}`} onClick={close}><Eye />{translate("Preview")}</Link>}
+                  {live && <Link className="dropdown__item" to={`/teacher/catalog/${course.id}`} onClick={close}><Eye />{translate("Preview")}</Link>}
                   <button type="button" className="dropdown__item" onClick={() => { setConfirmPublish(true); close(); }}>
                     {live ? <EyeOff /> : <Send />}
                     {live ? translate("Unpublish") : translate("Publish")}
@@ -429,6 +430,7 @@ export function TeacherCourseDetailPage() {
                   <Switch id={sid} checked={on} onChange={change} />
                 </div>
               ))}
+              <PassMarkRow courseId={course.id} value={settings.passMark} />
             </div>
             <p className="fc-note fc-note--foot"><Save aria-hidden="true" />{translate("Changes are saved in this browser right away.")}</p>
           </div>
@@ -467,6 +469,52 @@ export function TeacherCourseDetailPage() {
         text={`${course.title} will be permanently deleted.`}
         confirmLabel={translate("Delete")}
       />
+    </div>
+  );
+}
+
+/** The course grade a student needs. Below it the student is marked at risk. */
+function PassMarkRow({ courseId, value }) {
+  const { t: translate } = useLanguage();
+  const toast = useToast();
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+  const n = Number(draft);
+  const valid = draft !== '' && Number.isInteger(n) && n >= 1 && n <= 100;
+  const commit = () => {
+    if (!valid) {
+      setDraft(String(value));
+      toast.warning(translate("Use a whole number from 1 to 100"));
+      return;
+    }
+    if (n === value) return;
+    setCourseSettings(courseId, { passMark: n });
+    toast.success(translate("Pass mark: {value}%", { value: n }));
+  };
+  return (
+    <div className="tc-switchrow">
+      <IconBox icon={<Target />} size="sm" />
+      <span className="tc-grow fc-switchtext">
+        <label id="st-pass" htmlFor="st-pass-input">{translate("Pass mark")}</label>
+        <span className="fc-note">{translate("Students whose course grade is below this are marked at risk")}</span>
+      </span>
+      <span className="tc-passmark">
+        <input
+          id="st-pass-input"
+          className="input tc-input"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={100}
+          step={1}
+          value={draft}
+          aria-invalid={!valid || undefined}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+        <span aria-hidden="true">%</span>
+      </span>
     </div>
   );
 }

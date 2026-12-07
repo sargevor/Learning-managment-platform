@@ -7,7 +7,7 @@ import {
 } from '../../lib/lms';
 import { allLessons, categoryName } from '../../data/courses';
 import { getStudentAssignments, getStudentQuizzes } from '../../data/studentView';
-import { studentWeeklyActions } from '../../data/analytics';
+import { studentWeeklyPoints } from '../../data/analytics';
 import { useDemoSession } from '../../context/DemoSession';
 import { ShellTitle } from '../../components/layout/AppShell';
 import { StatCard } from '../../components/ui/StatCard';
@@ -19,7 +19,7 @@ import { LESSON_ICONS } from '../../components/course/CourseBits';
 import { cx, daysUntil, TODAY, longDayLabel } from '../../lib/format';
 import { CATEGORY_ICONS } from '../../lib/visual';
 
-/** Goal step for the weekly goal editor: one task. */
+/** Goal step for the weekly goal editor: one activity point. */
 const GOAL_STEP = 1;
 
 /** "Quiz: Core Concepts" -> "Core Concepts" (the type is shown as an icon). */
@@ -46,14 +46,14 @@ export function StudentDashboard() {
   const quizzes = getStudentQuizzes();
   const goalTasks = weeklyGoalTasks();
 
-  /* Week + streak from the tasks finished each day (Mon..Sun). */
+  /* Week + streak from the activity points earned each day (Mon..Sun). */
   const todayIndex = (TODAY.getDay() + 6) % 7;
-  const weekTasks = studentWeeklyActions.reduce((n, p) => n + p.value, 0);
+  const weekTasks = studentWeeklyPoints.reduce((n, p) => n + p.value, 0);
   const goalPct = Math.min(100, Math.round((weekTasks / goalTasks) * 100));
   const tasksLeft = Math.max(0, goalTasks - weekTasks);
-  const maxTasks = Math.max(...studentWeeklyActions.map((p) => p.value), 1);
+  const maxTasks = Math.max(...studentWeeklyPoints.map((p) => p.value), 1);
   let streak = 0;
-  for (let i = todayIndex; i >= 0 && studentWeeklyActions[i]?.value > 0; i--) streak++;
+  for (let i = todayIndex; i >= 0 && studentWeeklyPoints[i]?.value > 0; i--) streak++;
   const dateLabel = longDayLabel(TODAY);
 
   /* Deadlines: open work from the shared list (extensions applied), due from now on. */
@@ -130,7 +130,7 @@ export function StudentDashboard() {
           </Link>
         ) : (
           <div className="sl-card sl-hero-empty">
-            <EmptyState compact title={translate("Nothing in progress")} action={<ButtonLink to="/courses" icon={<BookOpen />}>{translate("Catalog")}</ButtonLink>} />
+            <EmptyState compact title={translate("Nothing in progress")} action={<ButtonLink to="/student/catalog" icon={<BookOpen />}>{translate("Catalog")}</ButtonLink>} />
           </div>
         )}
 
@@ -138,14 +138,14 @@ export function StudentDashboard() {
           <div className="sl-week__head">
             <h2>{translate("This week")}</h2>
             <span className="sl-week__goal fw-goal" role="group" aria-label={translate("Weekly goal")}>
-              <button type="button" className="fw-goal__btn" aria-label={translate("Lower weekly goal by one task")} disabled={goalTasks <= GOAL_STEP} onClick={() => setWeeklyGoalTasks(goalTasks - GOAL_STEP)}>
+              <button type="button" className="fw-goal__btn" aria-label={translate("Lower weekly goal by one point")} disabled={goalTasks <= GOAL_STEP} onClick={() => setWeeklyGoalTasks(goalTasks - GOAL_STEP)}>
                 <Minus aria-hidden="true" />
               </button>
               <Target aria-hidden="true" />
-              <span aria-live="polite" title={`${translate("Weekly goal")}: ${goalTasks} ${translate("tasks")}`}>
+              <span aria-live="polite" title={`${translate("Weekly goal")}: ${goalTasks} ${translate("pts")}`}>
                 <span className="sr-only">{translate("Weekly goal")}: </span>{goalTasks}
               </span>
-              <button type="button" className="fw-goal__btn" aria-label={translate("Raise weekly goal by one task")} disabled={goalTasks >= 100} onClick={() => setWeeklyGoalTasks(goalTasks + GOAL_STEP)}>
+              <button type="button" className="fw-goal__btn" aria-label={translate("Raise weekly goal by one point")} disabled={goalTasks >= 100} onClick={() => setWeeklyGoalTasks(goalTasks + GOAL_STEP)}>
                 <Plus aria-hidden="true" />
               </button>
             </span>
@@ -155,12 +155,12 @@ export function StudentDashboard() {
               <span className="sl-week__ring">
                 <b>{weekTasks}</b>
                 <span className="sl-week__unit">/ {goalTasks}</span>
-                <span className="sr-only">{translate("tasks")}</span>
+                <span className="sr-only">{translate("activity points")}</span>
               </span>
             </Ring>
-            <div className="sl-week__bars" role="img" aria-label={translate("Tasks done per day this week")}>
-              {studentWeeklyActions.map((p, i) => (
-                <span key={p.label + i} className="sl-week__day" title={`${translate(p.label)}: ${p.value} ${translate("tasks")}`}>
+            <div className="sl-week__bars" role="img" aria-label={translate("Activity points per day this week")}>
+              {studentWeeklyPoints.map((p, i) => (
+                <span key={p.label + i} className="sl-week__day" title={`${translate(p.label)}: ${p.value} ${translate("pts")}`}>
                   <span className="sl-week__track">
                     <span
                       className={cx('sl-week__bar', i === todayIndex && 'is-today', p.value === 0 && 'is-empty')}
@@ -174,7 +174,7 @@ export function StudentDashboard() {
           </div>
           <div className="sl-week__note">
             <Sparkles aria-hidden="true" />
-            {tasksLeft > 0 ? <span><b>{tasksLeft} {translate("tasks")}</b> {translate("to goal")}</span> : <span><b>{translate("Goal reached")}</b></span>}
+            {tasksLeft > 0 ? <span><b>{tasksLeft} {translate("pts")}</b> {translate("to goal")}</span> : <span><b>{translate("Goal reached")}</b></span>}
           </div>
         </div>
       </section>
@@ -213,7 +213,7 @@ export function StudentDashboard() {
           </div>
           {shown.length === 0 ? (
             <div className="sl-card">
-              <EmptyState compact title={translate("No courses here")} action={<ButtonLink to="/courses" variant="secondary" icon={<BookOpen />}>{translate("Catalog")}</ButtonLink>} />
+              <EmptyState compact title={translate("No courses here")} action={<ButtonLink to="/student/catalog" variant="secondary" icon={<BookOpen />}>{translate("Catalog")}</ButtonLink>} />
             </div>
           ) : (
             <div className="sl-course-grid">

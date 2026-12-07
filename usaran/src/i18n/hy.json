@@ -1415,5 +1415,15 @@
   "You:": "Դուք՝",
   "You: ": "Դուք՝ ",
   "{count} contacts from your courses": "{count} կոնտակտ՝ ձեր դասընթացներից",
-  "{count} unread": "{count} չկարդացված"
+  "{count} unread": "{count} չկարդացված",
+  "points this week": "միավոր այս շաբաթ",
+  "Total points": "Ընդհանուր միավորներ",
+  "activity points": "ակտիվության միավոր",
+  "Activity points per day this week": "Ակտիվության միավորներն ըստ օրերի այս շաբաթ",
+  "Lower weekly goal by one point": "Նվազեցնել շաբաթական նպատակը մեկ միավորով",
+  "Raise weekly goal by one point": "Ավելացնել շաբաթական նպատակը մեկ միավորով",
+  "Lesson 1 · quiz 2 · assignment 3": "Դաս՝ 1 · թեստ՝ 2 · առաջադրանք՝ 3",
+  "Students whose course grade is below this are marked at risk": "Այս շեմից ցածր գնահատական ունեցող ուսանողները նշվում են որպես ռիսկային",
+  "Use a whole number from 1 to 100": "Մուտքագրեք ամբողջ թիվ 1-ից 100",
+  "Pass mark: {value}%": "Անցողիկ միավոր՝ {value}%"
 }

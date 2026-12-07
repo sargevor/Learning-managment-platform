@@ -9,7 +9,6 @@ import {
   attemptsLeft as attemptsLeftFor,
   getQuiz,
   isChoiceKind,
-  nowStamp,
   quizMaxScore,
   quizState,
   recordAttempt,
@@ -140,9 +139,8 @@ function QuizRunner({ id }) {
   const prev = attemptsFor(quiz.id);
   const left = attemptsLeftFor(quiz);
   const state = quizState(quiz);
-  const closed = nowStamp() > quiz.dueDate;
   const locked = state === 'locked';
-  const blocked = quiz.questions.length === 0 ? 'empty' : left === 0 ? 'no-attempts' : closed ? 'closed' : locked ? 'locked' : null;
+  const blocked = quiz.questions.length === 0 ? 'empty' : left === 0 ? 'no-attempts' : locked ? 'locked' : null;
 
   const questions = orderedQuestions(quiz, order);
   const total = questions.length;
@@ -242,7 +240,6 @@ function QuizRunner({ id }) {
     ];
     const blockedText = {
       'no-attempts': translate("You have used all {count} attempts.", { count: quiz.attemptsAllowed }),
-      closed: translate("This quiz closed on {date}.", { date: formatShortDate(quiz.dueDate, language) }),
       locked: translate("Start the course to unlock this quiz."),
       empty: translate("This quiz has no questions yet."),
     }[blocked];

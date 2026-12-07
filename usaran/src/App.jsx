@@ -72,6 +72,8 @@ function AppRoutes() {
 
               <Route path="student" element={<AppShell role="student" />}>
                 <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="catalog" element={<CatalogPage />} />
+                <Route path="catalog/:id" element={<CourseDetailsPage />} />
                 <Route path="dashboard" element={<StudentDashboard />} />
                 <Route path="courses" element={<MyCoursesPage />} />
                 <Route path="courses/:id/learn" element={<LearnPage />} />
@@ -92,6 +94,8 @@ function AppRoutes() {
 
               <Route path="teacher" element={<AppShell role="teacher" />}>
                 <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="catalog" element={<CatalogPage />} />
+                <Route path="catalog/:id" element={<CourseDetailsPage />} />
                 <Route path="dashboard" element={<TeacherDashboard />} />
                 <Route path="courses" element={<TeacherCoursesPage />} />
                 <Route path="courses/create" element={<CourseFormPage />} />
@@ -114,6 +118,8 @@ function AppRoutes() {
 
               <Route path="admin" element={<AppShell role="admin" />}>
                 <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="catalog" element={<CatalogPage />} />
+                <Route path="catalog/:id" element={<CourseDetailsPage />} />
                 <Route path="dashboard" element={<AdminDashboard />} />
                 <Route path="users" element={<AdminUsersPage />} />
                 <Route path="courses" element={<AdminCoursesPage />} />
